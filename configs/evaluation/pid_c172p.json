@@ -1,0 +1,30 @@
+{
+  "controller_id": "pid_c172p_v1",
+  "aircraft_id": "c172p",
+  "notes": "Frozen cascaded PID gains validated on development seeds across S1-S7",
+  "gains": {
+    "kp_roll": 1.6,
+    "ki_roll": 0.25,
+    "kd_roll_rate": 0.25,
+    "kp_pitch": 2.2,
+    "ki_pitch": 0.40,
+    "kd_pitch_rate": 0.25,
+    "kd_yaw_rate": 0.20,
+    "kp_ay": 0.04,
+    "kp_ias": 0.18,
+    "ki_ias": 0.04,
+    "kp_alt_to_pitch": 0.012,
+    "ki_alt_to_pitch": 0.0015,
+    "kd_vspeed_to_pitch": 0.020,
+    "kp_cross_track": 0.015,
+    "kp_track_to_roll": 1.4,
+    "max_bank_rad": 0.5235988,
+    "min_pitch_rad": -0.2094395,
+    "max_pitch_rad": 0.2617994,
+    "trim_aileron": 0.0420,
+    "trim_elevator": 0.0934,
+    "trim_rudder": -0.0079,
+    "trim_throttle_norm": 0.2660,
+    "trim_pitch_rad": 0.03267
+  }
+}

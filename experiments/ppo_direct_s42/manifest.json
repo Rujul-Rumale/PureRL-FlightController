@@ -1,0 +1,677 @@
+{
+  "schema_version": "1.0.0",
+  "timestamp_utc": "2026-12-03T19:17:18.040501+00:00",
+  "git_commit": "231cf9d",
+  "mode": "direct_mix",
+  "seed": 42,
+  "n_envs": 4,
+  "total_steps_trained": 917504,
+  "wall_time_s": 1630.9117351999885,
+  "gusts_unlocked": false,
+  "passed_stages": [],
+  "final_model_zip": "experiments\\ppo_direct_s42\\final_model.zip",
+  "final_actor_pt": "experiments\\ppo_direct_s42\\final_actor.pt",
+  "config": {
+    "config_version": "1.1.0",
+    "algo": "PPO",
+    "device": "cpu",
+    "n_envs": 8,
+    "seed": 42,
+    "aircraft_config": "configs/aircraft/c172p.json",
+    "sensor_config": "configs/sensors/cots_esp32s3_suite.json",
+    "stages_config": "configs/environment/stages.json",
+    "reward_config": "configs/reward/default_reward.json",
+    "policy_arch": {
+      "net_arch": {
+        "pi": [
+          64,
+          64
+        ],
+        "vf": [
+          64,
+          64
+        ]
+      },
+      "activation": "tanh",
+      "ortho_init": true,
+      "log_std_init": -1.2,
+      "init_action_bias": [
+        0.042,
+        0.093,
+        -0.008,
+        0.266
+      ]
+    },
+    "ppo_params": {
+      "learning_rate": 0.0005,
+      "n_steps": 512,
+      "batch_size": 256,
+      "n_epochs": 8,
+      "gamma": 0.997,
+      "gae_lambda": 0.97,
+      "clip_range": 0.2,
+      "ent_coef": 0.002,
+      "vf_coef": 0.5,
+      "max_grad_norm": 0.5
+    },
+    "norm_reward": true,
+    "clip_reward": 10.0,
+    "val_seeds": [
+      1001,
+      1002,
+      1003,
+      1004,
+      1005
+    ],
+    "eval_interval_steps": 65536,
+    "checkpoint_interval_steps": 65536,
+    "gust_gate_stages": [
+      "S2a_straight_calm",
+      "S2b_straight_wind"
+    ],
+    "phases": [
+      {
+        "stage_id": "S1_attitude",
+        "requires_gust_gate": false,
+        "active_prob": 1.0,
+        "max_steps": 196608,
+        "min_steps": 65536,
+        "gate": {
+          "min_survival_rate": 0.9,
+          "max_roll_rmse_deg": 12.0,
+          "max_pitch_rmse_deg": 6.0
+        }
+      },
+      {
+        "stage_id": "S2a_straight_calm",
+        "requires_gust_gate": false,
+        "active_prob": 0.75,
+        "max_steps": 196608,
+        "min_steps": 65536,
+        "gate": {
+          "min_survival_rate": 0.9,
+          "max_ct_rms_m": 35.0,
+          "max_trk_rms_deg": 20.0
+        }
+      },
+      {
+        "stage_id": "S2b_straight_wind",
+        "requires_gust_gate": false,
+        "active_prob": 0.7,
+        "max_steps": 196608,
+        "min_steps": 65536,
+        "gate": {
+          "min_survival_rate": 0.9,
+          "max_ct_rms_m": 40.0,
+          "max_trk_rms_deg": 22.0
+        }
+      },
+      {
+        "stage_id": "S3_level_flight",
+        "requires_gust_gate": false,
+        "active_prob": 0.65,
+        "max_steps": 196608,
+        "min_steps": 65536,
+        "gate": {
+          "min_survival_rate": 0.9,
+          "max_alt_rms_m": 18.0,
+          "max_ias_rms_mps": 3.0,
+          "max_ct_rms_m": 35.0
+        }
+      },
+      {
+        "stage_id": "S4_combined_refs",
+        "requires_gust_gate": false,
+        "active_prob": 0.65,
+        "max_steps": 196608,
+        "min_steps": 65536,
+        "gate": {
+          "min_survival_rate": 0.9,
+          "max_alt_rms_m": 25.0,
+          "max_ias_rms_mps": 4.0
+        }
+      },
+      {
+        "stage_id": "S5_coordinated_turns",
+        "requires_gust_gate": true,
+        "active_prob": 0.6,
+        "max_steps": 196608,
+        "min_steps": 65536,
+        "gate": {
+          "min_survival_rate": 0.9,
+          "max_alt_rms_m": 20.0,
+          "max_ct_rms_m": 160.0
+        }
+      },
+      {
+        "stage_id": "S6_geometric_paths",
+        "requires_gust_gate": true,
+        "active_prob": 0.6,
+        "max_steps": 196608,
+        "min_steps": 65536,
+        "gate": {
+          "min_survival_rate": 0.9,
+          "max_ct_rms_m": 90.0
+        }
+      },
+      {
+        "stage_id": "S7_waypoints",
+        "requires_gust_gate": true,
+        "active_prob": 0.55,
+        "max_steps": 196608,
+        "min_steps": 65536,
+        "gate": {
+          "min_survival_rate": 0.85,
+          "max_ct_rms_m": 100.0
+        }
+      }
+    ]
+  },
+  "gate_log": [],
+  "history": [
+    {
+      "total_steps": 65536,
+      "stage_id": "direct_mix",
+      "probes": {
+        "S2b_straight_wind": {
+          "survival_rate": 0.0,
+          "mean_return": -90.5153028111943,
+          "mean_ct_rms_m": 107.21958427010286,
+          "mean_alt_rms_m": 36.80028850214856
+        },
+        "S7_waypoints": {
+          "survival_rate": 0.0,
+          "mean_return": 278.5609834692208,
+          "mean_ct_rms_m": 60.067050338474246,
+          "mean_alt_rms_m": 51.27132937060865
+        }
+      }
+    },
+    {
+      "total_steps": 131072,
+      "stage_id": "direct_mix",
+      "probes": {
+        "S2b_straight_wind": {
+          "survival_rate": 0.0,
+          "mean_return": -1465.5320169133543,
+          "mean_ct_rms_m": 147.25266751413815,
+          "mean_alt_rms_m": 27.279737533752467
+        },
+        "S7_waypoints": {
+          "survival_rate": 0.0,
+          "mean_return": 1156.6134976308208,
+          "mean_ct_rms_m": 101.26103442127254,
+          "mean_alt_rms_m": 13.828982734705296
+        }
+      }
+    },
+    {
+      "total_steps": 196608,
+      "stage_id": "direct_mix",
+      "probes": {
+        "S2b_straight_wind": {
+          "survival_rate": 0.2,
+          "mean_return": 3575.4344227493943,
+          "mean_ct_rms_m": 55.554093430270655,
+          "mean_alt_rms_m": 52.98466661516483
+        },
+        "S7_waypoints": {
+          "survival_rate": 0.0,
+          "mean_return": 1196.0023827147713,
+          "mean_ct_rms_m": 35.12245952512622,
+          "mean_alt_rms_m": 33.40371415158743
+        }
+      }
+    },
+    {
+      "total_steps": 262144,
+      "stage_id": "direct_mix",
+      "probes": {
+        "S2b_straight_wind": {
+          "survival_rate": 1.0,
+          "mean_return": 7866.124377263023,
+          "mean_ct_rms_m": 62.4099801528205,
+          "mean_alt_rms_m": 61.932750011854225
+        },
+        "S7_waypoints": {
+          "survival_rate": 0.2,
+          "mean_return": 1443.5856478996895,
+          "mean_ct_rms_m": 56.255783286601535,
+          "mean_alt_rms_m": 48.93500353495566
+        }
+      }
+    },
+    {
+      "total_steps": 327680,
+      "stage_id": "direct_mix",
+      "probes": {
+        "S2b_straight_wind": {
+          "survival_rate": 1.0,
+          "mean_return": 11085.272056983686,
+          "mean_ct_rms_m": 35.20400014576097,
+          "mean_alt_rms_m": 18.069140634500876
+        },
+        "S7_waypoints": {
+          "survival_rate": 1.0,
+          "mean_return": 1712.2405936369753,
+          "mean_ct_rms_m": 46.18248960291531,
+          "mean_alt_rms_m": 68.68503383010628
+        }
+      }
+    },
+    {
+      "total_steps": 393216,
+      "stage_id": "direct_mix",
+      "probes": {
+        "S2b_straight_wind": {
+          "survival_rate": 1.0,
+          "mean_return": 6994.504394741029,
+          "mean_ct_rms_m": 57.223784532152955,
+          "mean_alt_rms_m": 66.43862625138325
+        },
+        "S7_waypoints": {
+          "survival_rate": 1.0,
+          "mean_return": 5639.909069019248,
+          "mean_ct_rms_m": 41.31466531885062,
+          "mean_alt_rms_m": 41.494861485334525
+        }
+      }
+    },
+    {
+      "total_steps": 458752,
+      "stage_id": "direct_mix",
+      "probes": {
+        "S2b_straight_wind": {
+          "survival_rate": 1.0,
+          "mean_return": 11561.145477768765,
+          "mean_ct_rms_m": 21.495064662020656,
+          "mean_alt_rms_m": 12.429334381885605
+        },
+        "S7_waypoints": {
+          "survival_rate": 1.0,
+          "mean_return": 3833.330910771784,
+          "mean_ct_rms_m": 44.0627631696651,
+          "mean_alt_rms_m": 11.061110334001391
+        }
+      }
+    },
+    {
+      "total_steps": 524288,
+      "stage_id": "direct_mix",
+      "probes": {
+        "S2b_straight_wind": {
+          "survival_rate": 1.0,
+          "mean_return": 8166.817169045891,
+          "mean_ct_rms_m": 32.242924379140014,
+          "mean_alt_rms_m": 51.40740496645426
+        },
+        "S7_waypoints": {
+          "survival_rate": 1.0,
+          "mean_return": 12160.890781709506,
+          "mean_ct_rms_m": 27.59824000258635,
+          "mean_alt_rms_m": 13.962954721040811
+        }
+      }
+    },
+    {
+      "total_steps": 589824,
+      "stage_id": "direct_mix",
+      "probes": {
+        "S2b_straight_wind": {
+          "survival_rate": 1.0,
+          "mean_return": 7486.755950935061,
+          "mean_ct_rms_m": 43.848338519786296,
+          "mean_alt_rms_m": 42.85357247221357
+        },
+        "S7_waypoints": {
+          "survival_rate": 1.0,
+          "mean_return": 9645.661921013587,
+          "mean_ct_rms_m": 42.45711210425647,
+          "mean_alt_rms_m": 12.70245965476244
+        }
+      }
+    },
+    {
+      "total_steps": 655360,
+      "stage_id": "direct_mix",
+      "probes": {
+        "S2b_straight_wind": {
+          "survival_rate": 1.0,
+          "mean_return": 12121.978252677338,
+          "mean_ct_rms_m": 14.253745413429368,
+          "mean_alt_rms_m": 40.72132787480993
+        },
+        "S7_waypoints": {
+          "survival_rate": 1.0,
+          "mean_return": 7486.786566529775,
+          "mean_ct_rms_m": 38.08001264471055,
+          "mean_alt_rms_m": 13.410582387796845
+        }
+      }
+    },
+    {
+      "total_steps": 720896,
+      "stage_id": "direct_mix",
+      "probes": {
+        "S2b_straight_wind": {
+          "survival_rate": 1.0,
+          "mean_return": 12095.365019934583,
+          "mean_ct_rms_m": 13.265440317049519,
+          "mean_alt_rms_m": 34.39706691819908
+        },
+        "S7_waypoints": {
+          "survival_rate": 1.0,
+          "mean_return": 6740.607619277764,
+          "mean_ct_rms_m": 28.45067980172812,
+          "mean_alt_rms_m": 14.020056625711177
+        }
+      }
+    },
+    {
+      "total_steps": 786432,
+      "stage_id": "direct_mix",
+      "probes": {
+        "S2b_straight_wind": {
+          "survival_rate": 1.0,
+          "mean_return": 11233.021346135181,
+          "mean_ct_rms_m": 14.756922222430063,
+          "mean_alt_rms_m": 34.52684032238676
+        },
+        "S7_waypoints": {
+          "survival_rate": 0.8,
+          "mean_return": 4750.0642696630875,
+          "mean_ct_rms_m": 33.080640567954774,
+          "mean_alt_rms_m": 13.666976770636103
+        }
+      }
+    },
+    {
+      "total_steps": 851968,
+      "stage_id": "direct_mix",
+      "probes": {
+        "S2b_straight_wind": {
+          "survival_rate": 1.0,
+          "mean_return": 10302.620540781532,
+          "mean_ct_rms_m": 28.793623522346888,
+          "mean_alt_rms_m": 43.51380758734723
+        },
+        "S7_waypoints": {
+          "survival_rate": 0.8,
+          "mean_return": 5616.186934177085,
+          "mean_ct_rms_m": 31.75372005138135,
+          "mean_alt_rms_m": 12.083154039491564
+        }
+      }
+    },
+    {
+      "total_steps": 917504,
+      "stage_id": "direct_mix",
+      "probes": {
+        "S2b_straight_wind": {
+          "survival_rate": 1.0,
+          "mean_return": 11651.858154861304,
+          "mean_ct_rms_m": 17.48771388940112,
+          "mean_alt_rms_m": 17.83928240836152
+        },
+        "S7_waypoints": {
+          "survival_rate": 0.8,
+          "mean_return": 5093.940960165569,
+          "mean_ct_rms_m": 52.82746523085365,
+          "mean_alt_rms_m": 9.19592946583878
+        }
+      }
+    }
+  ],
+  "snapshots": [
+    {
+      "label": "step_000000_init",
+      "total_steps": 0,
+      "active_stage": "direct_mix",
+      "file": "experiments\\ppo_direct_s42\\snapshots\\step_000000_init.json",
+      "survived": true,
+      "num_points": 900
+    },
+    {
+      "label": "step_0065536_direct_mix",
+      "total_steps": 65536,
+      "active_stage": "direct_mix",
+      "file": "experiments\\ppo_direct_s42\\snapshots\\step_0065536_direct_mix.json",
+      "survived": false,
+      "num_points": 176
+    },
+    {
+      "label": "step_0131072_direct_mix",
+      "total_steps": 131072,
+      "active_stage": "direct_mix",
+      "file": "experiments\\ppo_direct_s42\\snapshots\\step_0131072_direct_mix.json",
+      "survived": false,
+      "num_points": 197
+    },
+    {
+      "label": "step_0196608_direct_mix",
+      "total_steps": 196608,
+      "active_stage": "direct_mix",
+      "file": "experiments\\ppo_direct_s42\\snapshots\\step_0196608_direct_mix.json",
+      "survived": false,
+      "num_points": 154
+    },
+    {
+      "label": "step_0262144_direct_mix",
+      "total_steps": 262144,
+      "active_stage": "direct_mix",
+      "file": "experiments\\ppo_direct_s42\\snapshots\\step_0262144_direct_mix.json",
+      "survived": false,
+      "num_points": 370
+    },
+    {
+      "label": "step_0327680_direct_mix",
+      "total_steps": 327680,
+      "active_stage": "direct_mix",
+      "file": "experiments\\ppo_direct_s42\\snapshots\\step_0327680_direct_mix.json",
+      "survived": true,
+      "num_points": 900
+    },
+    {
+      "label": "step_0393216_direct_mix",
+      "total_steps": 393216,
+      "active_stage": "direct_mix",
+      "file": "experiments\\ppo_direct_s42\\snapshots\\step_0393216_direct_mix.json",
+      "survived": true,
+      "num_points": 900
+    },
+    {
+      "label": "step_0458752_direct_mix",
+      "total_steps": 458752,
+      "active_stage": "direct_mix",
+      "file": "experiments\\ppo_direct_s42\\snapshots\\step_0458752_direct_mix.json",
+      "survived": true,
+      "num_points": 900
+    },
+    {
+      "label": "step_0524288_direct_mix",
+      "total_steps": 524288,
+      "active_stage": "direct_mix",
+      "file": "experiments\\ppo_direct_s42\\snapshots\\step_0524288_direct_mix.json",
+      "survived": true,
+      "num_points": 900
+    },
+    {
+      "label": "step_0589824_direct_mix",
+      "total_steps": 589824,
+      "active_stage": "direct_mix",
+      "file": "experiments\\ppo_direct_s42\\snapshots\\step_0589824_direct_mix.json",
+      "survived": true,
+      "num_points": 900
+    },
+    {
+      "label": "step_0655360_direct_mix",
+      "total_steps": 655360,
+      "active_stage": "direct_mix",
+      "file": "experiments\\ppo_direct_s42\\snapshots\\step_0655360_direct_mix.json",
+      "survived": true,
+      "num_points": 900
+    },
+    {
+      "label": "step_0720896_direct_mix",
+      "total_steps": 720896,
+      "active_stage": "direct_mix",
+      "file": "experiments\\ppo_direct_s42\\snapshots\\step_0720896_direct_mix.json",
+      "survived": true,
+      "num_points": 900
+    },
+    {
+      "label": "step_0786432_direct_mix",
+      "total_steps": 786432,
+      "active_stage": "direct_mix",
+      "file": "experiments\\ppo_direct_s42\\snapshots\\step_0786432_direct_mix.json",
+      "survived": true,
+      "num_points": 900
+    },
+    {
+      "label": "step_0851968_direct_mix",
+      "total_steps": 851968,
+      "active_stage": "direct_mix",
+      "file": "experiments\\ppo_direct_s42\\snapshots\\step_0851968_direct_mix.json",
+      "survived": true,
+      "num_points": 900
+    },
+    {
+      "label": "step_0917504_direct_mix",
+      "total_steps": 917504,
+      "active_stage": "direct_mix",
+      "file": "experiments\\ppo_direct_s42\\snapshots\\step_0917504_direct_mix.json",
+      "survived": true,
+      "num_points": 900
+    }
+  ],
+  "final_validation": {
+    "S1_attitude": {
+      "stage_id": "S1_attitude",
+      "num_episodes": 5,
+      "survival_rate": 1.0,
+      "mean_return": 3131.1627083926337,
+      "mean_roll_rmse_deg": 8.81317900732272,
+      "mean_pitch_rmse_deg": 5.181193866621158,
+      "mean_ct_rms_m": 0.0,
+      "mean_trk_rms_deg": 87.45094716417279,
+      "mean_hdg_rms_deg": 88.22228806609529,
+      "mean_alt_rms_m": 12.283803888088244,
+      "mean_ias_rms_mps": 13.378965727290822,
+      "mean_beta_rms_deg": 1.7718382393893326,
+      "mean_ctrl_effort": 0.022682538284351652,
+      "route_completion_rate": 0.0
+    },
+    "S2a_straight_calm": {
+      "stage_id": "S2a_straight_calm",
+      "num_episodes": 5,
+      "survival_rate": 1.0,
+      "mean_return": 12009.94207391259,
+      "mean_roll_rmse_deg": 4.804116572447029,
+      "mean_pitch_rmse_deg": 1.66694139612283,
+      "mean_ct_rms_m": 13.8570988311975,
+      "mean_trk_rms_deg": 3.832118292938264,
+      "mean_hdg_rms_deg": 4.000759970409621,
+      "mean_alt_rms_m": 16.63078240642044,
+      "mean_ias_rms_mps": 1.7902480144938853,
+      "mean_beta_rms_deg": 1.5400245495138274,
+      "mean_ctrl_effort": 0.007398817210678571,
+      "route_completion_rate": 0.0
+    },
+    "S2b_straight_wind": {
+      "stage_id": "S2b_straight_wind",
+      "num_episodes": 5,
+      "survival_rate": 1.0,
+      "mean_return": 11651.858154861304,
+      "mean_roll_rmse_deg": 5.205553185627464,
+      "mean_pitch_rmse_deg": 1.611685433574697,
+      "mean_ct_rms_m": 17.48771388940112,
+      "mean_trk_rms_deg": 4.064028968429053,
+      "mean_hdg_rms_deg": 4.830109262436087,
+      "mean_alt_rms_m": 17.83928240836152,
+      "mean_ias_rms_mps": 2.1244671959439763,
+      "mean_beta_rms_deg": 1.5430191175015877,
+      "mean_ctrl_effort": 0.00779736288098439,
+      "route_completion_rate": 0.0
+    },
+    "S3_level_flight": {
+      "stage_id": "S3_level_flight",
+      "num_episodes": 5,
+      "survival_rate": 1.0,
+      "mean_return": 2659.3551687334075,
+      "mean_roll_rmse_deg": 2.873979195716295,
+      "mean_pitch_rmse_deg": 4.733967975085399,
+      "mean_ct_rms_m": 39.30097317422458,
+      "mean_trk_rms_deg": 3.216843445468146,
+      "mean_hdg_rms_deg": 5.200862346206946,
+      "mean_alt_rms_m": 53.46374303641212,
+      "mean_ias_rms_mps": 12.592545876509599,
+      "mean_beta_rms_deg": 2.5197375155468693,
+      "mean_ctrl_effort": 0.06805649203029698,
+      "route_completion_rate": 0.0
+    },
+    "S4_combined_refs": {
+      "stage_id": "S4_combined_refs",
+      "num_episodes": 5,
+      "survival_rate": 1.0,
+      "mean_return": 5383.13902888582,
+      "mean_roll_rmse_deg": 14.461586937548896,
+      "mean_pitch_rmse_deg": 3.6308358625809825,
+      "mean_ct_rms_m": 43.36681086684255,
+      "mean_trk_rms_deg": 12.154275665949886,
+      "mean_hdg_rms_deg": 13.614690163573332,
+      "mean_alt_rms_m": 27.67922660999157,
+      "mean_ias_rms_mps": 8.873817837518413,
+      "mean_beta_rms_deg": 2.416094206134466,
+      "mean_ctrl_effort": 0.042374993485643844,
+      "route_completion_rate": 0.0
+    },
+    "S5_coordinated_turns": {
+      "stage_id": "S5_coordinated_turns",
+      "num_episodes": 5,
+      "survival_rate": 1.0,
+      "mean_return": 8063.747622606886,
+      "mean_roll_rmse_deg": 31.626798804504677,
+      "mean_pitch_rmse_deg": 2.1573120120416354,
+      "mean_ct_rms_m": 29.086874219227706,
+      "mean_trk_rms_deg": 4.063072146058173,
+      "mean_hdg_rms_deg": 7.067529992248661,
+      "mean_alt_rms_m": 18.089945827352523,
+      "mean_ias_rms_mps": 7.488151172039585,
+      "mean_beta_rms_deg": 2.7497167861578964,
+      "mean_ctrl_effort": 0.030838092472359874,
+      "route_completion_rate": 0.0
+    },
+    "S6_geometric_paths": {
+      "stage_id": "S6_geometric_paths",
+      "num_episodes": 5,
+      "survival_rate": 1.0,
+      "mean_return": 1.6334998637679745,
+      "mean_roll_rmse_deg": 16.157817962702214,
+      "mean_pitch_rmse_deg": 5.062700730293957,
+      "mean_ct_rms_m": 47.69399962852124,
+      "mean_trk_rms_deg": 12.531343663207245,
+      "mean_hdg_rms_deg": 12.087157683567382,
+      "mean_alt_rms_m": 76.09587246805924,
+      "mean_ias_rms_mps": 14.445977040436441,
+      "mean_beta_rms_deg": 3.5012939121161017,
+      "mean_ctrl_effort": 0.1031731686256506,
+      "route_completion_rate": 0.0
+    },
+    "S7_waypoints": {
+      "stage_id": "S7_waypoints",
+      "num_episodes": 5,
+      "survival_rate": 0.8,
+      "mean_return": 5093.940960165569,
+      "mean_roll_rmse_deg": 25.461625164156317,
+      "mean_pitch_rmse_deg": 4.324444074179567,
+      "mean_ct_rms_m": 52.82746523085365,
+      "mean_trk_rms_deg": 19.422589343217222,
+      "mean_hdg_rms_deg": 19.871806936182423,
+      "mean_alt_rms_m": 9.19592946583878,
+      "mean_ias_rms_mps": 6.6958164040972745,
+      "mean_beta_rms_deg": 3.2222507730894363,
+      "mean_ctrl_effort": 0.04365468188551391,
+      "route_completion_rate": 0.8
+    }
+  }
+}

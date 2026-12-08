@@ -1,0 +1,33 @@
+[project]
+name = "neural-fixedwing-autopilot"
+version = "0.1.0"
+description = "Software-first embedded neural fixed-wing autopilot research repository (JSBSim + RL + ESP-DL)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "jsbsim==1.3.3",
+    "numpy>=2.0",
+    "gymnasium>=1.0",
+    "matplotlib>=3.9",
+    "stable-baselines3>=2.9",
+    "tensorboard>=2.20",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9.0",
+]
+export = [
+    "torch>=2.15.0",
+    "onnx>=1.19.1",
+    "onnxruntime>=1.32.0",
+    "esp-ppq>=1.3.15",
+]
+
+[tool.setuptools.packages.find]
+include = ["src*", "embedded*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-v"

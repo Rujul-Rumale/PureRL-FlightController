@@ -1,0 +1,848 @@
+{
+  "schema_version": "1.0.0",
+  "timestamp_utc": "2026-12-07T11:42:36.472233+00:00",
+  "git_commit": "ffafae1",
+  "mode": "curriculum",
+  "seed": 45,
+  "n_envs": 8,
+  "total_steps_trained": 1114112,
+  "wall_time_s": 926.8322553,
+  "gusts_unlocked": true,
+  "passed_stages": [
+    "S1_attitude",
+    "S2a_straight_calm",
+    "S2b_straight_wind",
+    "S3_level_flight",
+    "S4_combined_refs",
+    "S5_coordinated_turns",
+    "S6_geometric_paths",
+    "S7_waypoints"
+  ],
+  "final_model_zip": "experiments\\ppo_curriculum_s44_v2\\final_model.zip",
+  "final_actor_pt": "experiments\\ppo_curriculum_s44_v2\\final_actor.pt",
+  "config": {
+    "config_version": "1.2.0",
+    "algo": "PPO",
+    "device": "cpu",
+    "n_envs": 8,
+    "seed": 42,
+    "aircraft_config": "configs/aircraft/c172p.json",
+    "sensor_config": "configs/sensors/cots_esp32s3_suite.json",
+    "stages_config": "configs/environment/stages.json",
+    "reward_config": "configs/reward/default_reward.json",
+    "policy_arch": {
+      "net_arch": {
+        "pi": [
+          64,
+          64
+        ],
+        "vf": [
+          64,
+          64
+        ]
+      },
+      "activation": "tanh",
+      "ortho_init": true,
+      "log_std_init": -1.2,
+      "init_action_bias": [
+        0.042,
+        0.093,
+        -0.008,
+        0.266
+      ]
+    },
+    "ppo_params": {
+      "learning_rate": 0.0005,
+      "n_steps": 512,
+      "batch_size": 256,
+      "n_epochs": 8,
+      "gamma": 0.997,
+      "gae_lambda": 0.97,
+      "clip_range": 0.2,
+      "ent_coef": 0.002,
+      "vf_coef": 0.5,
+      "max_grad_norm": 0.5
+    },
+    "norm_reward": true,
+    "clip_reward": 10.0,
+    "val_seeds": [
+      1001,
+      1002,
+      1003,
+      1004,
+      1005
+    ],
+    "eval_interval_steps": 65536,
+    "checkpoint_interval_steps": 65536,
+    "gust_gate_stages": [
+      "S2a_straight_calm",
+      "S2b_straight_wind"
+    ],
+    "phases": [
+      {
+        "stage_id": "S1_attitude",
+        "requires_gust_gate": false,
+        "active_prob": 1.0,
+        "max_steps": 262144,
+        "min_steps": 131072,
+        "gate": {
+          "min_survival_rate": 0.9,
+          "max_roll_rmse_deg": 10.0,
+          "max_pitch_rmse_deg": 5.5
+        }
+      },
+      {
+        "stage_id": "S2a_straight_calm",
+        "requires_gust_gate": false,
+        "active_prob": 0.75,
+        "max_steps": 327680,
+        "min_steps": 131072,
+        "gate": {
+          "min_survival_rate": 0.9,
+          "max_ct_rms_m": 30.0,
+          "max_trk_rms_deg": 18.0
+        }
+      },
+      {
+        "stage_id": "S2b_straight_wind",
+        "requires_gust_gate": false,
+        "active_prob": 0.7,
+        "max_steps": 327680,
+        "min_steps": 131072,
+        "gate": {
+          "min_survival_rate": 0.9,
+          "max_ct_rms_m": 35.0,
+          "max_trk_rms_deg": 20.0
+        }
+      },
+      {
+        "stage_id": "S3_level_flight",
+        "requires_gust_gate": false,
+        "active_prob": 0.65,
+        "max_steps": 327680,
+        "min_steps": 131072,
+        "gate": {
+          "min_survival_rate": 0.9,
+          "max_alt_rms_m": 14.0,
+          "max_ias_rms_mps": 2.5,
+          "max_ct_rms_m": 30.0
+        }
+      },
+      {
+        "stage_id": "S4_combined_refs",
+        "requires_gust_gate": false,
+        "active_prob": 0.65,
+        "max_steps": 393216,
+        "min_steps": 196608,
+        "gate": {
+          "min_survival_rate": 0.9,
+          "max_alt_rms_m": 20.0,
+          "max_ias_rms_mps": 3.5
+        }
+      },
+      {
+        "stage_id": "S5_coordinated_turns",
+        "requires_gust_gate": true,
+        "active_prob": 0.6,
+        "max_steps": 393216,
+        "min_steps": 196608,
+        "gate": {
+          "min_survival_rate": 0.9,
+          "max_alt_rms_m": 15.0,
+          "max_ct_rms_m": 120.0
+        }
+      },
+      {
+        "stage_id": "S6_geometric_paths",
+        "requires_gust_gate": true,
+        "active_prob": 0.6,
+        "max_steps": 524288,
+        "min_steps": 262144,
+        "gate": {
+          "min_survival_rate": 0.9,
+          "max_ct_rms_m": 65.0
+        }
+      },
+      {
+        "stage_id": "S7_waypoints",
+        "requires_gust_gate": true,
+        "active_prob": 0.5,
+        "max_steps": 655360,
+        "min_steps": 327680,
+        "gate": {
+          "min_survival_rate": 0.9,
+          "max_ct_rms_m": 75.0,
+          "max_alt_rms_m": 24.0
+        }
+      }
+    ]
+  },
+  "gate_log": [
+    {
+      "stage_id": "S3_level_flight",
+      "status": "passed",
+      "total_steps": 131072,
+      "phase_steps": 131072,
+      "metrics": {
+        "survival_rate": 1.0,
+        "mean_return": 6170.971054827068,
+        "mean_roll_rmse_deg": 1.4814182613670526,
+        "mean_pitch_rmse_deg": 2.1067744706955573,
+        "mean_ct_rms_m": 3.7646014688542038,
+        "mean_trk_rms_deg": 0.7395304569925342,
+        "mean_alt_rms_m": 4.512322703174069,
+        "mean_ias_rms_mps": 0.8293573198450644
+      }
+    },
+    {
+      "stage_id": "S4_combined_refs",
+      "status": "passed",
+      "total_steps": 327680,
+      "phase_steps": 196608,
+      "metrics": {
+        "survival_rate": 1.0,
+        "mean_return": 4295.20654229434,
+        "mean_roll_rmse_deg": 7.947855539032469,
+        "mean_pitch_rmse_deg": 2.7679463796816277,
+        "mean_ct_rms_m": 15.123557289906902,
+        "mean_trk_rms_deg": 3.4400063187659526,
+        "mean_alt_rms_m": 7.31592615442387,
+        "mean_ias_rms_mps": 2.0156441371771363
+      }
+    },
+    {
+      "stage_id": "S5_coordinated_turns",
+      "status": "passed",
+      "total_steps": 524288,
+      "phase_steps": 196608,
+      "metrics": {
+        "survival_rate": 1.0,
+        "mean_return": 5584.045156366164,
+        "mean_roll_rmse_deg": 31.223333543852505,
+        "mean_pitch_rmse_deg": 3.0862217470130835,
+        "mean_ct_rms_m": 19.931671417971277,
+        "mean_trk_rms_deg": 2.574605046826466,
+        "mean_alt_rms_m": 3.527979382508738,
+        "mean_ias_rms_mps": 0.7967793277959501
+      }
+    },
+    {
+      "stage_id": "S6_geometric_paths",
+      "status": "passed",
+      "total_steps": 786432,
+      "phase_steps": 262144,
+      "metrics": {
+        "survival_rate": 1.0,
+        "mean_return": 14310.46003184212,
+        "mean_roll_rmse_deg": 22.76929682570269,
+        "mean_pitch_rmse_deg": 1.7315473833325918,
+        "mean_ct_rms_m": 10.338482850087008,
+        "mean_trk_rms_deg": 5.806063610599817,
+        "mean_alt_rms_m": 4.11113801070445,
+        "mean_ias_rms_mps": 1.0211740368849243
+      }
+    },
+    {
+      "stage_id": "S7_waypoints",
+      "status": "passed",
+      "total_steps": 1114112,
+      "phase_steps": 327680,
+      "metrics": {
+        "survival_rate": 1.0,
+        "mean_return": 16602.624554873222,
+        "mean_roll_rmse_deg": 12.520189044591703,
+        "mean_pitch_rmse_deg": 1.8406542113653193,
+        "mean_ct_rms_m": 12.24304469232003,
+        "mean_trk_rms_deg": 4.218845532437248,
+        "mean_alt_rms_m": 3.546083842270659,
+        "mean_ias_rms_mps": 0.9903732961537507
+      }
+    }
+  ],
+  "history": [
+    {
+      "total_steps": 65536,
+      "phase_idx": 3,
+      "stage_id": "S3_level_flight",
+      "phase_steps": 65536,
+      "survival_rate": 1.0,
+      "mean_return": 5859.310552873064,
+      "mean_roll_rmse_deg": 1.9205492350507924,
+      "mean_pitch_rmse_deg": 2.1441942793801694,
+      "mean_ct_rms_m": 8.542790212084054,
+      "mean_trk_rms_deg": 1.2172009989732306,
+      "mean_alt_rms_m": 5.025763166098676,
+      "mean_ias_rms_mps": 1.0695133006871065,
+      "route_completion_rate": 0.0,
+      "gate_passed": true,
+      "gate_reasons": [],
+      "gusts_unlocked": true
+    },
+    {
+      "total_steps": 131072,
+      "phase_idx": 3,
+      "stage_id": "S3_level_flight",
+      "phase_steps": 131072,
+      "survival_rate": 1.0,
+      "mean_return": 6170.971054827068,
+      "mean_roll_rmse_deg": 1.4814182613670526,
+      "mean_pitch_rmse_deg": 2.1067744706955573,
+      "mean_ct_rms_m": 3.7646014688542038,
+      "mean_trk_rms_deg": 0.7395304569925342,
+      "mean_alt_rms_m": 4.512322703174069,
+      "mean_ias_rms_mps": 0.8293573198450644,
+      "route_completion_rate": 0.0,
+      "gate_passed": true,
+      "gate_reasons": [],
+      "gusts_unlocked": true
+    },
+    {
+      "total_steps": 196608,
+      "phase_idx": 4,
+      "stage_id": "S4_combined_refs",
+      "phase_steps": 65536,
+      "survival_rate": 1.0,
+      "mean_return": 5034.350903637045,
+      "mean_roll_rmse_deg": 8.468727440605097,
+      "mean_pitch_rmse_deg": 2.6724663707590564,
+      "mean_ct_rms_m": 12.087571486018456,
+      "mean_trk_rms_deg": 3.2942722562848368,
+      "mean_alt_rms_m": 6.103640338728595,
+      "mean_ias_rms_mps": 1.535552338446874,
+      "route_completion_rate": 0.0,
+      "gate_passed": true,
+      "gate_reasons": [],
+      "gusts_unlocked": true
+    },
+    {
+      "total_steps": 262144,
+      "phase_idx": 4,
+      "stage_id": "S4_combined_refs",
+      "phase_steps": 131072,
+      "survival_rate": 1.0,
+      "mean_return": 4139.1898017945405,
+      "mean_roll_rmse_deg": 7.841239074014817,
+      "mean_pitch_rmse_deg": 2.5616322011091475,
+      "mean_ct_rms_m": 25.935360278988696,
+      "mean_trk_rms_deg": 3.859782716188067,
+      "mean_alt_rms_m": 5.065913943237237,
+      "mean_ias_rms_mps": 1.8132723864370377,
+      "route_completion_rate": 0.0,
+      "gate_passed": true,
+      "gate_reasons": [],
+      "gusts_unlocked": true
+    },
+    {
+      "total_steps": 327680,
+      "phase_idx": 4,
+      "stage_id": "S4_combined_refs",
+      "phase_steps": 196608,
+      "survival_rate": 1.0,
+      "mean_return": 4295.20654229434,
+      "mean_roll_rmse_deg": 7.947855539032469,
+      "mean_pitch_rmse_deg": 2.7679463796816277,
+      "mean_ct_rms_m": 15.123557289906902,
+      "mean_trk_rms_deg": 3.4400063187659526,
+      "mean_alt_rms_m": 7.31592615442387,
+      "mean_ias_rms_mps": 2.0156441371771363,
+      "route_completion_rate": 0.0,
+      "gate_passed": true,
+      "gate_reasons": [],
+      "gusts_unlocked": true
+    },
+    {
+      "total_steps": 393216,
+      "phase_idx": 5,
+      "stage_id": "S5_coordinated_turns",
+      "phase_steps": 65536,
+      "survival_rate": 1.0,
+      "mean_return": 3197.6101426371883,
+      "mean_roll_rmse_deg": 32.16236057275287,
+      "mean_pitch_rmse_deg": 3.1913486434978116,
+      "mean_ct_rms_m": 35.718983271593665,
+      "mean_trk_rms_deg": 3.0272298353650555,
+      "mean_alt_rms_m": 5.053848821920655,
+      "mean_ias_rms_mps": 2.3430237882421716,
+      "route_completion_rate": 0.0,
+      "gate_passed": true,
+      "gate_reasons": [],
+      "gusts_unlocked": true
+    },
+    {
+      "total_steps": 458752,
+      "phase_idx": 5,
+      "stage_id": "S5_coordinated_turns",
+      "phase_steps": 131072,
+      "survival_rate": 1.0,
+      "mean_return": 5096.285991822342,
+      "mean_roll_rmse_deg": 32.01758814939685,
+      "mean_pitch_rmse_deg": 3.000870402481933,
+      "mean_ct_rms_m": 21.836900601817145,
+      "mean_trk_rms_deg": 2.240430583874549,
+      "mean_alt_rms_m": 3.4416395091079073,
+      "mean_ias_rms_mps": 1.4660970278197636,
+      "route_completion_rate": 0.0,
+      "gate_passed": true,
+      "gate_reasons": [],
+      "gusts_unlocked": true
+    },
+    {
+      "total_steps": 524288,
+      "phase_idx": 5,
+      "stage_id": "S5_coordinated_turns",
+      "phase_steps": 196608,
+      "survival_rate": 1.0,
+      "mean_return": 5584.045156366164,
+      "mean_roll_rmse_deg": 31.223333543852505,
+      "mean_pitch_rmse_deg": 3.0862217470130835,
+      "mean_ct_rms_m": 19.931671417971277,
+      "mean_trk_rms_deg": 2.574605046826466,
+      "mean_alt_rms_m": 3.527979382508738,
+      "mean_ias_rms_mps": 0.7967793277959501,
+      "route_completion_rate": 0.0,
+      "gate_passed": true,
+      "gate_reasons": [],
+      "gusts_unlocked": true
+    },
+    {
+      "total_steps": 589824,
+      "phase_idx": 6,
+      "stage_id": "S6_geometric_paths",
+      "phase_steps": 65536,
+      "survival_rate": 0.8,
+      "mean_return": 11888.994634084933,
+      "mean_roll_rmse_deg": 27.77894310562981,
+      "mean_pitch_rmse_deg": 2.1046367773412475,
+      "mean_ct_rms_m": 19.98018902584127,
+      "mean_trk_rms_deg": 11.372304286343402,
+      "mean_alt_rms_m": 5.843999700091101,
+      "mean_ias_rms_mps": 0.8092712831290646,
+      "route_completion_rate": 0.0,
+      "gate_passed": false,
+      "gate_reasons": [
+        "survival 0.80 < 0.90"
+      ],
+      "gusts_unlocked": true
+    },
+    {
+      "total_steps": 655360,
+      "phase_idx": 6,
+      "stage_id": "S6_geometric_paths",
+      "phase_steps": 131072,
+      "survival_rate": 1.0,
+      "mean_return": 13715.85602777118,
+      "mean_roll_rmse_deg": 23.562872832781018,
+      "mean_pitch_rmse_deg": 2.167743216985746,
+      "mean_ct_rms_m": 13.917532652095435,
+      "mean_trk_rms_deg": 6.227728467285091,
+      "mean_alt_rms_m": 3.2743055342298755,
+      "mean_ias_rms_mps": 1.3221105646182276,
+      "route_completion_rate": 0.0,
+      "gate_passed": true,
+      "gate_reasons": [],
+      "gusts_unlocked": true
+    },
+    {
+      "total_steps": 720896,
+      "phase_idx": 6,
+      "stage_id": "S6_geometric_paths",
+      "phase_steps": 196608,
+      "survival_rate": 1.0,
+      "mean_return": 14506.959113974212,
+      "mean_roll_rmse_deg": 22.590431618685887,
+      "mean_pitch_rmse_deg": 2.1868766643608026,
+      "mean_ct_rms_m": 13.026102201171621,
+      "mean_trk_rms_deg": 5.77149544459639,
+      "mean_alt_rms_m": 3.2321867472291452,
+      "mean_ias_rms_mps": 0.9305286165102439,
+      "route_completion_rate": 0.0,
+      "gate_passed": true,
+      "gate_reasons": [],
+      "gusts_unlocked": true
+    },
+    {
+      "total_steps": 786432,
+      "phase_idx": 6,
+      "stage_id": "S6_geometric_paths",
+      "phase_steps": 262144,
+      "survival_rate": 1.0,
+      "mean_return": 14310.46003184212,
+      "mean_roll_rmse_deg": 22.76929682570269,
+      "mean_pitch_rmse_deg": 1.7315473833325918,
+      "mean_ct_rms_m": 10.338482850087008,
+      "mean_trk_rms_deg": 5.806063610599817,
+      "mean_alt_rms_m": 4.11113801070445,
+      "mean_ias_rms_mps": 1.0211740368849243,
+      "route_completion_rate": 0.0,
+      "gate_passed": true,
+      "gate_reasons": [],
+      "gusts_unlocked": true
+    },
+    {
+      "total_steps": 851968,
+      "phase_idx": 7,
+      "stage_id": "S7_waypoints",
+      "phase_steps": 65536,
+      "survival_rate": 1.0,
+      "mean_return": 9907.580616999348,
+      "mean_roll_rmse_deg": 13.678550921462929,
+      "mean_pitch_rmse_deg": 1.9166239597772878,
+      "mean_ct_rms_m": 12.469699210817197,
+      "mean_trk_rms_deg": 4.000108896585376,
+      "mean_alt_rms_m": 11.254205920044322,
+      "mean_ias_rms_mps": 2.0944062030116255,
+      "route_completion_rate": 0.8,
+      "gate_passed": true,
+      "gate_reasons": [],
+      "gusts_unlocked": true
+    },
+    {
+      "total_steps": 917504,
+      "phase_idx": 7,
+      "stage_id": "S7_waypoints",
+      "phase_steps": 131072,
+      "survival_rate": 1.0,
+      "mean_return": 11235.38686987424,
+      "mean_roll_rmse_deg": 13.739607209528646,
+      "mean_pitch_rmse_deg": 1.683510977176588,
+      "mean_ct_rms_m": 14.601085593170112,
+      "mean_trk_rms_deg": 4.066003644265573,
+      "mean_alt_rms_m": 8.260390699537208,
+      "mean_ias_rms_mps": 2.1869550469859855,
+      "route_completion_rate": 0.8,
+      "gate_passed": true,
+      "gate_reasons": [],
+      "gusts_unlocked": true
+    },
+    {
+      "total_steps": 983040,
+      "phase_idx": 7,
+      "stage_id": "S7_waypoints",
+      "phase_steps": 196608,
+      "survival_rate": 1.0,
+      "mean_return": 16038.621770965523,
+      "mean_roll_rmse_deg": 12.429095324385575,
+      "mean_pitch_rmse_deg": 1.6901292644910768,
+      "mean_ct_rms_m": 15.318735624452103,
+      "mean_trk_rms_deg": 4.25750795594253,
+      "mean_alt_rms_m": 4.541301356313712,
+      "mean_ias_rms_mps": 0.8520384294950315,
+      "route_completion_rate": 0.6,
+      "gate_passed": true,
+      "gate_reasons": [],
+      "gusts_unlocked": true
+    },
+    {
+      "total_steps": 1048576,
+      "phase_idx": 7,
+      "stage_id": "S7_waypoints",
+      "phase_steps": 262144,
+      "survival_rate": 1.0,
+      "mean_return": 14508.425090630286,
+      "mean_roll_rmse_deg": 12.503719570423879,
+      "mean_pitch_rmse_deg": 1.8490880337399607,
+      "mean_ct_rms_m": 17.88249917954005,
+      "mean_trk_rms_deg": 4.142820564716152,
+      "mean_alt_rms_m": 6.8013415647771,
+      "mean_ias_rms_mps": 1.259373687467066,
+      "route_completion_rate": 0.6,
+      "gate_passed": true,
+      "gate_reasons": [],
+      "gusts_unlocked": true
+    },
+    {
+      "total_steps": 1114112,
+      "phase_idx": 7,
+      "stage_id": "S7_waypoints",
+      "phase_steps": 327680,
+      "survival_rate": 1.0,
+      "mean_return": 16602.624554873222,
+      "mean_roll_rmse_deg": 12.520189044591703,
+      "mean_pitch_rmse_deg": 1.8406542113653193,
+      "mean_ct_rms_m": 12.24304469232003,
+      "mean_trk_rms_deg": 4.218845532437248,
+      "mean_alt_rms_m": 3.546083842270659,
+      "mean_ias_rms_mps": 0.9903732961537507,
+      "route_completion_rate": 0.6,
+      "gate_passed": true,
+      "gate_reasons": [],
+      "gusts_unlocked": true
+    }
+  ],
+  "snapshots": [
+    {
+      "label": "step_000000_init",
+      "total_steps": 0,
+      "active_stage": "S3_level_flight",
+      "file": "experiments\\ppo_curriculum_s44_v2\\snapshots\\step_000000_init.json",
+      "survived": true,
+      "num_points": 1500
+    },
+    {
+      "label": "step_0065536_S3_level_flight",
+      "total_steps": 65536,
+      "active_stage": "S3_level_flight",
+      "file": "experiments\\ppo_curriculum_s44_v2\\snapshots\\step_0065536_S3_level_flight.json",
+      "survived": true,
+      "num_points": 1500
+    },
+    {
+      "label": "step_0131072_S3_level_flight",
+      "total_steps": 131072,
+      "active_stage": "S3_level_flight",
+      "file": "experiments\\ppo_curriculum_s44_v2\\snapshots\\step_0131072_S3_level_flight.json",
+      "survived": true,
+      "num_points": 1500
+    },
+    {
+      "label": "step_0196608_S4_combined_refs",
+      "total_steps": 196608,
+      "active_stage": "S4_combined_refs",
+      "file": "experiments\\ppo_curriculum_s44_v2\\snapshots\\step_0196608_S4_combined_refs.json",
+      "survived": true,
+      "num_points": 1500
+    },
+    {
+      "label": "step_0262144_S4_combined_refs",
+      "total_steps": 262144,
+      "active_stage": "S4_combined_refs",
+      "file": "experiments\\ppo_curriculum_s44_v2\\snapshots\\step_0262144_S4_combined_refs.json",
+      "survived": true,
+      "num_points": 1500
+    },
+    {
+      "label": "step_0327680_S4_combined_refs",
+      "total_steps": 327680,
+      "active_stage": "S4_combined_refs",
+      "file": "experiments\\ppo_curriculum_s44_v2\\snapshots\\step_0327680_S4_combined_refs.json",
+      "survived": true,
+      "num_points": 1500
+    },
+    {
+      "label": "step_0393216_S5_coordinated_turns",
+      "total_steps": 393216,
+      "active_stage": "S5_coordinated_turns",
+      "file": "experiments\\ppo_curriculum_s44_v2\\snapshots\\step_0393216_S5_coordinated_turns.json",
+      "survived": true,
+      "num_points": 1500
+    },
+    {
+      "label": "step_0458752_S5_coordinated_turns",
+      "total_steps": 458752,
+      "active_stage": "S5_coordinated_turns",
+      "file": "experiments\\ppo_curriculum_s44_v2\\snapshots\\step_0458752_S5_coordinated_turns.json",
+      "survived": true,
+      "num_points": 1500
+    },
+    {
+      "label": "step_0524288_S5_coordinated_turns",
+      "total_steps": 524288,
+      "active_stage": "S5_coordinated_turns",
+      "file": "experiments\\ppo_curriculum_s44_v2\\snapshots\\step_0524288_S5_coordinated_turns.json",
+      "survived": true,
+      "num_points": 1500
+    },
+    {
+      "label": "step_0589824_S6_geometric_paths",
+      "total_steps": 589824,
+      "active_stage": "S6_geometric_paths",
+      "file": "experiments\\ppo_curriculum_s44_v2\\snapshots\\step_0589824_S6_geometric_paths.json",
+      "survived": true,
+      "num_points": 1500
+    },
+    {
+      "label": "step_0655360_S6_geometric_paths",
+      "total_steps": 655360,
+      "active_stage": "S6_geometric_paths",
+      "file": "experiments\\ppo_curriculum_s44_v2\\snapshots\\step_0655360_S6_geometric_paths.json",
+      "survived": true,
+      "num_points": 1500
+    },
+    {
+      "label": "step_0720896_S6_geometric_paths",
+      "total_steps": 720896,
+      "active_stage": "S6_geometric_paths",
+      "file": "experiments\\ppo_curriculum_s44_v2\\snapshots\\step_0720896_S6_geometric_paths.json",
+      "survived": true,
+      "num_points": 1500
+    },
+    {
+      "label": "step_0786432_S6_geometric_paths",
+      "total_steps": 786432,
+      "active_stage": "S6_geometric_paths",
+      "file": "experiments\\ppo_curriculum_s44_v2\\snapshots\\step_0786432_S6_geometric_paths.json",
+      "survived": true,
+      "num_points": 1500
+    },
+    {
+      "label": "step_0851968_S7_waypoints",
+      "total_steps": 851968,
+      "active_stage": "S7_waypoints",
+      "file": "experiments\\ppo_curriculum_s44_v2\\snapshots\\step_0851968_S7_waypoints.json",
+      "survived": true,
+      "num_points": 1500
+    },
+    {
+      "label": "step_0917504_S7_waypoints",
+      "total_steps": 917504,
+      "active_stage": "S7_waypoints",
+      "file": "experiments\\ppo_curriculum_s44_v2\\snapshots\\step_0917504_S7_waypoints.json",
+      "survived": true,
+      "num_points": 1500
+    },
+    {
+      "label": "step_0983040_S7_waypoints",
+      "total_steps": 983040,
+      "active_stage": "S7_waypoints",
+      "file": "experiments\\ppo_curriculum_s44_v2\\snapshots\\step_0983040_S7_waypoints.json",
+      "survived": true,
+      "num_points": 1500
+    },
+    {
+      "label": "step_1048576_S7_waypoints",
+      "total_steps": 1048576,
+      "active_stage": "S7_waypoints",
+      "file": "experiments\\ppo_curriculum_s44_v2\\snapshots\\step_1048576_S7_waypoints.json",
+      "survived": true,
+      "num_points": 1500
+    },
+    {
+      "label": "step_1114112_S7_waypoints",
+      "total_steps": 1114112,
+      "active_stage": "S7_waypoints",
+      "file": "experiments\\ppo_curriculum_s44_v2\\snapshots\\step_1114112_S7_waypoints.json",
+      "survived": true,
+      "num_points": 1500
+    }
+  ],
+  "final_validation": {
+    "S1_attitude": {
+      "stage_id": "S1_attitude",
+      "num_episodes": 5,
+      "survival_rate": 1.0,
+      "mean_return": 2098.7878875513024,
+      "mean_roll_rmse_deg": 9.88909210001454,
+      "mean_pitch_rmse_deg": 5.090739924002388,
+      "mean_ct_rms_m": 0.0,
+      "mean_trk_rms_deg": 77.15772525804645,
+      "mean_hdg_rms_deg": 77.53665009453317,
+      "mean_alt_rms_m": 9.337497318222375,
+      "mean_ias_rms_mps": 1.0220312749050813,
+      "mean_beta_rms_deg": 1.9784240354247473,
+      "mean_ctrl_effort": 0.010568829652343206,
+      "route_completion_rate": 0.0
+    },
+    "S2a_straight_calm": {
+      "stage_id": "S2a_straight_calm",
+      "num_episodes": 5,
+      "survival_rate": 1.0,
+      "mean_return": 6357.781861352469,
+      "mean_roll_rmse_deg": 5.01349418926752,
+      "mean_pitch_rmse_deg": 1.1510901743873336,
+      "mean_ct_rms_m": 11.869477937484143,
+      "mean_trk_rms_deg": 3.1589600911776556,
+      "mean_hdg_rms_deg": 2.6336154971897323,
+      "mean_alt_rms_m": 22.459954050863182,
+      "mean_ias_rms_mps": 0.4275160994947287,
+      "mean_beta_rms_deg": 0.8473206692826485,
+      "mean_ctrl_effort": 0.006088958099819753,
+      "route_completion_rate": 0.0
+    },
+    "S2b_straight_wind": {
+      "stage_id": "S2b_straight_wind",
+      "num_episodes": 5,
+      "survival_rate": 1.0,
+      "mean_return": 6411.184017513859,
+      "mean_roll_rmse_deg": 4.284632809264182,
+      "mean_pitch_rmse_deg": 1.0157587255858862,
+      "mean_ct_rms_m": 10.119427970245924,
+      "mean_trk_rms_deg": 2.872052139389556,
+      "mean_hdg_rms_deg": 4.253767287789339,
+      "mean_alt_rms_m": 25.93189924008169,
+      "mean_ias_rms_mps": 0.571859557938963,
+      "mean_beta_rms_deg": 0.827825653610117,
+      "mean_ctrl_effort": 0.005556458659727424,
+      "route_completion_rate": 0.0
+    },
+    "S3_level_flight": {
+      "stage_id": "S3_level_flight",
+      "num_episodes": 5,
+      "survival_rate": 1.0,
+      "mean_return": 6258.421609198405,
+      "mean_roll_rmse_deg": 1.5230404702714122,
+      "mean_pitch_rmse_deg": 2.284033823861022,
+      "mean_ct_rms_m": 6.920068368527697,
+      "mean_trk_rms_deg": 1.033116978057716,
+      "mean_hdg_rms_deg": 3.4785332083968776,
+      "mean_alt_rms_m": 2.991300937617832,
+      "mean_ias_rms_mps": 0.6648734189987121,
+      "mean_beta_rms_deg": 0.8830928298906914,
+      "mean_ctrl_effort": 0.007249309552490713,
+      "route_completion_rate": 0.0
+    },
+    "S4_combined_refs": {
+      "stage_id": "S4_combined_refs",
+      "num_episodes": 5,
+      "survival_rate": 1.0,
+      "mean_return": 4967.620395299096,
+      "mean_roll_rmse_deg": 8.079705907877004,
+      "mean_pitch_rmse_deg": 2.6475016679532977,
+      "mean_ct_rms_m": 12.564795635510272,
+      "mean_trk_rms_deg": 2.8739617261261126,
+      "mean_hdg_rms_deg": 3.902814306816194,
+      "mean_alt_rms_m": 4.74557968205732,
+      "mean_ias_rms_mps": 1.6971391249540548,
+      "mean_beta_rms_deg": 1.1993517015855002,
+      "mean_ctrl_effort": 0.009655982190582713,
+      "route_completion_rate": 0.0
+    },
+    "S5_coordinated_turns": {
+      "stage_id": "S5_coordinated_turns",
+      "num_episodes": 5,
+      "survival_rate": 1.0,
+      "mean_return": 5933.125787027042,
+      "mean_roll_rmse_deg": 30.593714636065148,
+      "mean_pitch_rmse_deg": 2.6697286486145657,
+      "mean_ct_rms_m": 17.95796041117269,
+      "mean_trk_rms_deg": 2.012162346909056,
+      "mean_hdg_rms_deg": 4.955793391248266,
+      "mean_alt_rms_m": 1.9550025890326004,
+      "mean_ias_rms_mps": 0.5945959529166689,
+      "mean_beta_rms_deg": 1.1083540615471186,
+      "mean_ctrl_effort": 0.005905288600078888,
+      "route_completion_rate": 0.0
+    },
+    "S6_geometric_paths": {
+      "stage_id": "S6_geometric_paths",
+      "num_episodes": 5,
+      "survival_rate": 0.8,
+      "mean_return": 11903.09746252959,
+      "mean_roll_rmse_deg": 27.690471972123316,
+      "mean_pitch_rmse_deg": 2.566177798749597,
+      "mean_ct_rms_m": 16.64843831097545,
+      "mean_trk_rms_deg": 13.239855730514654,
+      "mean_hdg_rms_deg": 11.723087393690951,
+      "mean_alt_rms_m": 3.6026162731097076,
+      "mean_ias_rms_mps": 0.7002338808280583,
+      "mean_beta_rms_deg": 1.5778281048306408,
+      "mean_ctrl_effort": 0.06078501370576728,
+      "route_completion_rate": 0.0
+    },
+    "S7_waypoints": {
+      "stage_id": "S7_waypoints",
+      "num_episodes": 5,
+      "survival_rate": 1.0,
+      "mean_return": 16602.624554873222,
+      "mean_roll_rmse_deg": 12.520189044591703,
+      "mean_pitch_rmse_deg": 1.8406542113653193,
+      "mean_ct_rms_m": 12.24304469232003,
+      "mean_trk_rms_deg": 4.218845532437248,
+      "mean_hdg_rms_deg": 5.961991749601278,
+      "mean_alt_rms_m": 3.546083842270659,
+      "mean_ias_rms_mps": 0.9903732961537507,
+      "mean_beta_rms_deg": 2.181986366403568,
+      "mean_ctrl_effort": 0.0169400286691913,
+      "route_completion_rate": 0.6
+    }
+  }
+}

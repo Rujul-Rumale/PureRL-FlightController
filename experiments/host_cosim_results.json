@@ -1,0 +1,62 @@
+{
+  "model_zip": "experiments/ppo_curriculum_s44_v3/final_model.zip",
+  "quantize_bits": 8,
+  "seed": 2001,
+  "total_packets": 27000,
+  "fallback_steps": 0,
+  "rtt_us_p50": 1733.0000000583823,
+  "rtt_us_p95": 4059.3250003439603,
+  "rtt_us_max": 19301.49999952846,
+  "infer_us_p50": 1542.0,
+  "infer_us_p95": 3763.0,
+  "stages": {
+    "S1_attitude": {
+      "steps": 1500,
+      "survived": true,
+      "return": 1785.8417248404712,
+      "ct_rms_m": 0.0,
+      "alt_rms_m": 12.070525701482552,
+      "violations": []
+    },
+    "S2a_straight_calm": {
+      "steps": 3000,
+      "survived": true,
+      "return": 4417.887542864801,
+      "ct_rms_m": 34.54065734001837,
+      "alt_rms_m": 33.64193547282263,
+      "violations": []
+    },
+    "S2b_straight_wind": {
+      "steps": 3000,
+      "survived": true,
+      "return": 4323.6131099039085,
+      "ct_rms_m": 35.73761570865347,
+      "alt_rms_m": 42.86563119913525,
+      "violations": []
+    },
+    "S3_level_flight": {
+      "steps": 3000,
+      "survived": true,
+      "return": 4895.38021001718,
+      "ct_rms_m": 9.222642626154693,
+      "alt_rms_m": 3.678473580737824,
+      "violations": []
+    },
+    "S6_geometric_paths": {
+      "steps": 7500,
+      "survived": true,
+      "return": 13653.808346498367,
+      "ct_rms_m": 21.62473923454612,
+      "alt_rms_m": 1.17663837699928,
+      "violations": []
+    },
+    "S7_waypoints": {
+      "steps": 9000,
+      "survived": true,
+      "return": 16896.426567026945,
+      "ct_rms_m": 12.898833833505163,
+      "alt_rms_m": 5.488747582274857,
+      "violations": []
+    }
+  }
+}

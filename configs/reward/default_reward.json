@@ -1,0 +1,42 @@
+{
+  "reward_version": "1.4.0",
+  "scales": {
+    "roll_scale_rad": 0.35,
+    "pitch_scale_rad": 0.20,
+    "rate_scale_rad_s": 0.80,
+    "cross_track_scale_m": 35.0,
+    "track_angle_scale_rad": 0.35,
+    "alt_scale_m": 16.0,
+    "vspeed_scale_mps": 2.6,
+    "ias_scale_mps": 4.2,
+    "sideslip_scale_rad": 0.15,
+    "ay_scale_mps2": 1.5,
+    "tecs_energy_scale_m": 22.0,
+    "tecs_balance_scale_m": 22.0,
+    "safe_roll_limit_rad": 0.6108652,
+    "trim_aileron": 0.042,
+    "trim_elevator": 0.093,
+    "trim_rudder": -0.008
+  },
+  "weights": {
+    "alive_bonus": 2.0,
+    "att_tracking": 1.0,
+    "rate_damping": 0.25,
+    "cross_track": 1.15,
+    "track_direction": 1.0,
+    "along_track_progress": 0.25,
+    "alt_tracking": 1.7,
+    "vspeed_damping": 0.20,
+    "ias_tracking": 1.1,
+    "tecs_energy": 0.50,
+    "tecs_balance": 0.30,
+    "sideslip_damping": 0.25,
+    "lat_accel_damping": 0.20,
+    "safe_bank_margin": 1.50,
+    "ctrl_effort": 0.02,
+    "ctrl_slew": 0.18,
+    "waypoint_accept_bonus": 5.0,
+    "route_complete_bonus": 20.0,
+    "envelope_violation_penalty": 250.0
+  }
+}

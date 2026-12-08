@@ -1,0 +1,99 @@
+{
+  "curriculum_version": "1.0.0",
+  "episode_duration_s": 60.0,
+  "stages": {
+    "S1_attitude": {
+      "description": "Attitude stabilisation and step tracking (roll/pitch/rates)",
+      "episode_s": 30.0,
+      "wind_mode": "calm",
+      "max_steady_wind_mps": 0.0,
+      "allow_gusts": false,
+      "cruise_alt_choices_m": [200.0, 300.0, 400.0],
+      "init_roll_offset_deg": 25.0,
+      "init_pitch_offset_deg": 10.0,
+      "ref_roll_max_deg": 25.0,
+      "ref_pitch_max_deg": 10.0
+    },
+    "S2a_straight_calm": {
+      "description": "Straight ground-track keeping in calm air (altitude unconstrained within safe band)",
+      "episode_s": 60.0,
+      "wind_mode": "calm",
+      "max_steady_wind_mps": 0.0,
+      "allow_gusts": false,
+      "cruise_alt_choices_m": [200.0, 300.0, 400.0],
+      "init_heading_offset_deg": 35.0,
+      "init_cross_track_m": 60.0
+    },
+    "S2b_straight_wind": {
+      "description": "Straight ground-track keeping under bounded steady wind (gust gate)",
+      "episode_s": 60.0,
+      "wind_mode": "steady",
+      "max_steady_wind_mps": 8.0,
+      "allow_gusts": false,
+      "cruise_alt_choices_m": [200.0, 300.0, 400.0],
+      "init_heading_offset_deg": 35.0,
+      "init_cross_track_m": 60.0
+    },
+    "S3_level_flight": {
+      "description": "Level flight altitude and airspeed regulation under bounded steady wind",
+      "episode_s": 60.0,
+      "wind_mode": "steady",
+      "max_steady_wind_mps": 8.0,
+      "allow_gusts": false,
+      "cruise_alt_choices_m": [200.0, 300.0, 400.0],
+      "init_alt_offset_m": 30.0,
+      "init_ias_offset_mps": 4.0
+    },
+    "S4_combined_refs": {
+      "description": "Combined heading/track, altitude, and airspeed reference changes",
+      "episode_s": 60.0,
+      "wind_mode": "steady",
+      "max_steady_wind_mps": 8.0,
+      "allow_gusts": false,
+      "cruise_alt_choices_m": [200.0, 300.0, 400.0],
+      "alt_step_m": 50.0,
+      "ramp_duration_s": 15.0,
+      "ias_min_kts": 75.0,
+      "ias_max_kts": 95.0
+    },
+    "S5_coordinated_turns": {
+      "description": "Coordinated level turns under steady wind and bounded gusts",
+      "episode_s": 60.0,
+      "wind_mode": "gust",
+      "max_steady_wind_mps": 8.0,
+      "allow_gusts": true,
+      "cruise_alt_choices_m": [200.0, 300.0, 400.0],
+      "turn_radius_min_m": 250.0,
+      "turn_radius_max_m": 450.0
+    },
+    "S6_geometric_paths": {
+      "description": "Procedural geometric trajectories (orbit, racetrack, figure8, scurve)",
+      "episode_s": 150.0,
+      "wind_mode": "gust",
+      "max_steady_wind_mps": 8.0,
+      "allow_gusts": true,
+      "cruise_alt_choices_m": [200.0, 300.0, 400.0],
+      "radius_min_m": 300.0,
+      "radius_max_m": 550.0
+    },
+    "S7_waypoints": {
+      "description": "Ordered 3D local-NED waypoint navigation with smooth altitude progression (150-500 m)",
+      "episode_s": 180.0,
+      "wind_mode": "gust",
+      "max_steady_wind_mps": 8.0,
+      "allow_gusts": true,
+      "wp_accept_radius_m": 95.0,
+      "wp_alt_min_m": 150.0,
+      "wp_alt_max_m": 500.0,
+      "num_waypoints": 8
+    }
+  },
+  "gust_bounds": {
+    "horiz_amp_min_mps": 2.0,
+    "horiz_amp_max_mps": 6.0,
+    "vert_amp_max_mps": 2.5,
+    "duration_min_s": 2.0,
+    "duration_max_s": 6.0,
+    "onset_min_s": 5.0
+  }
+}

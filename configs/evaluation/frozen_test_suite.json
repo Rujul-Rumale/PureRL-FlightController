@@ -1,0 +1,19 @@
+{
+  "suite_version": "1.0.0",
+  "description": "Frozen held-out test suite across all stages S1-S7 (disjoint from training and validation seeds 1001-1005)",
+  "aircraft_config": "configs/aircraft/c172p.json",
+  "sensor_config": "configs/sensors/cots_esp32s3_suite.json",
+  "stages_config": "configs/environment/stages.json",
+  "reward_config": "configs/reward/default_reward.json",
+  "test_seeds": [2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008],
+  "stages": [
+    "S1_attitude",
+    "S2a_straight_calm",
+    "S2b_straight_wind",
+    "S3_level_flight",
+    "S4_combined_refs",
+    "S5_coordinated_turns",
+    "S6_geometric_paths",
+    "S7_waypoints"
+  ]
+}

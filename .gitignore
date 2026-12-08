@@ -1,0 +1,74 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python caches, test artifacts & local matplotlib cache
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.mplcache/
+
+# AI agent files, prompts, memory & session logs
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+KICKOFF_PROMPT.md
+PROJECT_PLAN.md
+*agent_pack*/
+.agent/
+.agents/
+.claude/
+.gemini/
+.codex/
+.cursor/
+**/scratch/
+*_memory*
+docs/TASK_LOG.md
+docs/TRAINING_TUNING_NOTES.md
+
+# Temporary files, build caches & simulator dumps
+*.tmp
+*.bak
+*.swp
+*.log
+*.pkl
+_tmp_*/
+JSBout*.csv
+
+# Large binaries, checkpoints & training logs
+*.espdl
+*.onnx
+*.pth
+*.pt
+*.zip
+experiments/runs/
+experiments/*/tb_logs/
+experiments/*/snapshots/
+experiments/*/checkpoints/
+
+# Local presentations, spreadsheets & diagram caches
+*.pptx
+*.docx
+*.ods
+*.xlsx
+reports/figures/ppt_diagrams/
+
+# Ad-hoc scratch / render / doc-builder scripts
+scripts/smoke_*.py
+scripts/render_*.py
+scripts/build_*.py
+scripts/validate_trim_and_signs.py
+scratch_*.py
+tmp_*.py
+
+# OS / IDE metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

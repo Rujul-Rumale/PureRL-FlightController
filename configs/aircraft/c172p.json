@@ -1,0 +1,42 @@
+{
+  "aircraft_id": "c172p",
+  "source": "jsbsim==1.3.3 bundled aircraft/c172p/c172p.xml (v1.29)",
+  "scale_disclaimer": "Full-scale manned Cessna 172P reference model; claims must be scoped to this model and not relabeled as a small UAV.",
+  "sim_hz": 200,
+  "control_hz": 50,
+  "nominal_trim": {
+    "h_sl_ft": 2000.0,
+    "vc_kts": 85.0,
+    "gamma_deg": 0.0,
+    "lat_deg": 47.0,
+    "lon_deg": 122.0,
+    "psi_deg": 0.0
+  },
+  "ground_ic": {
+    "ic_file": "reset00"
+  },
+  "jsbsim_properties": {
+    "aileron_cmd": "fcs/aileron-cmd-norm",
+    "elevator_cmd": "fcs/elevator-cmd-norm",
+    "pitch_trim_cmd": "fcs/pitch-trim-cmd-norm",
+    "roll_trim_cmd": "fcs/roll-trim-cmd-norm",
+    "yaw_trim_cmd": "fcs/yaw-trim-cmd-norm",
+    "rudder_cmd": "fcs/rudder-cmd-norm",
+    "throttle_cmd": "fcs/throttle-cmd-norm"
+  },
+  "actuators": {
+    "aileron": { "rate_limit_per_s": 4.0, "tau_s": 0.04, "delay_steps": 1 },
+    "elevator": { "rate_limit_per_s": 4.0, "tau_s": 0.04, "delay_steps": 1 },
+    "rudder": { "rate_limit_per_s": 4.0, "tau_s": 0.04, "delay_steps": 1 },
+    "throttle": { "rate_limit_per_s": 2.0, "tau_s": 0.10, "delay_steps": 1 }
+  },
+  "envelope_limits": {
+    "min_agl_m": 15.0,
+    "max_agl_m": 3000.0,
+    "max_roll_rad": 1.0471976,
+    "max_pitch_rad": 0.6108652,
+    "min_tas_mps": 28.0,
+    "max_tas_mps": 62.0,
+    "max_rate_rad_s": 6.2831853
+  }
+}

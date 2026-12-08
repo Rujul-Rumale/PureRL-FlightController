@@ -1,0 +1,32 @@
+{
+  "model_stem": "autopilot_actor",
+  "obs_dim": 30,
+  "param_count": 6404,
+  "num_calib_vectors": 384,
+  "num_test_vectors": 192,
+  "test_vectors_file": "experiments\\exported_policy\\autopilot_actor_test_vectors.npz",
+  "variants": {
+    "int8": {
+      "num_bits": 8,
+      "target": "esp32s3",
+      "espdl_file": "experiments\\exported_policy\\autopilot_actor_int8.espdl",
+      "espdl_bytes": 12176,
+      "param_count": 6404,
+      "num_test_vectors": 192,
+      "max_abs_err": 0.04610498249530792,
+      "mean_abs_err": 0.007546268403530121,
+      "rmse": 0.0100029231980443
+    },
+    "int16": {
+      "num_bits": 16,
+      "target": "esp32s3",
+      "espdl_file": "experiments\\exported_policy\\autopilot_actor_int16.espdl",
+      "espdl_bytes": 26480,
+      "param_count": 6404,
+      "num_test_vectors": 192,
+      "max_abs_err": 0.001839756965637207,
+      "mean_abs_err": 0.00036582094617187977,
+      "rmse": 0.0004700543649960309
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "suite_id": "cots_esp32s3_v1",
+  "enabled": true,
+  "control_hz": 50,
+  "imu_icm42688p": {
+    "source": "TDK InvenSense ICM-42688-P Datasheet",
+    "gyro_noise_density_dps_sqrt_hz": 0.0028,
+    "gyro_bw_hz": 25.0,
+    "gyro_zro_tol_dps": 0.5,
+    "gyro_scale_tol_frac": 0.005,
+    "gyro_fsr_dps": 500.0,
+    "accel_noise_density_ug_sqrt_hz": 70.0,
+    "accel_bw_hz": 25.0,
+    "accel_zero_g_tol_g": 0.02,
+    "accel_scale_tol_frac": 0.005,
+    "accel_fsr_g": 8.0,
+    "adc_bits": 16
+  },
+  "baro_bmp390": {
+    "source": "Bosch Sensortec BMP390 Datasheet",
+    "pressure_rms_pa": 0.02,
+    "relative_accuracy_tol_pa": 3.0,
+    "isa_pa_per_m": 12.01,
+    "update_hz": 50
+  },
+  "pitot_sdp33": {
+    "source": "Sensirion SDP33 Datasheet (selected over SDP31 for +-1500 Pa range at c172p cruise)",
+    "range_pa": 1500.0,
+    "span_error_tol_frac": 0.03,
+    "noise_floor_pa": 0.02,
+    "air_density_kg_m3": 1.225,
+    "update_hz": 50
+  },
+  "gnss_max_m10s": {
+    "source": "u-blox MAX-M10S Datasheet",
+    "horiz_cep_m": 1.5,
+    "vel_median_mps": 0.05,
+    "update_hz": 10
+  },
+  "ahrs_effective": {
+    "source": "Derived effective attitude/heading observer error bounded by ICM-42688-P + PNI RM3100 tolerances",
+    "static_att_tol_deg": 0.5,
+    "att_rms_deg": 0.15,
+    "static_hdg_tol_deg": 1.0,
+    "hdg_rms_deg": 0.25
+  }
+}
