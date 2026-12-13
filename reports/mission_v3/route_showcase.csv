@@ -1,0 +1,9 @@
+start_s,family,evaluation,route_km,seed,outcome
+0.0,survey,held-out long,46.6,23004,completed
+208.93333333333334,slalom,development,6.32,1001,completed
+238.2,transit,development,6.26,1002,completed
+265.3333333333333,orbit,development,9.85,1003,completed
+309.3666666666667,hold,development,8.77,1004,completed
+349.06666666666666,spiral,development,5.7,1006,completed
+375.8333333333333,figure8,development,9.36,1007,completed
+417.96666666666664,mixed,development,9.35,11001,completed

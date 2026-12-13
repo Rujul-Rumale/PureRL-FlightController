@@ -56,7 +56,7 @@ def extract_deterministic_actor(model: PPO) -> ClippedActorMLP:
     actor.eval()
 
     # Quick shape guard
-    dummy = torch.zeros(1, OBS_DIM, dtype=torch.float32)
+    dummy = torch.zeros(1, model.observation_space.shape[0], dtype=torch.float32)
     out = actor(dummy)
     if tuple(out.shape) != (1, ACTION_DIM):
         raise ValueError(f"Expected actor output shape (1, {ACTION_DIM}), got {tuple(out.shape)}")

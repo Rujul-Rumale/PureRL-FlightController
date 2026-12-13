@@ -1,0 +1,1142 @@
+{
+  "passed_stages": [
+    "S1_attitude",
+    "S2a_straight_calm",
+    "S2b_straight_wind",
+    "S3_level_flight",
+    "S4_combined_refs",
+    "S5_coordinated_turns",
+    "S6_geometric_paths",
+    "S7_waypoints"
+  ],
+  "phase_idx": 7,
+  "phase_steps": 18986430,
+  "config": {
+    "config_version": "3.0.0",
+    "algo": "PPO",
+    "device": "cpu",
+    "n_envs": 8,
+    "seed": 42,
+    "aircraft_config": "configs/aircraft/c172p.json",
+    "sensor_config": "configs/sensors/cots_esp32s3_suite.json",
+    "stages_config": "configs/environment/missions_v3.json",
+    "reward_config": "configs/reward/default_reward.json",
+    "policy_arch": {
+      "net_arch": {
+        "pi": [
+          64,
+          64
+        ],
+        "vf": [
+          64,
+          64
+        ]
+      },
+      "activation": "tanh",
+      "ortho_init": true,
+      "log_std_init": -1.2,
+      "init_action_bias": [
+        0.042,
+        0.093,
+        -0.008,
+        0.266
+      ]
+    },
+    "ppo_params": {
+      "learning_rate": 0.0005,
+      "n_steps": 512,
+      "batch_size": 256,
+      "n_epochs": 8,
+      "gamma": 0.997,
+      "gae_lambda": 0.97,
+      "clip_range": 0.2,
+      "ent_coef": 0.002,
+      "vf_coef": 0.5,
+      "max_grad_norm": 0.5
+    },
+    "norm_reward": true,
+    "clip_reward": 10.0,
+    "val_seeds": [
+      1001,
+      1002,
+      1003,
+      1004,
+      1005,
+      1006,
+      1007,
+      11001,
+      11002,
+      11003,
+      11004,
+      11005
+    ],
+    "eval_interval_steps": 131072,
+    "checkpoint_interval_steps": 32768,
+    "gust_gate_stages": [
+      "S2a_straight_calm",
+      "S2b_straight_wind"
+    ],
+    "phases": [
+      {
+        "stage_id": "S1_attitude",
+        "requires_gust_gate": false,
+        "active_prob": 1.0,
+        "max_steps": 262144,
+        "min_steps": 131072,
+        "gate": {
+          "min_survival_rate": 0.9,
+          "max_roll_rmse_deg": 10.0,
+          "max_pitch_rmse_deg": 5.5
+        }
+      },
+      {
+        "stage_id": "S2a_straight_calm",
+        "requires_gust_gate": false,
+        "active_prob": 0.75,
+        "max_steps": 327680,
+        "min_steps": 131072,
+        "gate": {
+          "min_survival_rate": 0.9,
+          "max_ct_rms_m": 30.0,
+          "max_trk_rms_deg": 18.0
+        }
+      },
+      {
+        "stage_id": "S2b_straight_wind",
+        "requires_gust_gate": false,
+        "active_prob": 0.7,
+        "max_steps": 327680,
+        "min_steps": 131072,
+        "gate": {
+          "min_survival_rate": 0.9,
+          "max_ct_rms_m": 35.0,
+          "max_trk_rms_deg": 20.0
+        }
+      },
+      {
+        "stage_id": "S3_level_flight",
+        "requires_gust_gate": false,
+        "active_prob": 0.65,
+        "max_steps": 327680,
+        "min_steps": 131072,
+        "gate": {
+          "min_survival_rate": 0.9,
+          "max_alt_rms_m": 14.0,
+          "max_ias_rms_mps": 2.5,
+          "max_ct_rms_m": 30.0
+        }
+      },
+      {
+        "stage_id": "S4_combined_refs",
+        "requires_gust_gate": false,
+        "active_prob": 0.65,
+        "max_steps": 393216,
+        "min_steps": 196608,
+        "gate": {
+          "min_survival_rate": 0.9,
+          "max_alt_rms_m": 20.0,
+          "max_ias_rms_mps": 3.5
+        }
+      },
+      {
+        "stage_id": "S5_coordinated_turns",
+        "requires_gust_gate": true,
+        "active_prob": 0.6,
+        "max_steps": 393216,
+        "min_steps": 196608,
+        "gate": {
+          "min_survival_rate": 0.9,
+          "max_alt_rms_m": 15.0,
+          "max_ct_rms_m": 120.0
+        }
+      },
+      {
+        "stage_id": "S6_geometric_paths",
+        "requires_gust_gate": true,
+        "active_prob": 0.6,
+        "max_steps": 524288,
+        "min_steps": 262144,
+        "gate": {
+          "min_survival_rate": 0.95,
+          "max_ct_rms_m": 65.0
+        }
+      },
+      {
+        "stage_id": "S7_waypoints",
+        "requires_gust_gate": true,
+        "active_prob": 0.5,
+        "max_steps": 33554432,
+        "min_steps": 327680,
+        "gate": {
+          "min_survival_rate": 0.95,
+          "max_ct_rms_m": 75.0,
+          "max_alt_rms_m": 24.0,
+          "min_route_completion_rate": 0.9
+        }
+      }
+    ],
+    "eval_workers": 3,
+    "detailed_logging": true,
+    "eval_options": {
+      "1001": {
+        "mission": {
+          "families": [
+            "slalom"
+          ],
+          "distance_km": [
+            [
+              5,
+              10
+            ]
+          ],
+          "distance_weights": [
+            1.0
+          ],
+          "cross_track_offset_m": 30,
+          "heading_offset_deg": 15,
+          "held_out": false
+        }
+      },
+      "1002": {
+        "mission": {
+          "families": [
+            "transit"
+          ],
+          "distance_km": [
+            [
+              5,
+              10
+            ]
+          ],
+          "distance_weights": [
+            1.0
+          ],
+          "cross_track_offset_m": 30,
+          "heading_offset_deg": 15,
+          "held_out": false
+        }
+      },
+      "1003": {
+        "mission": {
+          "families": [
+            "orbit"
+          ],
+          "distance_km": [
+            [
+              5,
+              10
+            ]
+          ],
+          "distance_weights": [
+            1.0
+          ],
+          "cross_track_offset_m": 30,
+          "heading_offset_deg": 15,
+          "held_out": false
+        }
+      },
+      "1004": {
+        "mission": {
+          "families": [
+            "hold"
+          ],
+          "distance_km": [
+            [
+              5,
+              10
+            ]
+          ],
+          "distance_weights": [
+            1.0
+          ],
+          "cross_track_offset_m": 30,
+          "heading_offset_deg": 15,
+          "held_out": false
+        }
+      },
+      "1005": {
+        "mission": {
+          "families": [
+            "survey"
+          ],
+          "distance_km": [
+            [
+              5,
+              10
+            ]
+          ],
+          "distance_weights": [
+            1.0
+          ],
+          "cross_track_offset_m": 30,
+          "heading_offset_deg": 15,
+          "held_out": false
+        }
+      },
+      "1006": {
+        "mission": {
+          "families": [
+            "spiral"
+          ],
+          "distance_km": [
+            [
+              5,
+              10
+            ]
+          ],
+          "distance_weights": [
+            1.0
+          ],
+          "cross_track_offset_m": 30,
+          "heading_offset_deg": 15,
+          "held_out": false
+        }
+      },
+      "1007": {
+        "mission": {
+          "families": [
+            "figure8"
+          ],
+          "distance_km": [
+            [
+              5,
+              10
+            ]
+          ],
+          "distance_weights": [
+            1.0
+          ],
+          "cross_track_offset_m": 30,
+          "heading_offset_deg": 15,
+          "held_out": false
+        }
+      },
+      "11001": {
+        "mission": {
+          "families": [
+            "mixed"
+          ],
+          "distance_km": [
+            [
+              5,
+              10
+            ]
+          ],
+          "distance_weights": [
+            1.0
+          ],
+          "cross_track_offset_m": 30,
+          "heading_offset_deg": 15,
+          "held_out": false
+        }
+      },
+      "11002": {
+        "mission": {
+          "families": [
+            "slalom"
+          ],
+          "distance_km": [
+            [
+              5,
+              10
+            ]
+          ],
+          "distance_weights": [
+            1.0
+          ],
+          "cross_track_offset_m": 105,
+          "heading_offset_deg": 45,
+          "held_out": false
+        }
+      },
+      "11003": {
+        "mission": {
+          "families": [
+            "hold"
+          ],
+          "distance_km": [
+            [
+              5,
+              10
+            ]
+          ],
+          "distance_weights": [
+            1.0
+          ],
+          "cross_track_offset_m": 105,
+          "heading_offset_deg": 45,
+          "held_out": false
+        }
+      },
+      "11004": {
+        "mission": {
+          "families": [
+            "transit"
+          ],
+          "distance_km": [
+            [
+              5,
+              10
+            ]
+          ],
+          "distance_weights": [
+            1.0
+          ],
+          "cross_track_offset_m": 105,
+          "heading_offset_deg": 45,
+          "held_out": false
+        }
+      },
+      "11005": {
+        "mission": {
+          "families": [
+            "figure8"
+          ],
+          "distance_km": [
+            [
+              5,
+              10
+            ]
+          ],
+          "distance_weights": [
+            1.0
+          ],
+          "cross_track_offset_m": 105,
+          "heading_offset_deg": 45,
+          "held_out": false
+        }
+      }
+    }
+  },
+  "actual_steps": 26534340,
+  "environment_rng": [
+    {
+      "bit_generator": "PCG64",
+      "state": {
+        "state": 52020580203406836566963918775304988545,
+        "inc": 332724090758049132448979897138935081983
+      },
+      "has_uint32": 0,
+      "uinteger": 2753881138
+    },
+    {
+      "bit_generator": "PCG64",
+      "state": {
+        "state": 181420194774042976618382989137593118557,
+        "inc": 25065611243303971628957076795638243391
+      },
+      "has_uint32": 1,
+      "uinteger": 2040151913
+    },
+    {
+      "bit_generator": "PCG64",
+      "state": {
+        "state": 209385068964823068922242717592750339392,
+        "inc": 762441968459946881146668352658223677
+      },
+      "has_uint32": 0,
+      "uinteger": 3533700076
+    },
+    {
+      "bit_generator": "PCG64",
+      "state": {
+        "state": 242809133191265553589341913040170308271,
+        "inc": 122620962813697476525009183845032774019
+      },
+      "has_uint32": 0,
+      "uinteger": 602659111
+    },
+    {
+      "bit_generator": "PCG64",
+      "state": {
+        "state": 25301697090954212528245484972652208685,
+        "inc": 110613725210073610656388938790337288503
+      },
+      "has_uint32": 0,
+      "uinteger": 2451703581
+    },
+    {
+      "bit_generator": "PCG64",
+      "state": {
+        "state": 291401040679438219870686287874867626611,
+        "inc": 335126774553957544239705392126533740537
+      },
+      "has_uint32": 1,
+      "uinteger": 3354264423
+    },
+    {
+      "bit_generator": "PCG64",
+      "state": {
+        "state": 68430472501014590168765164741077393707,
+        "inc": 227712756414692010528634921281599916585
+      },
+      "has_uint32": 0,
+      "uinteger": 931628007
+    },
+    {
+      "bit_generator": "PCG64",
+      "state": {
+        "state": 3337960814227967468245953396017554480,
+        "inc": 163598691009940511785181917400415150283
+      },
+      "has_uint32": 1,
+      "uinteger": 155240074
+    }
+  ],
+  "navigation_state": [
+    {
+      "counts": {
+        "S7_waypoints:transit:short": 25279,
+        "S1_attitude": 32194,
+        "S7_waypoints:orbit:short": 33074,
+        "S7_waypoints:slalom:short": 41592,
+        "S7_waypoints:transit:medium": 144579,
+        "S7_waypoints:spiral:medium": 62795,
+        "S2b_straight_wind": 69486,
+        "S7_waypoints:mixed:medium": 126806,
+        "S2a_straight_calm": 75109,
+        "S6_geometric_paths": 120000,
+        "S4_combined_refs": 62053,
+        "S7_waypoints:spiral:short": 56472,
+        "S7_waypoints:figure8:medium": 90198,
+        "S7_waypoints:hold:short": 26897,
+        "S3_level_flight": 78000,
+        "S7_waypoints:slalom:medium": 64827,
+        "S5_coordinated_turns": 46201,
+        "S7_waypoints:spiral:long": 129336,
+        "S7_waypoints:orbit:long": 292915,
+        "S7_waypoints:orbit:medium": 140141,
+        "S7_waypoints:survey:long": 163600,
+        "S7_waypoints:mixed:long": 114150,
+        "S7_waypoints:figure8:short": 8695,
+        "S7_waypoints:hold:medium": 49553,
+        "S7_waypoints:figure8:long": 147526,
+        "S7_waypoints:hold:long": 32281,
+        "S7_waypoints:survey:short": 20110,
+        "S7_waypoints:slalom:long": 318,
+        "S7_waypoints:survey:medium": 102604
+      },
+      "rejected": 0,
+      "mission": {
+        "families": [
+          "transit",
+          "survey",
+          "slalom",
+          "hold",
+          "figure8",
+          "orbit",
+          "spiral",
+          "mixed"
+        ],
+        "design_speed_mps": 58.0,
+        "design_bank_deg": 35,
+        "cross_track_offset_m": 150.0,
+        "heading_offset_deg": 60.0,
+        "randomize_hardware": true,
+        "distance_km": [
+          [
+            4,
+            9
+          ],
+          [
+            9,
+            20
+          ],
+          [
+            20,
+            80
+          ]
+        ],
+        "distance_weights": [
+          0.5,
+          0.3,
+          0.2
+        ],
+        "cap_progress": false,
+        "family_weights": {
+          "slalom": 1.0,
+          "transit": 1.0,
+          "orbit": 2.0,
+          "hold": 1.0,
+          "survey": 1.0,
+          "spiral": 2.0,
+          "figure8": 1.5,
+          "mixed": 2.0
+        }
+      }
+    },
+    {
+      "counts": {
+        "S3_level_flight": 86127,
+        "S7_waypoints:hold:short": 30881,
+        "S7_waypoints:survey:medium": 60853,
+        "S7_waypoints:slalom:long": 127479,
+        "S7_waypoints:figure8:medium": 63153,
+        "S2b_straight_wind": 60916,
+        "S7_waypoints:orbit:short": 27259,
+        "S6_geometric_paths": 189059,
+        "S7_waypoints:mixed:medium": 143757,
+        "S7_waypoints:transit:short": 62311,
+        "S7_waypoints:slalom:medium": 147465,
+        "S7_waypoints:slalom:short": 35189,
+        "S4_combined_refs": 74295,
+        "S2a_straight_calm": 79648,
+        "S7_waypoints:spiral:short": 46289,
+        "S1_attitude": 30000,
+        "S7_waypoints:spiral:medium": 147992,
+        "S7_waypoints:survey:short": 40560,
+        "S7_waypoints:figure8:short": 7821,
+        "S7_waypoints:transit:medium": 126704,
+        "S7_waypoints:transit:long": 173346,
+        "S7_waypoints:mixed:long": 1587,
+        "S7_waypoints:orbit:medium": 92942,
+        "S7_waypoints:hold:long": 112971,
+        "S7_waypoints:hold:medium": 75219,
+        "S7_waypoints:orbit:long": 45273,
+        "S5_coordinated_turns": 49268,
+        "S7_waypoints:survey:long": 130467,
+        "S7_waypoints:figure8:long": 55148,
+        "S7_waypoints:spiral:long": 32812
+      },
+      "rejected": 0,
+      "mission": {
+        "families": [
+          "transit",
+          "survey",
+          "slalom",
+          "hold",
+          "figure8",
+          "orbit",
+          "spiral",
+          "mixed"
+        ],
+        "design_speed_mps": 58.0,
+        "design_bank_deg": 35,
+        "cross_track_offset_m": 150.0,
+        "heading_offset_deg": 60.0,
+        "randomize_hardware": true,
+        "distance_km": [
+          [
+            4,
+            9
+          ],
+          [
+            9,
+            20
+          ],
+          [
+            20,
+            80
+          ]
+        ],
+        "distance_weights": [
+          0.5,
+          0.3,
+          0.2
+        ],
+        "cap_progress": false,
+        "family_weights": {
+          "slalom": 1.0,
+          "transit": 1.0,
+          "orbit": 2.0,
+          "hold": 1.0,
+          "survey": 1.0,
+          "spiral": 2.0,
+          "figure8": 1.5,
+          "mixed": 2.0
+        }
+      }
+    },
+    {
+      "counts": {
+        "S6_geometric_paths": 172972,
+        "S2a_straight_calm": 77475,
+        "S1_attitude": 33000,
+        "S7_waypoints:spiral:short": 27809,
+        "S7_waypoints:mixed:medium": 167340,
+        "S7_waypoints:orbit:short": 47761,
+        "S7_waypoints:slalom:medium": 113932,
+        "S7_waypoints:hold:medium": 57342,
+        "S7_waypoints:spiral:medium": 43203,
+        "S7_waypoints:transit:long": 79017,
+        "S7_waypoints:survey:short": 32593,
+        "S7_waypoints:survey:medium": 139608,
+        "S2b_straight_wind": 57000,
+        "S7_waypoints:slalom:short": 27319,
+        "S7_waypoints:hold:short": 26426,
+        "S5_coordinated_turns": 42716,
+        "S7_waypoints:figure8:medium": 97260,
+        "S7_waypoints:figure8:long": 41144,
+        "S4_combined_refs": 50965,
+        "S7_waypoints:transit:medium": 104748,
+        "S3_level_flight": 60000,
+        "S7_waypoints:mixed:long": 211955,
+        "S7_waypoints:transit:short": 35019,
+        "S7_waypoints:orbit:medium": 63135,
+        "S7_waypoints:spiral:long": 135064,
+        "S7_waypoints:orbit:long": 80755,
+        "S7_waypoints:hold:long": 193575,
+        "S7_waypoints:figure8:short": 39358,
+        "S7_waypoints:survey:long": 45044,
+        "S7_waypoints:slalom:long": 53256
+      },
+      "rejected": 0,
+      "mission": {
+        "families": [
+          "transit",
+          "survey",
+          "slalom",
+          "hold",
+          "figure8",
+          "orbit",
+          "spiral",
+          "mixed"
+        ],
+        "design_speed_mps": 58.0,
+        "design_bank_deg": 35,
+        "cross_track_offset_m": 150.0,
+        "heading_offset_deg": 60.0,
+        "randomize_hardware": true,
+        "distance_km": [
+          [
+            4,
+            9
+          ],
+          [
+            9,
+            20
+          ],
+          [
+            20,
+            80
+          ]
+        ],
+        "distance_weights": [
+          0.5,
+          0.3,
+          0.2
+        ],
+        "cap_progress": false,
+        "family_weights": {
+          "slalom": 1.0,
+          "transit": 1.0,
+          "orbit": 2.0,
+          "hold": 1.0,
+          "survey": 1.0,
+          "spiral": 2.0,
+          "figure8": 1.5,
+          "mixed": 2.0
+        }
+      }
+    },
+    {
+      "counts": {
+        "S7_waypoints:survey:short": 40655,
+        "S7_waypoints:orbit:short": 51605,
+        "S7_waypoints:survey:long": 26868,
+        "S1_attitude": 37500,
+        "S3_level_flight": 75000,
+        "S2a_straight_calm": 72846,
+        "S7_waypoints:transit:medium": 103774,
+        "S4_combined_refs": 52060,
+        "S7_waypoints:mixed:medium": 120005,
+        "S2b_straight_wind": 72184,
+        "S7_waypoints:mixed:long": 321106,
+        "S7_waypoints:spiral:short": 53645,
+        "S7_waypoints:figure8:medium": 124431,
+        "S7_waypoints:orbit:medium": 94786,
+        "S7_waypoints:spiral:medium": 72419,
+        "S6_geometric_paths": 180000,
+        "S5_coordinated_turns": 54866,
+        "S7_waypoints:slalom:short": 46796,
+        "S7_waypoints:transit:short": 20238,
+        "S7_waypoints:hold:medium": 65903,
+        "S7_waypoints:orbit:long": 701,
+        "S7_waypoints:slalom:long": 168570,
+        "S7_waypoints:slalom:medium": 85225,
+        "S7_waypoints:hold:short": 58552,
+        "S7_waypoints:figure8:short": 16101,
+        "S7_waypoints:hold:long": 1387,
+        "S7_waypoints:survey:medium": 32704,
+        "S7_waypoints:spiral:long": 188043,
+        "S7_waypoints:figure8:long": 33040,
+        "S7_waypoints:transit:long": 85781
+      },
+      "rejected": 0,
+      "mission": {
+        "families": [
+          "transit",
+          "survey",
+          "slalom",
+          "hold",
+          "figure8",
+          "orbit",
+          "spiral",
+          "mixed"
+        ],
+        "design_speed_mps": 58.0,
+        "design_bank_deg": 35,
+        "cross_track_offset_m": 150.0,
+        "heading_offset_deg": 60.0,
+        "randomize_hardware": true,
+        "distance_km": [
+          [
+            4,
+            9
+          ],
+          [
+            9,
+            20
+          ],
+          [
+            20,
+            80
+          ]
+        ],
+        "distance_weights": [
+          0.5,
+          0.3,
+          0.2
+        ],
+        "cap_progress": false,
+        "family_weights": {
+          "slalom": 1.0,
+          "transit": 1.0,
+          "orbit": 2.0,
+          "hold": 1.0,
+          "survey": 1.0,
+          "spiral": 2.0,
+          "figure8": 1.5,
+          "mixed": 2.0
+        }
+      }
+    },
+    {
+      "counts": {
+        "S7_waypoints:slalom:long": 54671,
+        "S2a_straight_calm": 60143,
+        "S7_waypoints:figure8:medium": 67511,
+        "S1_attitude": 30000,
+        "S5_coordinated_turns": 44130,
+        "S7_waypoints:orbit:long": 35796,
+        "S7_waypoints:mixed:medium": 140783,
+        "S7_waypoints:spiral:short": 47611,
+        "S7_waypoints:spiral:medium": 72374,
+        "S2b_straight_wind": 54145,
+        "S4_combined_refs": 36596,
+        "S3_level_flight": 60000,
+        "S6_geometric_paths": 177133,
+        "S7_waypoints:transit:short": 40963,
+        "S7_waypoints:orbit:medium": 70509,
+        "S7_waypoints:slalom:medium": 132179,
+        "S7_waypoints:survey:short": 18956,
+        "S7_waypoints:hold:medium": 50911,
+        "S7_waypoints:spiral:long": 247807,
+        "S7_waypoints:transit:medium": 52018,
+        "S7_waypoints:survey:medium": 44146,
+        "S7_waypoints:survey:long": 295737,
+        "S7_waypoints:hold:long": 169124,
+        "S7_waypoints:orbit:short": 18637,
+        "S7_waypoints:slalom:short": 36656,
+        "S7_waypoints:hold:short": 22141,
+        "S7_waypoints:transit:long": 132977,
+        "S7_waypoints:figure8:long": 134843,
+        "S7_waypoints:figure8:short": 8160,
+        "S7_waypoints:mixed:long": 134
+      },
+      "rejected": 0,
+      "mission": {
+        "families": [
+          "transit",
+          "survey",
+          "slalom",
+          "hold",
+          "figure8",
+          "orbit",
+          "spiral",
+          "mixed"
+        ],
+        "design_speed_mps": 58.0,
+        "design_bank_deg": 35,
+        "cross_track_offset_m": 150.0,
+        "heading_offset_deg": 60.0,
+        "randomize_hardware": true,
+        "distance_km": [
+          [
+            4,
+            9
+          ],
+          [
+            9,
+            20
+          ],
+          [
+            20,
+            80
+          ]
+        ],
+        "distance_weights": [
+          0.5,
+          0.3,
+          0.2
+        ],
+        "cap_progress": false,
+        "family_weights": {
+          "slalom": 1.0,
+          "transit": 1.0,
+          "orbit": 2.0,
+          "hold": 1.0,
+          "survey": 1.0,
+          "spiral": 2.0,
+          "figure8": 1.5,
+          "mixed": 2.0
+        }
+      }
+    },
+    {
+      "counts": {
+        "S4_combined_refs": 56136,
+        "S3_level_flight": 81000,
+        "S7_waypoints:survey:medium": 80537,
+        "S5_coordinated_turns": 58649,
+        "S6_geometric_paths": 170189,
+        "S2b_straight_wind": 72289,
+        "S7_waypoints:spiral:long": 303304,
+        "S7_waypoints:spiral:medium": 36418,
+        "S1_attitude": 31500,
+        "S2a_straight_calm": 77029,
+        "S7_waypoints:transit:long": 124290,
+        "S7_waypoints:hold:short": 54107,
+        "S7_waypoints:spiral:short": 38583,
+        "S7_waypoints:figure8:medium": 155541,
+        "S7_waypoints:transit:short": 41756,
+        "S7_waypoints:survey:short": 12004,
+        "S7_waypoints:mixed:medium": 142500,
+        "S7_waypoints:slalom:short": 38806,
+        "S7_waypoints:slalom:medium": 83467,
+        "S7_waypoints:hold:long": 228232,
+        "S7_waypoints:survey:long": 44601,
+        "S7_waypoints:orbit:medium": 87220,
+        "S7_waypoints:orbit:short": 32476,
+        "S7_waypoints:transit:medium": 1017,
+        "S7_waypoints:figure8:short": 7672,
+        "S7_waypoints:mixed:long": 145549,
+        "S7_waypoints:hold:medium": 92438,
+        "S7_waypoints:slalom:long": 152,
+        "S7_waypoints:orbit:long": 58289,
+        "S7_waypoints:figure8:long": 1040
+      },
+      "rejected": 0,
+      "mission": {
+        "families": [
+          "transit",
+          "survey",
+          "slalom",
+          "hold",
+          "figure8",
+          "orbit",
+          "spiral",
+          "mixed"
+        ],
+        "design_speed_mps": 58.0,
+        "design_bank_deg": 35,
+        "cross_track_offset_m": 150.0,
+        "heading_offset_deg": 60.0,
+        "randomize_hardware": true,
+        "distance_km": [
+          [
+            4,
+            9
+          ],
+          [
+            9,
+            20
+          ],
+          [
+            20,
+            80
+          ]
+        ],
+        "distance_weights": [
+          0.5,
+          0.3,
+          0.2
+        ],
+        "cap_progress": false,
+        "family_weights": {
+          "slalom": 1.0,
+          "transit": 1.0,
+          "orbit": 2.0,
+          "hold": 1.0,
+          "survey": 1.0,
+          "spiral": 2.0,
+          "figure8": 1.5,
+          "mixed": 2.0
+        }
+      }
+    },
+    {
+      "counts": {
+        "S5_coordinated_turns": 38044,
+        "S7_waypoints:survey:short": 52113,
+        "S1_attitude": 33000,
+        "S7_waypoints:spiral:medium": 83340,
+        "S7_waypoints:figure8:medium": 133843,
+        "S7_waypoints:spiral:short": 28016,
+        "S7_waypoints:orbit:medium": 54722,
+        "S2a_straight_calm": 70047,
+        "S7_waypoints:hold:short": 20072,
+        "S7_waypoints:transit:short": 43977,
+        "S2b_straight_wind": 45000,
+        "S4_combined_refs": 43941,
+        "S7_waypoints:mixed:medium": 134733,
+        "S7_waypoints:survey:long": 217264,
+        "S7_waypoints:slalom:short": 34902,
+        "S6_geometric_paths": 86971,
+        "S7_waypoints:figure8:long": 125769,
+        "S7_waypoints:transit:long": 275162,
+        "S3_level_flight": 75000,
+        "S7_waypoints:transit:medium": 31622,
+        "S7_waypoints:orbit:short": 30508,
+        "S7_waypoints:slalom:medium": 65667,
+        "S7_waypoints:orbit:long": 99185,
+        "S7_waypoints:hold:medium": 71340,
+        "S7_waypoints:spiral:long": 228148,
+        "S7_waypoints:slalom:long": 125809,
+        "S7_waypoints:hold:long": 34866,
+        "S7_waypoints:survey:medium": 73730
+      },
+      "rejected": 0,
+      "mission": {
+        "families": [
+          "transit",
+          "survey",
+          "slalom",
+          "hold",
+          "figure8",
+          "orbit",
+          "spiral",
+          "mixed"
+        ],
+        "design_speed_mps": 58.0,
+        "design_bank_deg": 35,
+        "cross_track_offset_m": 150.0,
+        "heading_offset_deg": 60.0,
+        "randomize_hardware": true,
+        "distance_km": [
+          [
+            4,
+            9
+          ],
+          [
+            9,
+            20
+          ],
+          [
+            20,
+            80
+          ]
+        ],
+        "distance_weights": [
+          0.5,
+          0.3,
+          0.2
+        ],
+        "cap_progress": false,
+        "family_weights": {
+          "slalom": 1.0,
+          "transit": 1.0,
+          "orbit": 2.0,
+          "hold": 1.0,
+          "survey": 1.0,
+          "spiral": 2.0,
+          "figure8": 1.5,
+          "mixed": 2.0
+        }
+      }
+    },
+    {
+      "counts": {
+        "S7_waypoints:hold:short": 42044,
+        "S2b_straight_wind": 75000,
+        "S7_waypoints:mixed:medium": 160601,
+        "S3_level_flight": 39000,
+        "S7_waypoints:slalom:short": 9630,
+        "S1_attitude": 40500,
+        "S7_waypoints:mixed:long": 98223,
+        "S7_waypoints:figure8:long": 64954,
+        "S7_waypoints:spiral:medium": 76302,
+        "S6_geometric_paths": 161285,
+        "S5_coordinated_turns": 45854,
+        "S7_waypoints:spiral:short": 34664,
+        "S7_waypoints:orbit:short": 30431,
+        "S7_waypoints:slalom:medium": 153894,
+        "S7_waypoints:transit:long": 75862,
+        "S7_waypoints:orbit:medium": 87976,
+        "S7_waypoints:survey:short": 33322,
+        "S7_waypoints:slalom:long": 191462,
+        "S2a_straight_calm": 54305,
+        "S7_waypoints:transit:short": 35003,
+        "S7_waypoints:survey:medium": 103006,
+        "S7_waypoints:figure8:medium": 62888,
+        "S4_combined_refs": 54299,
+        "S7_waypoints:figure8:short": 33115,
+        "S7_waypoints:hold:medium": 74807,
+        "S7_waypoints:spiral:long": 183040,
+        "S7_waypoints:survey:long": 98585,
+        "S7_waypoints:transit:medium": 79515,
+        "S7_waypoints:hold:long": 92183,
+        "S7_waypoints:orbit:long": 65041
+      },
+      "rejected": 0,
+      "mission": {
+        "families": [
+          "transit",
+          "survey",
+          "slalom",
+          "hold",
+          "figure8",
+          "orbit",
+          "spiral",
+          "mixed"
+        ],
+        "design_speed_mps": 58.0,
+        "design_bank_deg": 35,
+        "cross_track_offset_m": 150.0,
+        "heading_offset_deg": 60.0,
+        "randomize_hardware": true,
+        "distance_km": [
+          [
+            4,
+            9
+          ],
+          [
+            9,
+            20
+          ],
+          [
+            20,
+            80
+          ]
+        ],
+        "distance_weights": [
+          0.5,
+          0.3,
+          0.2
+        ],
+        "cap_progress": false,
+        "family_weights": {
+          "slalom": 1.0,
+          "transit": 1.0,
+          "orbit": 2.0,
+          "hold": 1.0,
+          "survey": 1.0,
+          "spiral": 2.0,
+          "figure8": 1.5,
+          "mixed": 2.0
+        }
+      }
+    }
+  ],
+  "pending_validation": false
+}

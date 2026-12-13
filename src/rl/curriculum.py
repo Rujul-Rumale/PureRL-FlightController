@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 import math
+import time
 from typing import Any, Callable
 
 import numpy as np
@@ -72,13 +73,16 @@ def evaluate_policy_on_stage(
     stage_id: str,
     seeds: list[int],
     record_trajectory: bool = False,
+    reset_options: dict | None = None,
+    deadline_unix: float | None = None,
+    trajectory_stride: int = 5,
 ) -> tuple[StageEvalMetrics, list[dict[str, Any]]]:
     """Run deterministic evaluation episodes on a single stage and compute decomposed metrics."""
     ep_rows: list[dict[str, Any]] = []
     trajectories: list[dict[str, Any]] = []
 
     for seed in seeds:
-        obs, _ = env.reset(seed=int(seed), options={"stage_id": stage_id})
+        obs, _ = env.reset(seed=int(seed), options={**(reset_options or {}), "stage_id": stage_id})
         ep_return = 0.0
         roll_sq: list[float] = []
         pitch_sq: list[float] = []
@@ -92,17 +96,24 @@ def evaluate_policy_on_stage(
         violations: list[str] = []
         route_completed = False
         steps = 0
+        max_bank_deg = 0.0
 
         traj: list[dict[str, float]] = []
+        plan = None
 
         done = False
         while not done:
+            if deadline_unix and steps % 50 == 0 and time.time() >= deadline_unix:
+                raise TimeoutError("Evaluation stopped at training wall-clock deadline")
             action = predict_fn(obs)
             obs, reward, terminated, truncated, info = env.step(action)
+            if "plan" in info:
+                plan = info["plan"]
             ep_return += float(reward)
             steps += 1
 
             st = info["sim_state"]
+            max_bank_deg = max(max_bank_deg, abs(math.degrees(st.roll_rad)))
             ref = info["ref"]
             roll_sq.append(_wrap_deg(ref.roll_ref_rad - st.roll_rad) ** 2)
             pitch_sq.append(_wrap_deg(ref.pitch_ref_rad - st.pitch_rad) ** 2)
@@ -117,10 +128,10 @@ def evaluate_policy_on_stage(
 
             if info["envelope_violations"]:
                 violations.extend(info["envelope_violations"])
-            if info.get("route_completed"):
+            if info.get("route_completed") and not info["envelope_violations"]:
                 route_completed = True
 
-            if record_trajectory and (steps % 5 == 0 or terminated or truncated):
+            if record_trajectory and (steps % trajectory_stride == 0 or terminated or truncated):
                 traj.append(
                     {
                         "t": float(st.sim_time_s),
@@ -132,6 +143,8 @@ def evaluate_policy_on_stage(
                         "yaw_deg": math.degrees(st.yaw_rad),
                         "ias_mps": float(st.ias_mps),
                         "ct_m": float(info["cross_track_err_m"]),
+                        **({"nav": info["navigation"], "reward_components": info["reward_components"]}
+                           if "navigation" in info else {}),
                     }
                 )
             done = bool(terminated or truncated)
@@ -144,6 +157,14 @@ def evaluate_policy_on_stage(
                 "return": float(ep_return),
                 "survived": survived,
                 "route_completed": route_completed,
+                "timed_out": bool(truncated),
+                "mission_family": info.get("mission_family"),
+                "path_shape": info.get("path_shape"),
+                "initial_track_error_deg": info.get("initial_track_error_deg"),
+                "s6_tangent_aligned": info.get("s6_tangent_aligned"),
+                "route_progress": info.get("route_progress"),
+                "duration_s": float(st.sim_time_s),
+                "max_bank_deg": max_bank_deg,
                 "violations": sorted(set(violations)),
                 "roll_rmse_deg": float(np.sqrt(np.mean(roll_sq))),
                 "pitch_rmse_deg": float(np.sqrt(np.mean(pitch_sq))),
@@ -155,10 +176,15 @@ def evaluate_policy_on_stage(
                 "ias_rms_mps": float(np.sqrt(np.mean(ias_sq))),
                 "beta_rms_deg": float(np.sqrt(np.mean(beta_sq))),
                 "ctrl_effort": float(np.mean(effort_vals)),
+                **({"ct_p95_m": float(np.sqrt(np.percentile(ct_sq,95))),
+                    "alt_p95_m": float(np.sqrt(np.percentile(alt_sq,95))),
+                    "ias_p95_mps": float(np.sqrt(np.percentile(ias_sq,95))),
+                    "route_length_m":info["route_length_m"]} if plan else {}),
             }
         )
         if record_trajectory:
-            trajectories.append({"seed": int(seed), "survived": survived, "points": traj})
+            trajectories.append({"seed": int(seed), "survived": survived, "points": traj,
+                                 **({"plan": plan} if plan else {})})
 
     n = len(ep_rows)
     metrics = StageEvalMetrics(
@@ -191,6 +217,8 @@ class CurriculumManager:
 
     def check_gate(self, stage_id: str, gate_cfg: dict[str, float], metrics: StageEvalMetrics) -> GateResult:
         reasons: list[str] = []
+        if "min_route_completion_rate" in gate_cfg and metrics.route_completion_rate < gate_cfg["min_route_completion_rate"]:
+            reasons.append(f"completion {metrics.route_completion_rate:.2f} < {gate_cfg['min_route_completion_rate']:.2f}")
         if "min_survival_rate" in gate_cfg and metrics.survival_rate < gate_cfg["min_survival_rate"]:
             reasons.append(f"survival {metrics.survival_rate:.2f} < {gate_cfg['min_survival_rate']:.2f}")
         if "max_roll_rmse_deg" in gate_cfg and metrics.mean_roll_rmse_deg > gate_cfg["max_roll_rmse_deg"]:

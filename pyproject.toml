@@ -9,6 +9,8 @@ dependencies = [
     "numpy>=2.0",
     "gymnasium>=1.0",
     "matplotlib>=3.9",
+    "imageio-ffmpeg>=0.6",
+    "pillow>=10",
     "stable-baselines3>=2.9",
     "tensorboard>=2.20",
 ]

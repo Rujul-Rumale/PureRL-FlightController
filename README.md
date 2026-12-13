@@ -1,5 +1,11 @@
 # PureRL-FlightController
 
+## Coordinate missions and training
+
+See the [mission demo and evaluation results](reports/mission_v3/README.md) and [setup, route examples and resume instructions](docs/COORDINATE_MISSIONS.md). The portable checkpoint bundles include the model selected for demos and the final training state.
+
+## Original flight-control release
+
 > End-to-end fixed-wing neural flight control — straight from `30` noisy onboard sensor features to raw actuator deflections (`aileron, elevator, rudder, throttle`), trained via curriculum-gated PPO in **200 Hz JSBSim 6-DoF dynamics** and quantized to a **12 KiB `INT8` `.espdl` policy** targeting the **ESP32-S3**.
 
 No cascaded PID inner loop. Just a compact **`6,404`-parameter (`30 -> 64 -> 64 -> 4` Tanh MLP)** flying full 6-DoF maneuvers, turbulence gusts, and 16 distinct 3D waypoint topologies directly at `50 Hz`.

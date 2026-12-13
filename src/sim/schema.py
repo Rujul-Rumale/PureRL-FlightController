@@ -10,6 +10,10 @@ from src.sim.sensors import SensorMeasurement
 from src.sim.types import ActuatorCommand
 
 SCHEMA_VERSION = "1.0.0"
+MISSION_SCHEMA_VERSION = "2.0.0"
+MISSION_OBS_DIM = 39
+MISSION_PREVIEW_NAMES = tuple(f"preview_{seconds}s_{field}" for seconds in (1, 2, 4)
+                              for field in ("track_error", "curvature", "alt_error"))
 
 ACTION_NAMES: tuple[str, ...] = ("aileron", "elevator", "rudder", "throttle")
 ACTION_DIM = 4

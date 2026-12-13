@@ -17,6 +17,9 @@ def main() -> None:
     parser.add_argument("--mode", choices=["curriculum", "direct_mix"], default="curriculum")
     parser.add_argument("--seed", type=int, default=None)
     parser.add_argument("--n-envs", type=int, default=None)
+    parser.add_argument("--device", default=None)
+    parser.add_argument("--no-snapshots", action="store_true")
+    parser.add_argument("--no-final-eval", action="store_true")
     parser.add_argument("--max-steps-per-phase", type=int, default=None)
     parser.add_argument("--resume", default=None)
     parser.add_argument("--start-phase", type=int, default=0)
@@ -25,6 +28,8 @@ def main() -> None:
     args = parser.parse_args()
 
     cfg = json.loads(Path(args.config).read_text(encoding="utf-8"))
+    if args.device:
+        cfg["device"] = args.device
     manifest = run_training(
         cfg=cfg,
         run_dir=args.run_dir,
@@ -35,6 +40,8 @@ def main() -> None:
         resume_checkpoint=args.resume,
         start_phase_idx=args.start_phase,
         snapshot_stage=args.snapshot_stage,
+        record_snapshots=not args.no_snapshots,
+        eval_final=not args.no_final_eval,
     )
     print(
         f"Training done: mode={manifest['mode']} seed={manifest['seed']} "

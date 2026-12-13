@@ -279,6 +279,20 @@ class JSBSimAdapter:
 
         north_m = (lat_rad - self._lat0_rad) * _EARTH_RADIUS_M
         east_m = (lon_rad - self._lon0_rad) * _EARTH_RADIUS_M * math.cos(self._lat0_rad)
+        if getattr(self, "navigation_frame", None) is not None:
+            north_m, east_m = self.navigation_frame.project(lat_rad,lon_rad)
+        elif getattr(self, "mission_coordinates", False):
+            # Spherical azimuthal equidistant projection: preserves distance and
+            # bearing from the origin, including longitude wrap at the dateline.
+            dl = _wrap_pi(lon_rad - self._lon0_rad)
+            y = math.sin(dl) * math.cos(lat_rad)
+            x = (math.cos(self._lat0_rad) * math.sin(lat_rad) -
+                 math.sin(self._lat0_rad) * math.cos(lat_rad) * math.cos(dl))
+            dot = (math.sin(self._lat0_rad) * math.sin(lat_rad) +
+                   math.cos(self._lat0_rad) * math.cos(lat_rad) * math.cos(dl))
+            distance = _EARTH_RADIUS_M * math.atan2(math.hypot(x, y), dot)
+            bearing = math.atan2(y, x)
+            north_m, east_m = distance * math.cos(bearing), distance * math.sin(bearing)
         down_m = -(h_sl_m - self._h0_m)
 
         vn_mps = float(fdm["velocities/v-north-fps"]) * _FT_TO_M

@@ -51,6 +51,14 @@ experiments/runs/
 experiments/*/tb_logs/
 experiments/*/snapshots/
 experiments/*/checkpoints/
+experiments/**/.video_cache/
+experiments/mission_v3_*/
+experiments/overnight_missions_v2_*/
+experiments/overnight_preflight*/
+experiments/report_render_smoke/
+experiments/s6_*_diagnosis.json
+!models/mission_v3/*.zip
+!models/mission_v3/*.pkl
 
 # Local presentations, spreadsheets & diagram caches
 *.pptx
@@ -63,6 +71,7 @@ reports/figures/ppt_diagrams/
 scripts/smoke_*.py
 scripts/render_*.py
 scripts/build_*.py
+!scripts/build_learning_report.py
 scripts/validate_trim_and_signs.py
 scratch_*.py
 tmp_*.py

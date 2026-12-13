@@ -275,9 +275,28 @@ class TaskManager:
             r_m = float(rng.uniform(cfg["radius_min_m"], cfg["radius_max_m"]))
             psi0 = math.radians(self.initial_psi_deg)
             self._waypoints, self._wp_closed = self._generate_shape(shape, r_m, psi0)
+            curvature_limit = None
+            if "design_bank_deg" in cfg:
+                bank = float(cfg["design_bank_deg"])
+                speed = float(cfg.get("design_speed_mps", trim_ias_mps))
+                if not 0 < bank <= 40 or speed <= 0:
+                    raise ValueError("Invalid S6 bank/speed design limits")
+                curvature_limit = 9.80665 * math.tan(math.radians(bank)) / speed**2
             self._curve_pts, self._curve_total_s = self._generate_smooth_s6_curve(
-                shape, r_m, psi0, base_alt_m
+                shape, r_m, psi0, base_alt_m, curvature_limit
             )
+            if curvature_limit is not None:
+                # Use the same geometry for display/fallback and dense guidance.
+                self._waypoints = [(p.north_m, p.east_m) for p in self._curve_pts]
+            if cfg.get("align_initial_tangent", False):
+                # Rotate the entire route, not just its reference: preserve the
+                # geometry, curvature, aircraft heading, and sampled wind.
+                rotation = _wrap_pi(psi0 - self._curve_pts[0].chi_rad)
+                c, s = math.cos(rotation), math.sin(rotation)
+                self._waypoints = [(c*n-s*e, s*n+c*e) for n, e in self._waypoints]
+                self._curve_pts = [CurvePoint(c*p.north_m-s*p.east_m,
+                    s*p.north_m+c*p.east_m, p.alt_m, p.s_m,
+                    _wrap_pi(p.chi_rad+rotation), p.kappa_inv_m) for p in self._curve_pts]
             self._curve_closed = self._wp_closed
             self._curve_waypoints_len = len(self._waypoints)
             self._wp_accept_radius_m = 60.0
@@ -595,6 +614,7 @@ class TaskManager:
         radius_m: float,
         heading_rad: float,
         alt_m: float,
+        max_curvature_inv_m: float | None = None,
     ) -> tuple[list[CurvePoint], float]:
         """Generate dense (~12 m) smooth curve with continuous tangent & exact curvature."""
         c_h, s_h = math.cos(heading_rad), math.sin(heading_rad)
@@ -639,7 +659,7 @@ class TaskManager:
                 raw_pos.append((n, e, 1.0 / radius_m))
 
         elif shape == "figure8":
-            n_pts = 300
+            n_pts = max(300, int(round(7.0 * radius_m / ds_target))) if max_curvature_inv_m is not None else 300
             for i in range(n_pts):
                 t = 2.0 * math.pi * i / n_pts
                 fwd = radius_m * math.sin(t)
@@ -675,6 +695,16 @@ class TaskManager:
                 kappa = (dn * dde - de * ddn) / spd3
                 n, e = rot(x, y)
                 raw_pos.append((n, e, kappa))
+
+        if max_curvature_inv_m is not None:
+            if max_curvature_inv_m <= 0:
+                raise ValueError("Curvature bound must be positive")
+            # Check analytic curvature before smoothing; enlarge the whole shape
+            # and resample at the target spacing rather than masking sharp bends.
+            scale = max(abs(p[2]) for p in raw_pos) / max_curvature_inv_m
+            if scale > 1.0:
+                return cls._generate_smooth_s6_curve(shape, radius_m * scale * 1.01,
+                    heading_rad, alt_m, max_curvature_inv_m)
 
         curve: list[CurvePoint] = []
         s_acc = 0.0

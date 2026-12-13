@@ -1,0 +1,26 @@
+{
+  "version": 3,
+  "type": "SEQUENCE",
+  "family": "line and orbit",
+  "origin": [10, 76],
+  "start": [10, 76, 300],
+  "commands": [
+    {
+      "type": "LINE",
+      "to": [10.0180819036231, 76, 300]
+    },
+    {
+      "type": "ORBIT",
+      "center": [10.01808185863563, 76.00547278989387, 300],
+      "radius_m": 600,
+      "direction": "CW",
+      "laps": 1
+    },
+    {
+      "type": "WAYPOINT",
+      "to": [10.031643319539329, 76, 300],
+      "fly_over": true,
+      "accept_m": 75
+    }
+  ]
+}
