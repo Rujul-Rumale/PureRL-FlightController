@@ -45,7 +45,7 @@ def run_udp_cosim(
         if calib_npz is not None:
             cmd.extend(["--calib-npz", str(calib_npz)])
 
-        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8")
         try:
             deadline = time.perf_counter() + 40.0
             while not port_file.exists():

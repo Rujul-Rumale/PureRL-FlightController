@@ -46,7 +46,28 @@ The design limits are 35° bank and 1.5 m/s vertical speed at 58 m/s. The result
 
 The simulator projects WGS84 coordinates to a local north/east plane, keeping altitude separate. The measured navigator uses onboard position, altitude, speed and track estimates. It computes the local line or arc, cross-track error and previews at 1, 2 and 4 seconds. A second navigator uses simulator truth for scoring and termination. Dense plot points are generated offline. No external track, terrain model, obstacles, exclusion zones or extra sensors are inputs.
 
-This implementation covers the S7 mission interface in the simulator. Earlier curriculum stages retain their stabilization, changing-reference and path exercises with measured guidance under v3. Existing v2 recordings and firmware retain their original interfaces. The example coordinates specify a simulation with no site or terrain assessment.
+The coordinate curriculum uses the same geographic frame and route navigator across its navigation stages.
+
+| Stage | Exercise |
+| --- | --- |
+| S1 | Roll, pitch and rate tracking from a geographic launch position |
+| S2a and S2b | Offset capture of a line between two fixes in calm air or wind |
+| S3 | Altitude and airspeed tracking along a line between two fixes |
+| S4 | A coordinate fly-by with a climb or descent along the outbound leg and a timed airspeed change |
+| S5 | Coordinated turns around a coordinate center in wind and gusts |
+| S6 | Coordinate-defined orbit, racetrack, figure eight or S-turn route |
+| S7 | Ordered coordinate missions with waypoint and route completion |
+
+S1 has no route and uses its attitude targets. S2–S6 run for their original exercise durations. S2 keeps altitude tracking inactive. The navigator converts route-plane bearings to local true bearings before comparing them with estimated headings and tracks. Simulation truth supplies scoring and envelope checks. Evaluation logs store the planned coordinates, and S7 also logs the measured navigator's completion result.
+
+This revision covers simulator training and replay. The ESP32 still needs a measured GNSS fix input and a guidance implementation. The published v3 environment configuration remains available to reproduce the results in the original report.
+
+Use `--coordinate-curriculum` to train from scratch, or use the default settings of `scripts.resume_missions` to continue from a bundled checkpoint with the geographic curriculum. The observation width remains 39. The earlier navigation exercises now populate the route preview channels, so re-evaluate an existing policy before comparing its scores with the previous curriculum.
+
+```sh
+python -m scripts.train --coordinate-curriculum --run-dir experiments/runs/geographic_training --no-snapshots
+python -m scripts.fly_coordinates --stage S3_level_flight --plan configs/missions/line_orbit.json --model models/mission_v3/selected.zip
+```
 
 ## Training and evaluation
 
@@ -74,6 +95,6 @@ python -m scripts.fly_coordinates --plan configs/missions/search_grid.json --mod
 python -m scripts.resume_missions --resume models/mission_v3/selected.zip --run-dir experiments/runs/continue_v3 --steps 393216
 ```
 
-Use `models/mission_v3/latest.zip` to continue from 26,534,340 total steps. The demo selection at 8,794,124 steps is the default continuation. Both bundles use the original progress reward. The training command takes an additional transition budget and logs optimizer updates, telemetry, route validation and recovery checkpoints. Use `--n-envs 2 --eval-workers 1` on a smaller machine. Changing the worker count changes the rollout batch and episode sequence. For a later continuation, point `--resume` at the new `final_model.zip` and choose a fresh output directory.
+Use `models/mission_v3/latest.zip` to continue from 26,534,340 total steps. The demo selection at 8,794,124 steps is the default continuation. Both bundles use the original progress reward. Use `--legacy-curriculum` to reproduce the earlier navigation exercises of the published v3 run. The training command takes an additional transition budget and logs optimizer updates, telemetry, route validation and recovery checkpoints. Use `--n-envs 2 --eval-workers 1` on a smaller machine. Changing the worker count changes the rollout batch and episode sequence. For a later continuation, point `--resume` at the new `final_model.zip` and choose a fresh output directory.
 
 To regenerate complete learning reports from your own detailed run archives, point `scripts.build_learning_report --roots` at their supervisor directories containing `segment_*`. The release includes the [compact demo and scores](../reports/mission_v3/README.md).

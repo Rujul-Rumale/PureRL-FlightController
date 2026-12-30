@@ -91,6 +91,7 @@ class ActuatorBank:
             "elevator": _SingleChannelActuator(self._config.elevator),
             "rudder": _SingleChannelActuator(self._config.rudder),
             "throttle": _SingleChannelActuator(self._config.throttle),
+            "differential": _SingleChannelActuator(self._config.throttle),
         }
 
     def reset(self, initial_cmd: ActuatorCommand | None = None) -> ActuatorCommand:
@@ -100,6 +101,7 @@ class ActuatorBank:
             elevator=self._channels["elevator"].reset(cmd.elevator),
             rudder=self._channels["rudder"].reset(cmd.rudder),
             throttle=self._channels["throttle"].reset(cmd.throttle),
+            differential=self._channels["differential"].reset(cmd.differential),
         )
 
     def step(self, command: ActuatorCommand, dt_s: float) -> ActuatorCommand:
@@ -108,6 +110,7 @@ class ActuatorBank:
             elevator=self._channels["elevator"].step(command.elevator, dt_s),
             rudder=self._channels["rudder"].step(command.rudder, dt_s),
             throttle=self._channels["throttle"].step(command.throttle, dt_s),
+            differential=self._channels["differential"].step(command.differential, dt_s),
         )
 
     @property
@@ -117,4 +120,5 @@ class ActuatorBank:
             elevator=self._channels["elevator"].position,
             rudder=self._channels["rudder"].position,
             throttle=self._channels["throttle"].position,
+            differential=self._channels["differential"].position,
         )

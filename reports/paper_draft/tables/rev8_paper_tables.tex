@@ -1,0 +1,122 @@
+% Auto-generated canonical verified tables for IEEEtran REV8 manuscript.
+
+\begin{table*}[t]
+\centering
+\caption{Empirical 10-Inch Propeller Matching on REV8 ($2.2$\,kg) at Nominal Cruise ($11.0$\,m/s, $200$\,m MSL)}
+\label{tab:propulsion_match}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Propeller Designation & Source & Peak $\eta$ & Static $C_{T0}$ & Cruise RPM & Elec.\ Power (W) & 3S 5\,Ah End.\ (min) & 3S Climb Cap (m/s) \\
+\midrule
+APC 10x4.5MR (Sim Ref) & APC 7000 RPM Sim & 0.612 & 0.1076 & 4956 & 33.0 & 85.7 & +3.08 \\
+APC 10x5E (Thin Elec) & UIUC (6710 RPM) & 0.665 & 0.0994 & 4470 & 24.3 & 116.5 & +3.71 \\
+APC 10x4.7SF (Slow Flyer) & UIUC (6513 RPM) & 0.656 & 0.1299 & 4374 & 33.3 & 84.9 & +4.61 \\
+Aeronaut CAM 10x5 (Fold) & UIUC (6052 RPM) & 0.680 & 0.0958 & 4680 & 26.9 & 105.0 & +3.16 \\
+APC 10x5 Sport & UIUC (6309 RPM) & 0.634 & 0.1061 & 4320 & 25.8 & 109.5 & +3.94 \\
+Master Airscrew 10x5 & UIUC (6517 RPM) & 0.535 & 0.1021 & 4278 & 35.6 & 79.6 & +3.78 \\
+GWS 10x4.7SF & UIUC (5015 RPM) & 0.600 & 0.1374 & 4632 & 39.8 & 71.2 & +4.30 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Closed-Loop Stress-Test Benchmarks on REV8 ($2.2$\,kg Nominal Plus Off-Nominal Mass, Gust, and OEI Faults)}
+\label{tab:benchmarks}
+\begin{tabular}{@{}llccccccc@{}}
+\toprule
+Suite / Condition & Controller & $N$ & Surv. & Comp. & CT RMS (m) & Alt RMS (m) & IAS RMS (m/s) & Roll RMSE ($^\circ$) \\
+\midrule
+S8\_long (15--30 km) & \texttt{PID\_L1} & 8 & 100.0\% & 100.0\% & 3.60 & 0.31 & 0.107 & 4.94 \\
+S8\_long (15--30 km) & \texttt{PPO\_s81\_best} & 8 & 100.0\% & 100.0\% & 6.81 & 0.55 & 0.104 & 5.25 \\
+S8\_long (15--30 km) & \texttt{PPO\_s81\_latest} & 8 & 100.0\% & 100.0\% & 5.38 & 0.54 & 0.155 & 5.26 \\
+\midrule
+S7\_waypoints (2--14 km) & \texttt{PID\_L1} & 16 & 100.0\% & 100.0\% & 3.63 & 0.54 & 0.100 & 4.58 \\
+S7\_waypoints (2--14 km) & \texttt{PID\_L1\_diff} & 16 & 100.0\% & 100.0\% & 3.78 & 0.54 & 0.100 & 4.52 \\
+S7\_waypoints (2--14 km) & \texttt{PPO\_s81\_latest} & 16 & 100.0\% & 100.0\% & 5.42 & 0.58 & 0.151 & 4.97 \\
+\midrule
+45$^\circ$--60$^\circ$ Capture Offset & \texttt{PID\_L1} & 8 & 100.0\% & 100.0\% & 5.28 & 0.46 & 0.097 & 5.20 \\
+45$^\circ$--60$^\circ$ Capture Offset & \texttt{PPO\_agile\_faculty} & 8 & 100.0\% & 100.0\% & 6.11 & 0.76 & 0.193 & 6.31 \\
+45$^\circ$--60$^\circ$ Capture Offset & \texttt{PPO\_s81\_latest} & 8 & 100.0\% & 100.0\% & 6.75 & 0.57 & 0.207 & 6.47 \\
+\midrule
+Vertical Step Targets (180--220 m) & \texttt{PID\_L1} & 3 & 100.0\% & 100.0\% & 0.47 & 0.33 & 0.077 & 0.34 \\
+Vertical Step Targets (180--220 m) & \texttt{PID\_L1\_legacy} & 3 & 100.0\% & 100.0\% & 0.47 & 2.28 & 0.212 & 0.34 \\
+Vertical Step Targets (180--220 m) & \texttt{PPO\_agile\_faculty} & 3 & 100.0\% & 100.0\% & 1.61 & 0.33 & 0.148 & 0.50 \\
+Vertical Step Targets (180--220 m) & \texttt{PPO\_s81\_best} & 3 & 100.0\% & 100.0\% & 6.30 & 0.32 & 0.196 & 1.00 \\
+Vertical Step Targets (180--220 m) & \texttt{PPO\_s81\_latest} & 3 & 100.0\% & 100.0\% & 7.88 & 0.49 & 0.284 & 1.33 \\
+\midrule
+S4A Ramps ($\pm 20$--$60$ m) & \texttt{PID\_L1} & 6 & 100.0\% & 0.0\% & 0.30 & 0.46 & 0.065 & 0.35 \\
+S4A Ramps ($\pm 20$--$60$ m) & \texttt{PPO\_agile\_faculty} & 6 & 100.0\% & 0.0\% & 3.80 & 0.87 & 0.145 & 0.50 \\
+S4A Ramps ($\pm 20$--$60$ m) & \texttt{PPO\_s81\_latest} & 6 & 100.0\% & 0.0\% & 10.76 & 0.76 & 0.347 & 0.96 \\
+\midrule
+Mass Gen.\ (\texttt{rev8\_20}) & \texttt{PID\_L1} & 8 & 100.0\% & 100.0\% & 3.49 & 0.51 & 0.112 & 4.63 \\
+Mass Gen.\ (\texttt{rev8\_22}) & \texttt{PID\_L1} & 8 & 100.0\% & 100.0\% & 3.54 & 0.50 & 0.113 & 4.63 \\
+Mass Gen.\ (\texttt{rev8\_24}) & \texttt{PID\_L1} & 8 & 100.0\% & 100.0\% & 3.60 & 0.50 & 0.113 & 4.62 \\
+Mass Gen.\ (\texttt{rev8\_20}) & \texttt{PPO\_s81\_latest} & 8 & 100.0\% & 100.0\% & 5.53 & 1.12 & 0.222 & 5.16 \\
+Mass Gen.\ (\texttt{rev8\_22}) & \texttt{PPO\_s81\_latest} & 8 & 100.0\% & 100.0\% & 5.40 & 0.59 & 0.199 & 5.14 \\
+Mass Gen.\ (\texttt{rev8\_24}) & \texttt{PPO\_s81\_latest} & 8 & 100.0\% & 87.5\% & 6.01 & 0.50 & 0.181 & 4.97 \\
+\midrule
+Gust (\texttt{mild\_2p5}) & \texttt{PID\_L1} & 4 & 100.0\% & 100.0\% & 3.29 & 0.58 & 0.140 & 4.57 \\
+Gust (\texttt{mod\_4p5}) & \texttt{PID\_L1} & 4 & 100.0\% & 100.0\% & 3.24 & 0.70 & 0.256 & 4.56 \\
+Gust (\texttt{sev\_6p0}) & \texttt{PID\_L1} & 4 & 100.0\% & 100.0\% & 3.24 & 0.79 & 0.227 & 4.67 \\
+Gust (\texttt{mild\_2p5}) & \texttt{PPO\_s81\_latest} & 4 & 100.0\% & 100.0\% & 5.30 & 0.74 & 0.283 & 4.68 \\
+Gust (\texttt{mod\_4p5}) & \texttt{PPO\_s81\_latest} & 4 & 100.0\% & 100.0\% & 5.79 & 0.81 & 0.384 & 4.92 \\
+Gust (\texttt{sev\_6p0}) & \texttt{PPO\_s81\_latest} & 4 & 75.0\% & 75.0\% & 6.24 & 0.90 & 0.402 & 4.06 \\
+\midrule
+OEI (\texttt{left\_persistent}) & \texttt{PID\_L1} & 2 & 100.0\% & 100.0\% & 5.73 & 0.39 & 0.587 & 8.59 \\
+OEI (\texttt{left\_transient\_15s}) & \texttt{PID\_L1} & 2 & 100.0\% & 100.0\% & 4.45 & 0.37 & 0.062 & 5.53 \\
+OEI (\texttt{right\_persistent}) & \texttt{PID\_L1} & 2 & 50.0\% & 50.0\% & 13.54 & 5.79 & 0.898 & 4.77 \\
+OEI (\texttt{right\_transient\_15s}) & \texttt{PID\_L1} & 2 & 100.0\% & 100.0\% & 4.61 & 0.35 & 0.070 & 5.45 \\
+OEI (\texttt{left\_persistent}) & \texttt{PID\_L1\_diff} & 2 & 100.0\% & 100.0\% & 5.73 & 0.39 & 0.587 & 8.59 \\
+OEI (\texttt{left\_transient\_15s}) & \texttt{PID\_L1\_diff} & 2 & 100.0\% & 100.0\% & 4.57 & 0.37 & 0.063 & 5.47 \\
+OEI (\texttt{right\_persistent}) & \texttt{PID\_L1\_diff} & 2 & 50.0\% & 50.0\% & 13.54 & 5.78 & 0.898 & 4.77 \\
+OEI (\texttt{right\_transient\_15s}) & \texttt{PID\_L1\_diff} & 2 & 100.0\% & 100.0\% & 4.73 & 0.36 & 0.072 & 5.39 \\
+OEI (\texttt{left\_persistent}) & \texttt{PPO\_s81\_latest} & 2 & 50.0\% & 0.0\% & 36.56 & 3.38 & 0.822 & 9.54 \\
+OEI (\texttt{left\_transient\_15s}) & \texttt{PPO\_s81\_latest} & 2 & 100.0\% & 100.0\% & 4.84 & 0.52 & 0.178 & 5.47 \\
+OEI (\texttt{right\_persistent}) & \texttt{PPO\_s81\_latest} & 2 & 50.0\% & 50.0\% & 17.61 & 5.83 & 1.189 & 4.77 \\
+OEI (\texttt{right\_transient\_15s}) & \texttt{PPO\_s81\_latest} & 2 & 100.0\% & 100.0\% & 4.90 & 0.50 & 0.171 & 5.43 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\caption{Edge Quantization ($44\times 5$, $7{,}365$ Params) and Pitot/GNSS Ablation}
+\label{tab:quant_sensor}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Profile & Info & S7 Comp. & CT (m) & Alt (m) & IAS (m/s) & Open Max / Slew \\
+\midrule
+Quant FLOAT32 & FP32 & 100\% & 7.18 & 0.72 & 0.255 & 0.0000 \\
+Quant INT16 & 23.7 KB & 100\% & 7.18 & 0.72 & 0.255 & 0.0017 \\
+Quant INT8 & 12.8 KB & 100\% & 8.40 & 0.69 & 0.294 & 0.0926 \\
+\midrule
+\texttt{sdp31\_tight\_500pa} & 0.01\,Pa & 100\% & 8.96 & 0.84 & 0.254 & 0.0067 \\
+\texttt{sdp33\_cfg\_nominal\_0p02pa} & 0.02\,Pa & 100\% & 9.04 & 0.84 & 0.257 & 0.0067 \\
+\texttt{sdp33\_bench\_0p80pa} & 0.80\,Pa & 100\% & 9.04 & 0.84 & 0.257 & 0.0098 \\
+\texttt{noisy\_pitot\_2p75pa} & 2.75\,Pa & 100\% & 9.02 & 0.84 & 0.257 & 0.0254 \\
+\texttt{high\_noise\_5p0pa} & 5.00\,Pa & 100\% & 8.98 & 0.84 & 0.259 & 0.0443 \\
+\texttt{sdp33\_gnss\_outage\_5s} & 0.02\,Pa & 100\% & 9.12 & 0.84 & 0.257 & 0.0066 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Standalone Hand-Launch ($T_1$) and Belly Self-Landing ($L_1$) Feasibility}
+\label{tab:launch_land}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Airframe / Setup & $(T/W)_0$ & $V_s$ (m/s) & Safe $T_1$ & Min $v_0$ ($10^\circ$) & $\overline{|\dot{h}_{\text{td}}|}$ & $\overline{x}_{\text{tot}}$ (m) \\
+\midrule
+\texttt{rev8\_20} & 0.544 & 8.18 & 71.4\% & 8.0 & 0.408 & 206.1 \\
+\texttt{rev8\_22} & 0.495 & 8.58 & 57.1\% & 8.5 & 0.422 & 209.2 \\
+\texttt{rev8\_24} & 0.453 & 8.96 & 42.9\% & 9.0 & 0.441 & 205.9 \\
+\texttt{rev8\_sunnysky\_3s} & 0.791 & 8.58 & 66.7\% & 8.0 & -- & -- \\
+\texttt{rev7\_pusher\_3s} & 0.247 & 8.58 & 0.0\% & None & -- & -- \\
+\bottomrule
+\end{tabular}}
+\end{table}
+

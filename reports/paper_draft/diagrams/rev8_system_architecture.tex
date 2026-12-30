@@ -1,0 +1,44 @@
+\begin{tikzpicture}[
+    >=Latex,
+    font=\footnotesize,
+    block/.style={draw=black!75, rounded corners=3pt, fill=#1, minimum height=1.08cm, text width=2.85cm, align=center, line width=0.7pt},
+    smallblock/.style={draw=black!75, rounded corners=2pt, fill=#1, minimum height=0.88cm, text width=2.55cm, align=center, line width=0.65pt},
+    line/.style={->, line width=0.75pt, color=black!85},
+    dline/.style={->, dashed, line width=0.7pt, color=blue!65!black}
+]
+% Row 1: main control loop left-to-right with generous horizontal gaps
+\node[block=blue!8] (route) {WGS84 Analytic Route\\{\scriptsize 8 families, Orthog. Frame}\\{\scriptsize Previews @ 1, 2, 4\,s (9-D)}};
+\node[smallblock=blue!5, below=0.80cm of route, text width=2.85cm] (vguide) {Vertical Profiler\\{\scriptsize $\dot{h}_{\text{ref}}\!\in\![-1.19,+0.60]$\,m/s}\\{\scriptsize $\text{grad}_{8\text{s}}$, TECS $E_{\text{err}}$}};
+
+\node[block=cyan!9, right=1.30cm of route] (obs) {Sensor Obs Builder\\{\scriptsize \texttt{rev8-44x5-v2} (44-D)}\\{\scriptsize Clip $[-5,5]$, $1.0$\,m/s IAS}};
+\node[block=orange!11, right=1.40cm of obs] (policy) {Deployed Controller\\{\scriptsize PPO MLP $44\to64\to64\to5$}\\{\scriptsize (7,365 params, $\tanh$, INT8/16)}\\{\scriptsize \emph{or} Tuned PID+$L_1$ (50\,Hz)}};
+\node[block=purple!8, right=1.45cm of policy] (act) {Actuator Lag \& Mix\\{\scriptsize Surf $\tau\!=\!0.04$\,s, Thr $\tau\!=\!0.10$\,s}\\{\scriptsize V-Tail $\pm25^\circ$, Diff Mix}\\{\scriptsize Faults: \texttt{left/right-health}}};
+\node[block=green!9, right=1.45cm of act] (plant) {JSBSim 6-DoF Plant\\{\scriptsize \texttt{rev8\_22.xml} @ 200\,Hz}\\{\scriptsize $m\!=\!2.0$--$2.4$\,kg, Twin 1045}};
+
+% Row 2: feedback sensor suite & disturbances cleanly separated below
+\node[block=yellow!14, below=1.25cm of act, xshift=-0.85cm, text width=4.6cm] (sens) {COTS ESP32-S3 Sensor Suite\\{\scriptsize ICM-42688-P IMU (50\,Hz) \textbar{} SDP33 Pitot}\\{\scriptsize MAX-M10S GNSS (10\,Hz) \textbar{} BMP390 Baro \textbar{} RM3100}};
+\node[smallblock=red!7, below=1.25cm of plant] (wind) {Wind \& Fault Inject\\{\scriptsize Steady + $1-\cos$ Gusts}\\{\scriptsize OEI / Pitot / GNSS Drop}};
+
+% Forward chain
+\draw[line] (route.east) -- node[above, yshift=2pt, font=\scriptsize, fill=white, inner sep=1pt] {refs} (obs.west);
+\draw[line] (vguide.east) -| ([xshift=-0.52cm]obs.west) -- (obs.west);
+\draw[line] (obs.east) -- node[above, yshift=2pt, font=\scriptsize, fill=white, inner sep=1pt] {$\mathbf{o}_t\in\mathbb{R}^{44}$} (policy.west);
+\draw[line] (policy.east) -- node[above, yshift=2pt, font=\scriptsize, align=center, fill=white, inner sep=1pt] {$\mathbf{u}_t$\\[-1pt]{\tiny $[-1,1]^5$}} (act.west);
+\draw[line] (act.east) -- node[above, yshift=2pt, font=\scriptsize, fill=white, inner sep=1pt] {$\delta, T_{L,R}$} (plant.west);
+
+% Disturbances into plant
+\draw[dline] (wind.north) -- node[right, font=\scriptsize] {$\mathbf{w}(t)$, OEI} (plant.south);
+
+% Sensor feedback chain (completely clearing wind and vguide boxes)
+\draw[line] ([xshift=-0.75cm]plant.south) |- node[pos=0.76, below, yshift=-1pt, font=\scriptsize] {true $\mathbf{x}_t$} (sens.east);
+\draw[line] (sens.west) -| node[pos=0.22, above, font=\scriptsize] {noisy $\hat{\mathbf{y}}_t$} (obs.south);
+\draw[dline] ([yshift=-0.22cm]sens.west) -| node[pos=0.22, below, font=\scriptsize] {$(N,E,h)$} ([xshift=-0.45cm]route.west) -- (route.west);
+
+% Grouping box for Flight Computer (label shifted cleanly left above route/obs away from policy->obs loop)
+\begin{scope}[on background layer]
+    \node[draw=blue!45!black, dashed, fill=blue!3, rounded corners=4pt, fit=(obs)(policy)(vguide)(route), inner sep=8pt, label={[font=\scriptsize\bfseries, text=blue!50!black, xshift=-2.85cm]above:Onboard Flight Loop (50\,Hz / ESP32-S3)}] {};
+\end{scope}
+
+% Previous action feedback arched clearly above the dashed label
+\draw[dline] (policy.north) -- ++(0,0.92) -| node[pos=0.25, above, font=\scriptsize] {$\mathbf{u}_{t-1}$ (5 channels)} (obs.north);
+\end{tikzpicture}

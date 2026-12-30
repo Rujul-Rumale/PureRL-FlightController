@@ -1,0 +1,9 @@
+{
+  "source_url": "https://www.apcprop.com/files/PER3_10x45MR.dat",
+  "source_kind": "APC computed performance, v2022-0915, simulation 2022-09-22",
+  "reference_rpm": 7000,
+  "advance_ratio": [0, 0.1014, 0.2027, 0.3041, 0.4055, 0.5069, 0.5879],
+  "ct": [0.1076, 0.0961, 0.0815, 0.0633, 0.0421, 0.0188, -0.0002],
+  "cp": [0.0390, 0.0390, 0.0375, 0.0338, 0.0279, 0.0197, 0.0118],
+  "notes": "Selected points transcribed from APC 7000 RPM table. Used as an analogue for the unspecified 1045 propeller."
+}

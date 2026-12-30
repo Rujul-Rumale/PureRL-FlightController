@@ -1,0 +1,65 @@
+void main()
+{
+    string directory = "models/rev8/";
+    ClearVSPModel();
+    ReadVSPFile(directory + "REV8.vsp3");
+    // Thin lifting surfaces and thick fuselage/motor envelope, without propeller flow.
+    SetSetName(4, "Lifting surfaces");
+    SetSetName(5, "Fuselage and motor");
+    array<string> geoms = FindGeoms();
+    for (uint i=0; i<geoms.length(); ++i) {
+        SetSetFlag(geoms[i], 4, GetGeomTypeName(geoms[i]) == "Wing");
+        SetSetFlag(geoms[i], 5, GetGeomTypeName(geoms[i]) == "Fuselage");
+    }
+    Update();
+    WriteVSPFile(directory + "yaw.vsp3", SET_ALL);
+string settings = FindContainer("VSPAEROSettings", 0);
+    SetParmVal(settings, "DeflectionAngle", "ControlSurfaceGroup_0", 10);
+    SetParmVal(settings, "DeflectionAngle", "ControlSurfaceGroup_1", 10);
+SetParmVal(settings,"DeflectionAngle","ControlSurfaceGroup_2",0);
+    Update();
+    string analysis = "VSPAEROSweep";
+    SetAnalysisInputDefaults(analysis);
+    array<int> bodySet = {-1};
+    array<int> liftingSet = {4};
+    array<int> count = {3};
+    array<int> cpu = {8};
+    array<double> start = {0};
+    array<double> end = {4};
+    array<double> mach = {.044};
+    array<double> speed = {15};
+    array<double> rho = {1.225};
+    array<double> reynolds = {212000};
+    array<double> area = {.478258};
+    array<double> span = {2.286003};
+    array<double> chord = {.209211446};
+    array<double> xcg = {.307365811};
+    array<double> ycg = {0};
+    array<double> zcg = {.005};
+    string geometry = "VSPAEROComputeGeometry";
+    SetAnalysisInputDefaults(geometry);
+    SetIntAnalysisInput(geometry, "GeomSet", bodySet);
+    SetIntAnalysisInput(geometry, "ThinGeomSet", liftingSet);
+    Print(ExecAnalysis(geometry));
+    SetIntAnalysisInput(analysis, "GeomSet", bodySet);
+    SetIntAnalysisInput(analysis, "ThinGeomSet", liftingSet);
+    SetIntAnalysisInput(analysis, "AlphaNpts", count);
+    SetIntAnalysisInput(analysis, "NCPU", cpu);
+    SetDoubleAnalysisInput(analysis, "AlphaStart", start);
+    SetDoubleAnalysisInput(analysis, "AlphaEnd", end);
+    SetDoubleAnalysisInput(analysis, "MachStart", mach);
+    SetDoubleAnalysisInput(analysis, "MachEnd", mach);
+    SetDoubleAnalysisInput(analysis, "Vinf", speed);
+    SetDoubleAnalysisInput(analysis, "Rho", rho);
+    SetDoubleAnalysisInput(analysis, "ReCref", reynolds);
+    SetDoubleAnalysisInput(analysis, "Sref", area);
+    SetDoubleAnalysisInput(analysis, "bref", span);
+    SetDoubleAnalysisInput(analysis, "cref", chord);
+    SetDoubleAnalysisInput(analysis, "Xcg", xcg);
+    SetDoubleAnalysisInput(analysis, "Ycg", ycg);
+    SetDoubleAnalysisInput(analysis, "Zcg", zcg);
+    string result = ExecAnalysis(analysis);
+    Print(result);
+    WriteResultsCSVFile(result, directory + "yaw_results.csv");
+    while (GetNumTotalErrors() > 0) { ErrorObj err = PopLastError(); Print(err.GetErrorString()); }
+}

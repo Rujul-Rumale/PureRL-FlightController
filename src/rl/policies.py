@@ -10,13 +10,13 @@ import torch
 import torch.nn as nn
 from stable_baselines3 import PPO
 
-from src.sim import ACTION_DIM, OBS_DIM
+
 
 
 class ClippedActorMLP(nn.Module):
     """Pure sequential actor network with deterministic [-1, 1] clipping.
 
-    Maps normalized observations (B, 30) through the extracted SB3 actor trunk
+    Maps normalized observations (B, inputs) through the extracted SB3 actor trunk
     (Linear -> Act -> Linear -> Act -> Linear -> Hardtanh(-1, 1)), matching
     SB3 deterministic evaluation (`np.clip(mu, -1.0, 1.0)`) while remaining
     100% exportable via ONNX / ESP-DL (`esp-ppq`).
@@ -31,7 +31,7 @@ class ClippedActorMLP(nn.Module):
 
     @torch.no_grad()
     def predict_action(self, obs: np.ndarray) -> np.ndarray:
-        """Single-observation inference returning float32 array of shape (4,)."""
+        """Single-observation inference returning float32 array with the model action dimension."""
         x = torch.as_tensor(obs, dtype=torch.float32).reshape(1, -1)
         out = self.forward(x).squeeze(0).cpu().numpy().astype(np.float32)
         return out
@@ -58,15 +58,15 @@ def extract_deterministic_actor(model: PPO) -> ClippedActorMLP:
     # Quick shape guard
     dummy = torch.zeros(1, model.observation_space.shape[0], dtype=torch.float32)
     out = actor(dummy)
-    if tuple(out.shape) != (1, ACTION_DIM):
-        raise ValueError(f"Expected actor output shape (1, {ACTION_DIM}), got {tuple(out.shape)}")
+    if tuple(out.shape) != (1, model.action_space.shape[0]):
+        raise ValueError(f"Expected actor output shape (1, {model.action_space.shape[0]}), got {tuple(out.shape)}")
     return actor
 
 
 def initialize_ppo_actor_bias(model: PPO, bias_values: list[float] | tuple[float, ...]) -> None:
     """Initialize SB3 actor output bias near nominal aircraft trim."""
-    if len(bias_values) != ACTION_DIM:
-        raise ValueError(f"Expected {ACTION_DIM} bias values, got {len(bias_values)}")
+    if len(bias_values) != model.action_space.shape[0]:
+        raise ValueError(f"Expected {model.action_space.shape[0]} bias values, got {len(bias_values)}")
     with torch.no_grad():
         bias_tensor = torch.tensor(bias_values, dtype=model.policy.action_net.bias.dtype)
         model.policy.action_net.bias.copy_(bias_tensor.to(model.policy.action_net.bias.device))

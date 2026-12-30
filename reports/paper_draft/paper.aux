@@ -1,0 +1,114 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{bohn2019deep}
+\citation{brandt2011uiuc}
+\citation{emax_mt2213,sunnysky_x2212,tmotor_air2216}
+\citation{park2004l1}
+\@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{section.1}\protected@file@percent }
+\citation{espressif2024espdl}
+\citation{sensirion2020sdp3x}
+\citation{wieselsberger1922ground}
+\citation{park2004l1}
+\citation{lambregts1983tecs}
+\citation{schulman2017ppo}
+\citation{bohn2019deep}
+\citation{mcdonald2022openvsp}
+\citation{berndt2004jsbsim}
+\citation{brandt2011uiuc}
+\citation{espressif2024espdl}
+\citation{sensirion2020sdp3x}
+\citation{wieselsberger1922ground}
+\citation{mcdonald2022openvsp}
+\citation{berndt2004jsbsim}
+\@writefile{toc}{\contentsline {section}{\numberline {II}Related Work}{2}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-A}}Deep Reinforcement Learning and Classical Guidance for Fixed-Wing UAVs}{2}{subsection.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-B}}Low-Reynolds Digital Twins, Edge Quantization, and Terminal Flight}{2}{subsection.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {III}REV8 Platform Architecture, Aerodynamics, and Actuation}{2}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-A}}OpenVSP/VSPAERO Digital Twin and Airframe Geometry}{2}{subsection.3.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces REV8 closed-loop guidance, \texttt  {rev8-44x5-v2} observation builder, 50\,Hz controller (PPO actor or tuned \texttt  {PID\_L1}), first-order actuator/mixer dynamics, datasheet-grounded COTS ESP32-S3 sensor pipeline, and 200\,Hz JSBSim plant with explicit wind-gust and engine-health fault injection.}}{3}{figure.1}\protected@file@percent }
+\newlabel{fig:sys_arch}{{1}{3}{REV8 closed-loop guidance, \texttt {rev8-44x5-v2} observation builder, 50\,Hz controller (PPO actor or tuned \texttt {PID\_L1}), first-order actuator/mixer dynamics, datasheet-grounded COTS ESP32-S3 sensor pipeline, and 200\,Hz JSBSim plant with explicit wind-gust and engine-health fault injection}{figure.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces REV8 top-down planform geometry, longitudinal mass and aerodynamic stations (battery at $139$\,mm, CG at $303.0$\,mm, NP at $319.6$\,mm yielding $7.93\%$ static margin), V-tail and bounded differential tractor mixing equations, and the $-0.149$\,m lower propeller tip ground-clearance constraint.}}{3}{figure.2}\protected@file@percent }
+\newlabel{fig:airframe_mixers}{{2}{3}{REV8 top-down planform geometry, longitudinal mass and aerodynamic stations (battery at $139$\,mm, CG at $303.0$\,mm, NP at $319.6$\,mm yielding $7.93\%$ static margin), V-tail and bounded differential tractor mixing equations, and the $-0.149$\,m lower propeller tip ground-clearance constraint}{figure.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces REV8 VSPAERO aerodynamic characteristics and JSBSim trim envelope: (a) lift curve $C_L(\alpha )$ comparing \texttt  {clean} wing-tail and \texttt  {full} airframe with $11.0$\,m/s trim points across $2.0$--$2.4$\,kg; (b) viscous plus induced drag polar $C_L$ vs.\ $C_{D,\text  {tot}}$; (c) glide efficiency $L/D$ and pitching moment $C_{My}$ stability slope; and (d) closed-loop JSBSim level trim throttle across airspeed for \texttt  {rev8\_20}, \texttt  {rev8\_22}, and \texttt  {rev8\_24}.}}{4}{figure.3}\protected@file@percent }
+\newlabel{fig:aero_trim}{{3}{4}{REV8 VSPAERO aerodynamic characteristics and JSBSim trim envelope: (a) lift curve $C_L(\alpha )$ comparing \texttt {clean} wing-tail and \texttt {full} airframe with $11.0$\,m/s trim points across $2.0$--$2.4$\,kg; (b) viscous plus induced drag polar $C_L$ vs.\ $C_{D,\text {tot}}$; (c) glide efficiency $L/D$ and pitching moment $C_{My}$ stability slope; and (d) closed-loop JSBSim level trim throttle across airspeed for \texttt {rev8\_20}, \texttt {rev8\_22}, and \texttt {rev8\_24}}{figure.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-B}}Actuator Dynamics, Mixing Equations, and Open-Loop Responses}{4}{subsection.3.2}\protected@file@percent }
+\newlabel{eq:vtail_mix}{{1}{4}{Actuator Dynamics, Mixing Equations, and Open-Loop Responses}{equation.1}{}}
+\newlabel{eq:diff_clamp}{{3}{4}{Actuator Dynamics, Mixing Equations, and Open-Loop Responses}{equation.3}{}}
+\newlabel{eq:health_mult}{{4}{4}{Actuator Dynamics, Mixing Equations, and Open-Loop Responses}{equation.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-C}}COTS ESP32-S3 Sensor Suite and Operating Envelope}{4}{subsection.3.3}\protected@file@percent }
+\citation{brandt2011uiuc}
+\citation{emax_mt2213}
+\citation{sunnysky_x2212}
+\citation{tmotor_air2216}
+\citation{schulman2017ppo}
+\@writefile{toc}{\contentsline {section}{\numberline {IV}Empirical 2212-Class Motor and UIUC Propeller Cross-Validation}{5}{section.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Datasheet-Grounded COTS Sensor Suite (\texttt  {cots\_esp32s3\_v1})}}{5}{table.1}\protected@file@percent }
+\newlabel{tab:sensors}{{I}{5}{Datasheet-Grounded COTS Sensor Suite (\texttt {cots\_esp32s3\_v1})}{table.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {V}Neural Policy, Curriculum, and Full 3.10M Convergence}{5}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-A}}Observation Schema and Actor Architecture}{5}{subsection.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-B}}PPO Hyperparameters, Reward Shaping, and Curriculum}{5}{subsection.5.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces Empirical 10-Inch Propeller Matching on REV8 ($2.2$\,kg) at Nominal Cruise ($11.0$\,m/s, $200$\,m MSL, 3S 5\,Ah $85\%$ Usable $= 47.18$\,Wh)}}{6}{table.2}\protected@file@percent }
+\newlabel{tab:propulsion_match}{{II}{6}{Empirical 10-Inch Propeller Matching on REV8 ($2.2$\,kg) at Nominal Cruise ($11.0$\,m/s, $200$\,m MSL, 3S 5\,Ah $85\%$ Usable $= 47.18$\,Wh)}{table.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Empirical propulsion cross-validation: (a) UIUC wind-tunnel thrust coefficient $C_T(J)$ lapse vs.\ the steeper \texttt  {APC 10x4.5MR} simulator reference across the $11$\,m/s cruise band; (b) propulsive efficiency $\eta (J)$; (c) commercial 2212/2213/2216 static dynamometer bench curves scaled to twin-motor installation; and (d) polar-matched 3S 5\,Ah endurance envelope vs.\ cruise airspeed.}}{6}{figure.4}\protected@file@percent }
+\newlabel{fig:prop_empirical}{{4}{6}{Empirical propulsion cross-validation: (a) UIUC wind-tunnel thrust coefficient $C_T(J)$ lapse vs.\ the steeper \texttt {APC 10x4.5MR} simulator reference across the $11$\,m/s cruise band; (b) propulsive efficiency $\eta (J)$; (c) commercial 2212/2213/2216 static dynamometer bench curves scaled to twin-motor installation; and (d) polar-matched 3S 5\,Ah endurance envelope vs.\ cruise airspeed}{figure.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces Key Observation Channels (\texttt  {rev8-44x5-v2}, Clipped to $[-5,5]$)}}{6}{table.3}\protected@file@percent }
+\newlabel{tab:obs_schema}{{III}{6}{Key Observation Channels (\texttt {rev8-44x5-v2}, Clipped to $[-5,5]$)}{table.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Eleven-stage \texttt  {rev8\_altitude\_s81} curriculum progression requiring two consecutive validation passes per gate, the agile research branch fork (\texttt  {A1--A9} from \texttt  {S4A} at $1.43$\,M steps), \texttt  {esp-ppq} quantization export to ESP32-S3, and the standalone terminal $T_1/L_1$ envelope boundary.}}{7}{figure.5}\protected@file@percent }
+\newlabel{fig:curriculum}{{5}{7}{Eleven-stage \texttt {rev8\_altitude\_s81} curriculum progression requiring two consecutive validation passes per gate, the agile research branch fork (\texttt {A1--A9} from \texttt {S4A} at $1.43$\,M steps), \texttt {esp-ppq} quantization export to ESP32-S3, and the standalone terminal $T_1/L_1$ envelope boundary}{figure.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-C}}Complete 0--3.10M Convergence Across All 63 Checkpoints}{7}{subsection.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {VI}Experimental Protocol and Nominal/Vertical Benchmarks}{7}{section.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-A}}Controllers, Fair Sensor Boundary, and Parallel Execution}{7}{subsection.6.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Complete $0 \to 3.10$\,M transition learning history across all $63$ compressed validation checkpoints: (a) survival and waypoint-completion rates with stage promotions; (b) cross-track, altitude, and airspeed RMS collapse against promotion gates; (c) positive tracking reward components; and (d) TECS energy, balance, power, sideslip, and actuator-rate penalties showing the transient \texttt  {S4A}/\texttt  {S4} ramp-entry dip.}}{8}{figure.6}\protected@file@percent }
+\newlabel{fig:curriculum_3m}{{6}{8}{Complete $0 \to 3.10$\,M transition learning history across all $63$ compressed validation checkpoints: (a) survival and waypoint-completion rates with stage promotions; (b) cross-track, altitude, and airspeed RMS collapse against promotion gates; (c) positive tracking reward components; and (d) TECS energy, balance, power, sideslip, and actuator-rate penalties showing the transient \texttt {S4A}/\texttt {S4} ramp-entry dip}{figure.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-B}}Nominal WGS84 Routes and Vertical Step/Ramp Fidelity}{8}{subsection.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-C}}Zero-Shot Payload Mass and Large-Offset Capture}{8}{subsection.6.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces Closed-Loop Stress-Test Benchmarks on REV8 (\texttt  {benchmarks.json}, $225$ Episodes; Note \texttt  {S4A} Sets \texttt  {wp\_active=False})}}{9}{table.4}\protected@file@percent }
+\newlabel{tab:benchmarks}{{IV}{9}{Closed-Loop Stress-Test Benchmarks on REV8 (\texttt {benchmarks.json}, $225$ Episodes; Note \texttt {S4A} Sets \texttt {wp\_active=False})}{table.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {VII}Discrete 1-Cosine Gusts and Steady Crosswind Generalization}{9}{section.7}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Closed-loop WGS84 tracking and vertical fidelity: (a) $15$--$30$\,km \texttt  {S8\_long} slalom plan view; (b) multi-lap helical spiral track; (c) $+20$\,m step-climb vertical response ($200 \to 220$\,m MSL) comparing \texttt  {PPO 3.10M}, vertical-rate \texttt  {PID\_L1}, and position-only \texttt  {PID\_L1\_legacy}; and (d) \texttt  {S7\_waypoints} cross-track RMS across all eight route families.}}{10}{figure.7}\protected@file@percent }
+\newlabel{fig:wgs84}{{7}{10}{Closed-loop WGS84 tracking and vertical fidelity: (a) $15$--$30$\,km \texttt {S8\_long} slalom plan view; (b) multi-lap helical spiral track; (c) $+20$\,m step-climb vertical response ($200 \to 220$\,m MSL) comparing \texttt {PPO 3.10M}, vertical-rate \texttt {PID\_L1}, and position-only \texttt {PID\_L1\_legacy}; and (d) \texttt {S7\_waypoints} cross-track RMS across all eight route families}{figure.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Off-nominal generalization without retraining: (a) zero-shot payload mass/inertia shifts across \texttt  {rev8\_20} ($2.0$\,kg), nominal \texttt  {rev8\_22} ($2.2$\,kg), and \texttt  {rev8\_24} ($2.4$\,kg, $87.5\%$ completion due to one \texttt  {spiral} timeout with zero violations); and (b) recovery from $45^\circ $--$60^\circ $ heading and $25$--$30$\,m cross-track initialization errors ($100\%$ survival for all controllers).}}{10}{figure.8}\protected@file@percent }
+\newlabel{fig:mass_capture}{{8}{10}{Off-nominal generalization without retraining: (a) zero-shot payload mass/inertia shifts across \texttt {rev8\_20} ($2.0$\,kg), nominal \texttt {rev8\_22} ($2.2$\,kg), and \texttt {rev8\_24} ($2.4$\,kg, $87.5\%$ completion due to one \texttt {spiral} timeout with zero violations); and (b) recovery from $45^\circ $--$60^\circ $ heading and $25$--$30$\,m cross-track initialization errors ($100\%$ survival for all controllers)}{figure.8}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Multi-channel discrete $1-\cos $ gust failure forensics and steady crosswind sweep (\texttt  {rev8\_22}): (a) injected \texttt  {sev\_6p0} wind vector showing $3.0$\,m/s steady East wind plus two $6.0$\,m/s pulses; (b) \texttt  {sev\_6p0\_orbit} indicated airspeed revealing \texttt  {min\_tas} envelope termination at $t = 76.66$\,s (\texttt  {PPO 3.10M}) and $76.72$\,s (\texttt  {PPO 2.90M}) vs.\ survival of \texttt  {PID\_L1}/\texttt  {PID\_L1\_diff}; (c) altitude deviation during updraft and downdraft; (d) lateral cross-track excursion; (e) pitch and normalized throttle recovery actions; and (f) steady East crosswind sweep ($0 \to 6.0$\,m/s) relative to the $1.5$\,m/s training ceiling.}}{11}{figure.9}\protected@file@percent }
+\newlabel{fig:gust_crosswind}{{9}{11}{Multi-channel discrete $1-\cos $ gust failure forensics and steady crosswind sweep (\texttt {rev8\_22}): (a) injected \texttt {sev\_6p0} wind vector showing $3.0$\,m/s steady East wind plus two $6.0$\,m/s pulses; (b) \texttt {sev\_6p0\_orbit} indicated airspeed revealing \texttt {min\_tas} envelope termination at $t = 76.66$\,s (\texttt {PPO 3.10M}) and $76.72$\,s (\texttt {PPO 2.90M}) vs.\ survival of \texttt {PID\_L1}/\texttt {PID\_L1\_diff}; (c) altitude deviation during updraft and downdraft; (d) lateral cross-track excursion; (e) pitch and normalized throttle recovery actions; and (f) steady East crosswind sweep ($0 \to 6.0$\,m/s) relative to the $1.5$\,m/s training ceiling}{figure.9}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces Expanded Severe-Gust and Multi-Gust Comparison ($N=4$: \texttt  {transit}, \texttt  {slalom}, \texttt  {orbit}, \texttt  {spiral})}}{11}{table.5}\protected@file@percent }
+\newlabel{tab:gust_crosswind}{{V}{11}{Expanded Severe-Gust and Multi-Gust Comparison ($N=4$: \texttt {transit}, \texttt {slalom}, \texttt {orbit}, \texttt {spiral})}{table.5}{}}
+\citation{espressif2024espdl}
+\citation{sensirion2020sdp3x}
+\citation{wieselsberger1922ground}
+\@writefile{toc}{\contentsline {section}{\numberline {VIII}Symmetric Left vs.\ Right One-Engine-Inoperative Fault Analysis}{12}{section.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {IX}ESP32-S3 Quantization Parity \& Pitot/GNSS Sensor Ablations}{12}{section.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {X}Standalone Terminal Envelopes: Hand Launch \& Belly Landing}{12}{section.10}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Symmetric left vs.\ right one-engine-inoperative (OEI) fault dynamics (\texttt  {rev8\_22}): (a) $15$\,s transient loss on straight \texttt  {transit} showing mirror-symmetric excursion and recovery; (b) persistent loss on \texttt  {transit} comparing \texttt  {PID\_L1} crabbing vs.\ PPO lateral drift; (c) persistent loss on clockwise \texttt  {orbit} exposing PPO's $-100.04$\,m \texttt  {max\_cross\_track} breach under \emph  {left} engine out; (d) altitude error on \texttt  {orbit} revealing why \emph  {all three} controllers breach $-30$\,m \texttt  {max\_alt\_deviation} under \emph  {right} engine out; (e) sideslip $\beta $ and airspeed decay on \texttt  {orbit}; and (f) V-tail ruddervator saturation and surviving left-motor load during right-persistent \texttt  {orbit}.}}{13}{figure.10}\protected@file@percent }
+\newlabel{fig:oei_sym}{{10}{13}{Symmetric left vs.\ right one-engine-inoperative (OEI) fault dynamics (\texttt {rev8\_22}): (a) $15$\,s transient loss on straight \texttt {transit} showing mirror-symmetric excursion and recovery; (b) persistent loss on \texttt {transit} comparing \texttt {PID\_L1} crabbing vs.\ PPO lateral drift; (c) persistent loss on clockwise \texttt {orbit} exposing PPO's $-100.04$\,m \texttt {max\_cross\_track} breach under \emph {left} engine out; (d) altitude error on \texttt {orbit} revealing why \emph {all three} controllers breach $-30$\,m \texttt {max\_alt\_deviation} under \emph {right} engine out; (e) sideslip $\beta $ and airspeed decay on \texttt {orbit}; and (f) V-tail ruddervator saturation and surviving left-motor load during right-persistent \texttt {orbit}}{figure.10}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {VI}{\ignorespaces Edge Quantization ($44\times 5$, $7{,}365$ Params) and Pitot/GNSS Ablation}}{13}{table.6}\protected@file@percent }
+\newlabel{tab:quant_sensor}{{VI}{13}{Edge Quantization ($44\times 5$, $7{,}365$ Params) and Pitot/GNSS Ablation}{table.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces Embedded deployment sensitivity: (a) open-loop \texttt  {.espdl} action error empirical CDF comparing \texttt  {INT16} vs.\ \texttt  {INT8} over $3{,}360$ held-out states; (b) closed-loop JSBSim tracking parity across $12$ missions per precision; (c) theoretical Pitot full-scale range utilization and equivalent IAS noise across airspeed; and (d) closed-loop Pitot noise and $5$\,s GNSS outage ablation highlighting $6.6\times $ actuator-slew amplification.}}{14}{figure.11}\protected@file@percent }
+\newlabel{fig:quant_pitot}{{11}{14}{Embedded deployment sensitivity: (a) open-loop \texttt {.espdl} action error empirical CDF comparing \texttt {INT16} vs.\ \texttt {INT8} over $3{,}360$ held-out states; (b) closed-loop JSBSim tracking parity across $12$ missions per precision; (c) theoretical Pitot full-scale range utilization and equivalent IAS noise across airspeed; and (d) closed-loop Pitot noise and $5$\,s GNSS outage ablation highlighting $6.6\times $ actuator-slew amplification}{figure.11}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {VII}{\ignorespaces Standalone Hand-Launch ($T_1$) and Belly Self-Landing ($L_1$) Feasibility}}{14}{table.7}\protected@file@percent }
+\newlabel{tab:launch_land}{{VII}{14}{Standalone Hand-Launch ($T_1$) and Belly Self-Landing ($L_1$) Feasibility}{table.7}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {XI}Honest Engineering Audit \& Threats to Validity}{14}{section.11}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces Standalone terminal flight envelopes (3-DOF + Wieselsberger ground effect): (a) \texttt  {rev8\_22} hand-launch minimum-clearance heatmap across throw speed $v_0$ and release angle $\gamma _0$ ($0.35$\,s motor arming delay); (b) climbout comparison vs.\ \texttt  {SunnySky X2212} upgrade and legacy \texttt  {rev7\_pusher\_3s}; (c) autonomous prop-off belly approach and ground-effect flare ($h \le 2.5$\,m cutoff); and (d) mean touchdown sink rate across $2.0$--$2.4$\,kg payloads.}}{15}{figure.12}\protected@file@percent }
+\newlabel{fig:launch_land}{{12}{15}{Standalone terminal flight envelopes (3-DOF + Wieselsberger ground effect): (a) \texttt {rev8\_22} hand-launch minimum-clearance heatmap across throw speed $v_0$ and release angle $\gamma _0$ ($0.35$\,s motor arming delay); (b) climbout comparison vs.\ \texttt {SunnySky X2212} upgrade and legacy \texttt {rev7\_pusher\_3s}; (c) autonomous prop-off belly approach and ground-effect flare ($h \le 2.5$\,m cutoff); and (d) mean touchdown sink rate across $2.0$--$2.4$\,kg payloads}{figure.12}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {13}{\ignorespaces End-to-end CAD-to-avionics workflow paired with explicit engineering gaps uncovered via static code, aerodynamic, sensor, and HIL protocol auditing.}}{15}{figure.13}\protected@file@percent }
+\newlabel{fig:audit_pipeline}{{13}{15}{End-to-end CAD-to-avionics workflow paired with explicit engineering gaps uncovered via static code, aerodynamic, sensor, and HIL protocol auditing}{figure.13}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {XII}Conclusion}{15}{section.12}\protected@file@percent }
+\bibstyle{IEEEtran}
+\bibdata{references}
+\bibcite{bohn2019deep}{1}
+\bibcite{brandt2011uiuc}{2}
+\bibcite{emax_mt2213}{3}
+\bibcite{sunnysky_x2212}{4}
+\bibcite{tmotor_air2216}{5}
+\bibcite{park2004l1}{6}
+\bibcite{espressif2024espdl}{7}
+\bibcite{sensirion2020sdp3x}{8}
+\bibcite{wieselsberger1922ground}{9}
+\bibcite{lambregts1983tecs}{10}
+\bibcite{schulman2017ppo}{11}
+\bibcite{mcdonald2022openvsp}{12}
+\bibcite{berndt2004jsbsim}{13}
+\@writefile{toc}{\contentsline {section}{References}{16}{section*.1}\protected@file@percent }
+\gdef \@abspage@last{16}

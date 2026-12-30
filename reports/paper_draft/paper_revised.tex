@@ -1,0 +1,253 @@
+\documentclass[journal]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric}
+\usepackage{hyperref}
+\usepackage{placeins}
+\usepackage{flafter}
+\usepackage{microtype}
+\usepackage{cite}
+
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.78}
+\renewcommand{\dblfloatpagefraction}{0.80}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=green!50!black,
+    urlcolor=blue!70!black
+}
+
+\markboth{REV8 TWIN-TRACTOR FIXED-WING CONTROL BENCHMARK}{Classical vs.\ Learned Control Under Identical Sensor Boundaries}
+
+\title{Does Reinforcement Learning Improve Upon Classical Guidance on a Small Twin-Tractor Fixed-Wing UAV?}
+
+\author{REV8 Flight Control Benchmark Team%
+\thanks{All simulation metrics trace to version-controlled JSON outputs, fixed evaluation manifests, and frozen random seeds. Physical microcontroller latency, memory footprint, and outdoor flight tests remain untested on physical hardware.}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We investigate whether deep reinforcement learning (RL) provides measurable closed-loop benefits beyond a well-tuned classical autopilot on the \textbf{REV8} $2.2$\,kg counter-rotating twin-tractor V-tail fixed-wing UAV ($2.286$\,m span, $0.4783$\,m$^2$ wing, $11.0$\,m/s nominal IAS cruise) under an identical noisy $50$\,Hz synthetic sensor boundary (without motor RPM telemetry in sensor-blind one-engine-inoperative [OEI] faults). Against a curvature-feedforward PID (\texttt{CurvFF\_PID}) and a tuned geometric Park $L_1$ plus Lambregts Total Energy Control System (\texttt{L1\_TECS}) baseline, we run single-change Proximal Policy Optimization (PPO) ablations from a common domain-randomized base ($3.10\text{M}$-step budget with plateau stopping, plus cumulative combinations and $5$-seed fine-tuned vs.\ from-scratch finalists): $1.15\,V_s$ airspeed-floor shaping, lateral mirror equivariance, $49$-D onboard integrals and wind estimation with and without integrator anti-windup, asymmetric critic conditioning, and bounded residual control ($\alpha \in \{0.15, 0.30\}$) over \texttt{L1\_TECS}. On Stage~2 validation, anti-windup integral memory (\texttt{S5\_MemAW}) lifts standalone PPO from $148.31$ to $185.22$ on seed~$101$, yet exhibits high cross-seed variance ($163.8 \pm 13.4$ fine-tuned vs.\ $141.2 \pm 20.2$ from scratch across $5$ seeds, trailing \texttt{L1\_TECS} at $178.96$). Across five residual seeds (\texttt{F3\_Residual}, $\alpha=0.15$), all stop on plateau at $1.55\text{M}$ steps, though $3/5$ collapse near step-$0$ passive weights ($|\alpha\pi|\le 2\times 10^{-4}$) and $2/5$ learn active residuals ($|\alpha\pi|\approx 0.008$--$0.011$). Evaluating best validation-selected checkpoints on a disjoint $1{,}200$-episode per-controller test suite ($200$ paired seeds across six disturbance classes, with $C_{D0}=0.041$ vs.\ $0.0131$ drag and $C_{L,\max}\in[0.90,1.20]$ sweeps), \texttt{L1\_TECS} achieves $99.08\%$ stall-free survival ($V_{\text{tas}}\ge 8.456$\,m/s), $94.00\%$ completion, and $2.43 \pm 0.10$\,m cross-track RMS. Best-seed standalone RL (\texttt{F1\_MemAW\_FT}, seed~$101$) beats \texttt{CurvFF\_PID} on cross-track ($3.64$ vs.\ $4.39$\,m) and beats \texttt{PPO\_Base} ($+9.17\text{\,pp}$ completion, $p<10^{-4}$), yet trails \texttt{L1\_TECS} by $-6.92 \pm 1.56\text{\,pp}$ in stall-free survival ($92.17\%$, McNemar $p<10^{-4}$), driven by $43/200$ roll-limit terminations during out-of-distribution vertical/heading capture ($78.5\%$ vs.\ $100.0\%$) and lower gust stall margin ($83.0\%$ vs.\ $95.0\%$). The active residual checkpoint (\texttt{F3\_Residual}, seed~$303$, mean $|\alpha\pi|=0.0073$) trims cross-track RMS by $-0.066 \pm 0.007$\,m ($2.36$ vs.\ $2.43$\,m) with zero net survival or completion change ($0/1{,}200$ discordant pairs, $p=1.00$). Relative rankings persist across all $C_{L,\max}$ and drag sensitivity sweeps. Consequently, within this $50$\,Hz fixed-wing benchmark, learned PPO did not add operationally meaningful capability beyond tuned \texttt{L1\_TECS}. Quantization parity was verified in simulation only on the superseded \texttt{PPO\_Base} policy; on-device microcontroller latency and RAM remain untested on physical hardware.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Fixed-wing UAV, twin tractor, deep reinforcement learning, $L_1$ guidance, TECS, post-stall aerodynamics, one-engine-inoperative, McNemar test.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Small fixed-wing unmanned aerial vehicles (UAVs) around $2$\,kg operate within narrow aerodynamic and actuation margins: low chord Reynolds numbers ($Re \approx 2.1\times 10^5$), a small speed gap between nominal cruise ($11.0$\,m/s IAS) and $1g$ stall ($8.456$\,m/s TAS at $200$\,m MSL for $C_{L,\max}=1.05$), and rapid energy loss under atmospheric gusts or propulsion faults~\cite{bohn2019deep}. Deep reinforcement learning (RL) controllers are often evaluated against fixed or under-tuned classical gains without matching noise models, training budgets, or statistical power across disturbance classes.
+
+This work addresses a single empirical question: \emph{on a small twin-tractor V-tail fixed-wing UAV observed exclusively through noisy onboard sensors, does learned PPO control—either standalone or residual—improve survival, tracking precision, or fault tolerance compared to a well-tuned classical $L_1$+TECS autopilot, and which specific design choices account for any observed differences?}
+
+The testbed airframe is the \textbf{REV8} $2.2$\,kg twin-tractor V-tail UAV ($b = 2.286$\,m, $S = 0.4783$\,m$^2$, twin $10$-inch counter-rotating propellers mounted at $y = \pm 0.35$\,m). Dual tractor motors increase static thrust headroom relative to a single pusher and enable bounded differential thrust ($\le 25\%$) for yaw augmentation, but level cruise requires $-16.11^\circ$ of $\pm 25^\circ$ shared V-tail ruddervator travel and one-engine-inoperative (OEI) faults introduce strong yaw-roll coupling and asymmetric turn limits.
+
+To isolate genuine controller capability from experimental confounds, all classical and learned controllers operate at $50$\,Hz through the same noisy sensor boundary over a $200$\,Hz JSBSim rigid-body plant~\cite{berndt2004jsbsim}. Classical \texttt{L1\_TECS} is tuned using a documented $12$-candidate grid on training routes only; RL modifications are isolated one change at a time from a common base with a $3.10\text{M}$-step reference budget and plateau early stopping; finalists are evaluated across five training seeds (both fine-tuned and from scratch); and unseen generalization is quantified on $200$ paired seeds per disturbance class with exact paired uncertainty and plant-parameter sensitivity sweeps. Supporting propulsion derivations, datasheet Pitot analysis, standalone $3$-DoF launch/landing envelopes, and V-tail control-effectiveness tables appear in the Appendices.
+
+\section{Related Work}
+
+Classical fixed-wing path following pairs Park's nonlinear $L_1$ lateral guidance law~\cite{park2004l1}, which converts a lookahead vector on curved references into a coordinated centripetal acceleration command, with Lambregts' Total Energy Control System (TECS)~\cite{lambregts1983tecs}, which decouples specific total energy rate (throttle) from specific energy distribution rate (pitch).
+
+On the learning side, B{\o}hn et al.~\cite{bohn2019deep} trained PPO attitude controllers in simulation and demonstrated outdoor flight transfer via actuation-delay modeling and dynamics randomization~\cite{bohn2024field}, while Olivares et al.~\cite{olivares2024mfmb} compared model-free vs.\ model-based RL against PID attitude loops under separate turbulence and gust perturbations alongside actuation-fluctuation penalties. Under aerodynamic uncertainty and faults, Marquis et al.~\cite{marquis2025adversarial} used adversarial rate-bounded model perturbations, Giral et al.~\cite{giral2024fault} distilled transformers for in-context adaptation under surface/structural faults, and Marquis and Farhood~\cite{marquis2026hypernetwork} modulated MLP weights via FiLM/LoRA hypernetworks. Closely related to residual control, Iscan and Temiz~\cite{iscan2026residual} placed discrete HJB-filtered residual supervision over airspeed, altitude, and heading references above an unchanged autopilot.
+
+Three gaps motivate the present benchmark. First, existing fixed-wing RL comparisons predominantly benchmark against PID attitude loops~\cite{bohn2024field,olivares2024mfmb} or fixed/un-tuned autopilots~\cite{iscan2026residual} rather than a geometric Park $L_1$ + TECS outer/inner stack tuned under the identical noisy MEMS/Pitot/GNSS sensor boundary. Second, prior fixed-wing fault studies consider single-engine or surface degradation~\cite{giral2024fault,marquis2026hypernetwork}, leaving twin-tractor one-engine-inoperative trim limits, shared V-tail saturation, and actuator-level continuous residual PPO largely unmeasured. Third, prior evaluations rarely separate termination-floor survival from true $1g$ stall-free excursions ($V_{\text{tas}} \ge V_s$) or test sensitivity to aerodynamic drag and $C_{L,\max}$ uncertainty across OpenVSP~\cite{mcdonald2022openvsp} and JSBSim~\cite{berndt2004jsbsim} dynamics.
+
+\section{Platform Dynamics, Physical Boundaries, \& Sensor Model}
+
+\begin{figure*}[t]
+    \centering
+    \resizebox{0.93\textwidth}{!}{\input{diagrams/rev8_system_architecture_revised.tex}}
+    \caption{Closed-loop $50$\,Hz guidance and control stack over a $200$\,Hz JSBSim $6$-DoF rigid-body model under an identical noisy synthetic COTS sensor boundary.}
+    \label{fig:sys_arch}
+\end{figure*}
+
+\begin{figure*}[t]
+    \centering
+    \resizebox{0.93\textwidth}{!}{\input{diagrams/rev8_airframe_mixers_revised.tex}}
+    \caption{REV8 planform geometry ($+Y$ starboard / $-Y$ port), V-tail ($\pm 25^\circ$) and bounded differential-thrust ($\le 25\%$) mixing laws, and cruise trim margin.}
+    \label{fig:airframe_mixers}
+\end{figure*}
+
+Figure~\ref{fig:sys_arch} illustrates the closed-loop simulation loop, and Fig.~\ref{fig:airframe_mixers} details the airframe planform and mixer equations. Each policy command $\mathbf{u}_t \in [-1,1]^5$ (aileron, elevator, rudder, symmetric throttle, differential thrust) passes through first-order actuator lags ($\tau = 0.04$\,s aerodynamic surfaces, $\tau = 0.10$\,s throttle, $20$\,ms control step delay) before mixing onto the $\pm 25^\circ$ V-tail and $\le 25\%$ differential thrust channels. Four modeling choices govern interpretation of all results:
+
+\begin{enumerate}
+    \item \textbf{Aerodynamic \& Drag Provenance:} Lift below $+8^\circ$ and pitching moment around the aerodynamic reference ($X_{\text{rp}} = 307.4$\,mm, static margin $7.93\%$ at $X_{\text{cg}} = 303.0$\,mm) follow OpenVSP vortex-lattice solutions on the REV8 wing-body-tail mesh. However, the baseline JSBSim drag model does \emph{not} use the bare vortex-lattice polar ($C_D = 0.0289$, $D = 1.016$\,N full polar, or $1.005$\,N sea-level interpolant at $11.0$\,m/s); instead it assigns an unvalidated conservative zero-lift drag allowance $C_{D0} = 0.041$ ($0.037$ airframe/installation baseline plus $0.004$ twin nacelle allowance) along with $0.03 C_L^2 + 0.06\delta_e^2 + 1.2\sin^2\alpha$, producing $D = 2.091$\,N at $11.0$\,m/s trim ($2.05\times$ higher than the clean polar). We retain $C_{D0}=0.041$ as the primary evaluation plant and evaluate paired closed-loop sensitivity against the $C_{D0}=0.0131$ clean-polar match ($1.016$\,N) across five flight classes in Section~\ref{sec:sensitivity}.
+    \item \textbf{Post-Stall Extension, Hard Termination Bounds, \& Stall Metric:} With $C_{L,\max}=1.05$ at $\alpha = +8^\circ$ and $m = 2.2$\,kg at $200$\,m MSL ($\rho = 1.2016$\,kg/m$^3$), exact $1g$ stall is $V_s = 8.456$\,m/s ($8.375$\,m/s at sea level). Episodes terminate immediately on any hard envelope breach ($V_{\text{tas}} < 8.0$\,m/s or $> 16.0$\,m/s, $|\phi| > 45^\circ$, $|\theta| > 25^\circ$, $|\Delta h| > 30$\,m, $|e_{\text{ct}}| > 100$\,m, angular rate $> 2.0$\,rad/s, or $h_{\text{AGL}} < 15$\,m). Because the $8.0$\,m/s termination floor sits $-0.456$\,m/s below $1g$ stall, we extend attached aerodynamics ($\alpha \in [-6^\circ, +8^\circ]$ invariant to six digits) using an unvalidated analytic Viterna-Corrigan post-stall model ($AR = 10.927, C_{D,90} = 1.307$) with roll-damping/aileron attenuation above $|\alpha| > 8^\circ$, and report both \emph{envelope survival} and strict \emph{stall-free survival} ($V_{\text{tas}} \ge 8.456$\,m/s throughout the episode), alongside $C_{L,\max} \in [0.90, 1.20]$ sensitivity. Note that hard bank/speed termination prevents testing deep post-stall spin departure.
+    \item \textbf{Pre-Trim Steady Wind, Discrete Gusts, \& OEI Trim Bounds:} Steady background wind is applied \emph{before} solving $6$-DoF cruise trim so episodes start in valid airspeed equilibrium rather than artificial step-$1$ ground-frame wind steps (thus omitting initial step-function wind-shear transients). Perturbations comprise pre-trimmed steady winds and discrete $1-\cos$ gusts rather than continuous Dryden/von K\'arm\'an turbulence spectra or simultaneous OEI+gust faults. Under OEI, JSBSim zeroes failed-motor thrust without modeling asymmetric windmilling propeller drag. An $84$-point OEI quasi-steady trim sweep ($9.5$--$12.0$\,m/s, bank $\pm 25^\circ$) confirms left/right symmetry: level single-engine flight requires $V \ge 10.5$\,m/s ($96$--$100\%$ live-motor throttle, $22.0^\circ$--$24.7^\circ$ ruddervator). Turning toward the live engine remains trim-feasible, whereas steep turns toward the failed motor saturate the $\pm 25^\circ$ ruddervator stop.
+    \item \textbf{Identical Synthetic Sensor Boundary ($44$-D COTS Interface):} All controllers receive synthetic IMU (ICM-42688-P), barometer (BMP390), $10$\,Hz GNSS (MAX-M10S), AHRS attitude, and differential pressure (SDP31) measurements. The baseline $44$-D observation vector encodes normalized attitude/rates, IAS/altitude/climb errors, path-frame track/cross-track/curvature and $1$\,s/$2$\,s/$4$\,s lookahead curvature/slope previews, and previous commands—while explicitly excluding motor RPM/current telemetry and direct wind sensors (rendering OEI evaluation \emph{sensor-blind} without propulsion health feedback). Memory ablations append $5$ signals computable purely onboard ($3$ path/altitude/IAS integrals and $2$ GNSS-minus-airspeed wind estimates).
+\end{enumerate}
+
+\section{Controllers \& Stage 2 Ablation Study}
+
+\subsection{Classical Controllers Under Training-Only Tuning}
+We evaluate two classical architectures under identical sensor inputs:
+\begin{itemize}
+    \item \texttt{CurvFF\_PID}: The project's existing cascaded PID controller using curvature feedforward plus course and cross-track PD laterally, and pitch-to-altitude / throttle-to-IAS loops longitudinally (no geometric $L_1$ lookahead vector).
+    \item \texttt{L1\_TECS}: A geometric Park $L_1$ lateral law~\cite{park2004l1} blended with preview curvatures at $1$--$4$\,s lookahead:
+    \begin{align}
+        \eta &= \operatorname{clip}\!\Big(e_\chi + \arcsin\!\Big(\operatorname{clip}\!\big(-\tfrac{e_{\text{ct}}}{L_1} + \tfrac{L_1 \kappa_{\text{eff}}}{2},\, \nonumber \\
+             &\qquad\qquad -0.95,\, 0.95\big)\Big),\, -\tfrac{\pi}{2},\, \tfrac{\pi}{2}\Big), \\
+        \phi_{\text{cmd}} &= \operatorname{clip}\!\Big(\arctan\!\big(\tfrac{2 V_g^2}{g L_1}\sin\eta\big),\, -0.44,\, 0.44\Big),
+    \end{align}
+    where $L_1 = (\zeta T_{L1}/\pi) V_g$, coupled longitudinally to specific energy rate ($e_E = \Delta\gamma + w_V \Delta V / V_{\text{ref}} \to u_{\text{thr}}$) and energy balance ($e_B = \Delta\gamma - w_V \Delta V / V_{\text{ref}} \to \theta_{\text{cmd}}$) PI loops with an underspeed pitch-recovery weight below $1.15\,V_s$.
+\end{itemize}
+Tuned strictly on six aligned training-stage scenarios (transit, slalom, and orbit legs with calm and steady winds) with a fixed $12$-candidate budget ($T_{L1}=11.0$\,s, $\zeta=0.75$, $w_V=1.5$), \texttt{L1\_TECS} reduced training cross-track RMS from $3.109$\,m (\texttt{CurvFF\_PID}) to $1.432$\,m and raised minimum stall margin from $+0.194$\,m/s to $+0.804$\,m/s. Note two fairness boundaries: \texttt{CurvFF\_PID} retained its repository default gains without participating in the $12$-candidate sweep (serving as the pre-existing un-tuned PID baseline), and both classical controllers fix bounded differential thrust $u_{\text{diff}} = 0$ (which is physically unavailable during OEI anyway) and apply symmetric $\pm 0.44$\,rad bank limits without OEI fault-detection or turn-direction scheduling.
+
+\subsection{Stage 2 Single-Change RL Ablations \& Multi-Seed Finalists}
+Every RL run uses the baseline step reward ($w_{\text{alt}}=3.5$, $w_{\text{ct}}=2.0$, $w_{\chi}=2.0$, $w_{\text{ias}}=1.5$, $w_{\phi,\text{safe}}=1.5$, $w_{E}=0.8$, $w_{B}=0.6$, $w_{\text{sat}}=1.5$, $w_{\text{slew}}=0.05$, $w_{\text{eff}}=0.01$, violation penalty $1000$). Candidates start from the $3.10\text{M}$-step calm-flight PPO policy (\texttt{S0\_Base}, $44 \to 64 \to 64 \to 5$, $\tanh$) and train on aligned \texttt{S7\_waypoints} ($0^\circ$ initial heading error, $0$\,m cross-track offset) over $12$ parallel environments ($12{,}288$ steps/update, linear LR $10^{-4}\to 2\times 10^{-5}$) up to $3{,}096{,}576$ steps ($252$ PPO updates), checkpointing every $258{,}048$ steps on $11$ aligned validation scenarios ($8101$--$8123$: \texttt{nominal}, \texttt{crosswind\_5}, and \texttt{gust\_6} across transit/orbit/slalom plus left/right OEI transit—strictly disjoint from test seeds and excluding \texttt{capture\_vertical}). Validation ranking uses $\text{ValScore} = 100\,\text{surv} + 100\,\text{comp} - 0.5\,e_{\text{ct}} - 0.2\,e_{\text{alt}} + \min(0, V_{\text{margin}})$; notably, omitting stall-free rate from $\text{ValScore}$ allowed sub-$V_s$-dipping standalone checkpoints to outrank stall-free \texttt{L1\_TECS}. Runs reaching $\ge 1{,}548{,}288$ steps ($126$ updates) stop early only when three consecutive checkpoints vary by $<1\%$ $\text{ValScore}$, $<0.15$\,m CT RMS, and $<0.05$\,m/s margin.
+
+We isolate single modifications relative to a common flyable domain-randomized base (\texttt{S1\_DR}: steady wind $0$--$5.5$\,m/s, $0$--$2$ discrete gusts $2.0$--$5.5$\,m/s, airframes $2.0$--$2.4$\,kg, $\pm 12\%$ thrust, symmetric L/R OEI $p=0.25$):
+\begin{enumerate}
+    \item \texttt{S2\_Airfloor}: Adds quadratic underspeed shaping ($w=3.0$) below $1.15\,V_s = 9.724$\,m/s with linear altitude-reward relaxation down to $10\%$ near $V_s$.
+    \item \texttt{S3\_Mirror}: Enforces lateral mirror equivariance $0.25\,\|\pi_\theta(M_o(\mathbf{o})) - M_a(\pi_\theta(\mathbf{o}))\|_2^2$ directly on all $18$ lateral observation channels and $3$ lateral action channels (verified via closed-loop plant+mixer symmetry tests).
+    \item \texttt{S4\_MemRaw} vs.\ \texttt{S5\_MemAW}: Expands actor input to $49$-D with cross-track, altitude, and IAS integrals plus body-frame GNSS-minus-airspeed wind estimates $(w_{\text{long}}, w_{\text{lat}})$. Whereas \texttt{S4\_MemRaw} uses fixed clamped accumulation, \texttt{S5\_MemAW} applies exponential leak ($\tau=12$\,s) and freezes/clamps integration whenever executed commands saturate or under persistent single-engine asymmetry.
+    \item \texttt{S6\_AsymCritic}: Keeps the actor at $44$-D COTS observations while feeding exact wind vector, motor healths, and stall margin to the value network $V_\phi$.
+    \item \texttt{S7\_Res015} / \texttt{S8\_Res030}: Anchors control on tuned \texttt{L1\_TECS} via $\mathbf{u} = \operatorname{clip}(\mathbf{u}_{\text{TECS}} + \alpha \pi_\theta(\mathbf{o}), -1, 1)$ over the $44$-D observation vector (without $49$-D memory features) with output weights scaled to $0.25\times$ and $\log\sigma_0 = -1.2$ ($\sigma_0 \approx 0.30$) to maintain nonzero policy exploration gradients.
+\end{enumerate}
+Two cumulative combinations (\texttt{C1\_Combo}: \texttt{DR+Floor+Mirror}; \texttt{C2\_Combo}: \texttt{DR+Floor+MemAW+Mirror}) are reported separately in Table~\ref{tab:ablations}. Finalists are evaluated across $5$ independent training seeds ($101$--$505$), comparing fine-tuned standalone RL (\texttt{F1\_MemAW\_FT}) against identical architecture trained from random initialization through an attitude-to-waypoint curriculum (\texttt{F2\_MemAW\_Scr}) and $5$-seed residual RL (\texttt{F3\_Residual}).
+
+\input{tables/rev8_revised_tables.tex}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.95\textwidth]{../figures/rev8_revised/fig_rev_stage2_learning_curves.pdf}
+    \caption{Stage 2 validation learning curves across the $3.10\text{M}$-step budget ($N=11$ disjoint validation scenarios) relative to classical \texttt{L1\_TECS} and \texttt{CurvFF\_PID}.}
+    \label{fig:stage2_curves}
+\end{figure*}
+
+Tables~\ref{tab:ablations}--\ref{tab:five_seeds} and Fig.~\ref{fig:stage2_curves} summarize the Stage~2 training study on the $11$ disjoint validation scenarios:
+\begin{itemize}
+    \item \textbf{Single-Change Effects (Table~A):} Adding flyable DR alone (\texttt{S1\_DR}) stabilizes early survival ($100\%$) at $258\text{k}$ steps ($157.88$) before drifting ($143.1$ at $3.10\text{M}$ steps, CT $6.40$\,m). Adding airspeed-floor shaping (\texttt{S2\_Airfloor}) peaks at $1.03\text{M}$ steps ($172.21$, CT $5.67$\,m) before settling at $155.8$. Unbounded $49$-D integrals (\texttt{S4\_MemRaw}) peak early at $774\text{k}$ steps ($170.97$) before degrading to $152.6$ by $3.10\text{M}$ steps with right-OEI saturation/integral windup ($10.38$\,m CT, incomplete at final checkpoint vs.\ $6.65$\,m completed at $774\text{k}$). Adding leaky freeze/clamp anti-windup (\texttt{S5\_MemAW}) resolves this instability cleanly, achieving the highest single-seed validation score ($185.22$ at $2.84\text{M}$ steps / $231$ updates), $3.37$\,m CT RMS, $90.9\%$ completion, and bidirectional OEI completion ($6.88$\,m L, $9.09$\,m R), though its validation stall-free rate ($81.8\%$) lags \texttt{L1\_TECS} ($100.0\%$). Conversely, asymmetric critic conditioning (\texttt{S6\_AsymCritic}, peak $164.06$ at $2.58\text{M}$, final $145.8$) fails to prevent late validation volatility, and lateral mirror regularization (\texttt{S3\_Mirror}) collapses after $774\text{k}$ steps ($70.09$ at $3.10\text{M}$, CT $16.28$\,m), suggesting excessive symmetry pressure conflicts with asymmetric yaw-roll gradients when starting from the calm pre-trained checkpoint.
+    \item \textbf{Cumulative Combinations (Table~B) vs.\ 5-Seed Variance:} Combining DR, floor, and mirror (\texttt{C1\_Combo}: $174.16$) or adding anti-windup memory (\texttt{C2\_Combo}: $183.70$, CT $3.93$\,m) matches single-change improvements without surpassing \texttt{S5\_MemAW}. Crucially, repeating \texttt{S5\_MemAW} across five independent training seeds ($101$--$505$, Table~\ref{tab:five_seeds}) exposes substantial sensitivity: fine-tuned seeds (\texttt{F1\_MemAW\_FT}) span $148.3$--$185.2$ ($163.8 \pm 13.4$, CT $6.99 \pm 2.48$\,m, with seed~$202$ stalling at step~$0$ and only $1/5$ exceeding \texttt{L1\_TECS} $178.96$), while from-scratch training (\texttt{F2\_MemAW\_Scr}) yields lower mean quality ($141.2 \pm 20.2$, range $120.3$--$155.2$ in $4/5$ seeds besides $173.07$ on seed~$101$).
+    \item \textbf{Residual Convergence \& Partial Collapse:} With $0.25\times$ output weight scaling and $\sigma_0 \approx 0.30$, \texttt{S7\_Res015} ($\alpha=0.15$) reaches plateau at $1.55\text{M}$ steps ($126$ updates) across all five seeds (\texttt{F3\_Residual}, Table~\ref{tab:five_seeds}) within a tight band ($178.97 \pm 0.02$). However, inspecting per-seed magnitudes reveals passive collapse in $3/5$ runs: seeds~$202$, $404$, and $505$ peak at step~$0$ with near-zero residuals (mean $|\alpha\pi| = 0.00013$--$0.00020$), whereas seeds~$101$ and $303$ learn nonzero corrections (mean $|\alpha\pi| = 0.01122$ and $0.00777$, max score $179.01$ on seed~$303$). At $\alpha=0.30$ (\texttt{S8\_Res030}), exploration collapses back to $0.0005$ at step~$0$.
+\end{itemize}
+
+\section{Unseen 200-Seed Paired Evaluation \& Sensitivity}\label{sec:stage3}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.95\textwidth]{../figures/rev8_revised/fig_rev_stage3_paired_eval.pdf}
+    \caption{Stage 3 unseen $200$-seed paired evaluation ($N=1{,}200$ episodes per controller across six disturbance classes, $95\%$ Wilson/Wald confidence intervals).}
+    \label{fig:stage3_eval}
+\end{figure*}
+
+We evaluate all frozen classical and finalist Stage~2 checkpoints strictly once on a brand-new held-out $200$-seed-per-class suite ($1{,}200$ episodes per controller, seeds $60{,}000$--$65{,}199$, disjoint from training, validation, and earlier exploratory test suites). For every pairwise contrast, we report exact paired differences with $95\%$ CIs and two-sided exact McNemar $p$-values on envelope survival, stall-free survival ($V_{\text{tas}} \ge 8.456$\,m/s), and route completion, plus mutually exclusive non-completion root causes.
+
+Tables~\ref{tab:final_eval}--\ref{tab:paired_contrasts} and Fig.~\ref{fig:stage3_eval} present pooled and per-class Stage~3 results using the highest-scoring validation checkpoint per multi-seed family (\texttt{F1\_MemAW\_FT} seed~$101$ at $185.22$; \texttt{F2\_MemAW\_Scr} seed~$101$ at $173.07$; and active \texttt{F3\_Residual} seed~$303$ at $179.01$) alongside \texttt{CurvFF\_PID}, \texttt{L1\_TECS}, and \texttt{PPO\_Base}. Evaluating one validation-selected seed per family captures $N=1{,}200$-episode scenario variance, not cross-seed Stage~3 variance.
+
+\subsection{Pooled Comparison: Classical vs.\ Standalone \& Residual PPO}
+\textbf{Finding:} Tuned \texttt{L1\_TECS} and residual \texttt{F3\_Residual} tie for highest safety and precision across $1{,}200$ paired episodes, whereas best-seed standalone PPO (\texttt{F1\_MemAW\_FT}) substantially improves over \texttt{PPO\_Base} and out-tracks \texttt{CurvFF\_PID} yet remains strictly inferior to \texttt{L1\_TECS} on stall-free survival, completion, and cross-track error.
+
+Pooled across all six classes (Table~\ref{tab:final_eval} and Table~\ref{tab:paired_contrasts}), \texttt{L1\_TECS} achieves $99.9\%$ [$99.5,100.0$] envelope survival, $99.1\%$ [$98.4,99.5$] stall-free survival, $94.0\%$ [$92.5,95.2$] completion, and $2.43 \pm 0.10$\,m cross-track RMS, cutting cross-track error by $-1.97 \pm 0.08$\,m and raising stall-free survival by $+1.67 \pm 0.98\text{\,pp}$ ($p = 0.0012$) over \texttt{CurvFF\_PID} ($97.4\%$ stall-free, $94.7\%$ comp, $4.39 \pm 0.15$\,m CT). Relative to \texttt{PPO\_Base} ($93.3\%$ stall-free, $82.6\%$ comp, $8.69 \pm 0.40$\,m CT), Stage~2 upgrades in \texttt{F1\_MemAW\_FT} raise route completion by $+9.17 \pm 2.17\text{\,pp}$ ($n_{10}=148, n_{01}=38$, $p < 10^{-4}$) and halve cross-track error by $-5.05 \pm 0.40$\,m ($3.64 \pm 0.30$\,m). However, \texttt{F1\_MemAW\_FT} trails \texttt{L1\_TECS} by $-6.92 \pm 1.56\text{\,pp}$ in stall-free survival ($92.2\%$, $n_{10}=7, n_{01}=90$, $p < 10^{-4}$), $-2.25 \pm 1.55\text{\,pp}$ in completion ($91.8\%$, $p = 0.0061$), and $+1.21 \pm 0.24$\,m in cross-track error; \texttt{F2\_MemAW\_Scr} tracks similarly to fine-tuning ($-0.58\text{\,pp}$ stall-free diff, $p=0.450$). Lower executed control slew for standalone PPO ($0.0102$ \texttt{F1} and $0.0070$ \texttt{F2} vs.\ $0.0190$ \texttt{L1\_TECS}, under the explicit $w_{\text{slew}}=0.05$ smoothness penalty) coincides with lower gust/capture pitch-roll authority and larger path excursions rather than superior efficiency. Meanwhile, the active \texttt{F3\_Residual} seed~$303$ produces nonzero bounded corrections (mean $|\alpha\pi| = 0.0073$, raw residual slew $0.0035$, executed slew $0.0192$) that yield a statistically tight $-0.066 \pm 0.007$\,m cross-track reduction ($2.36$ vs.\ $2.43$\,m) and $+0.0054 \pm 0.0007$\,m/s stall margin, with $0/1{,}200$ discordant survival, stall-free, or completion episodes ($p=1.00$).
+
+\subsection{Nominal, Steady Crosswind, \& Perturbed Mass/Thrust}
+\textbf{Finding:} Under steady winds ($2.5$--$6.0$\,m/s) and $\pm 15\%$ mass/thrust perturbations, \texttt{F1}/\texttt{F2} close the large crosswind drift gap shown by \texttt{PPO\_Base}, while identical $\sim 87$--$88.5\%$ crosswind completion across classical and upgraded RL controllers is a kinematic horizon limit rather than tracking failure.
+
+In calm conditions (\texttt{nominal}) and $\pm 15\%$ mass/CG/thrust splits (\texttt{mass\_cg\_thrust}), all classical and Stage~2 policies achieve $100.0\%$ survival, $100.0\%$ stall-free rate, and $100.0\%$ completion, whereas \texttt{PPO\_Base} completes only $95.5\%$ (nominal) and $93.0\%$ (perturbed) at $6.05$--$6.40$\,m CT RMS. Under pre-trim \texttt{steady\_crosswind}, every controller holds $100.0\%$ survival and $100.0\%$ stall-free flight; \texttt{F1\_MemAW\_FT} cuts CT from $8.02$\,m (\texttt{PPO\_Base}) down to $2.53$\,m (\texttt{F2}: $1.96$\,m vs.\ \texttt{L1\_TECS} $1.66$\,m and \texttt{CurvFF\_PID} $3.32$\,m). Across all five well-tracking controllers, crosswind completion clusters tightly at $87.0\%$--$88.5\%$, and every non-completion is a clean timeout (\texttt{timeout\_incomplete}). Inspection of all $26$ \texttt{L1\_TECS} crosswind timeouts confirms routes averaging $2{,}400$\,m flown under $3.91$--$5.98$\,m/s winds (mean $5.14$\,m/s vs.\ $4.15$\,m/s on completed sorties), reducing mean groundspeed to $7.18$\,m/s so aircraft reach mean route progress $0.884$ at the $300$\,s horizon without envelope breach.
+
+\subsection{Discrete 1-Cosine Gusts \& Large Vertical/Angular Captures}
+\textbf{Finding:} Tuned \texttt{L1\_TECS} dominates both discrete $1-\cos$ gusts (\texttt{gust\_1cos}) and off-axis capture (\texttt{capture\_vertical}), whereas \texttt{F1\_MemAW\_FT} suffers heavy roll-limit failures during initial acquisition.
+
+Under $3.5$--$6.5$\,m/s discrete $1-\cos$ gusts (\texttt{gust\_1cos}), \texttt{L1\_TECS} achieves $100.0\%$ envelope survival and $95.0\%$ stall-free survival ($99.5\%$ completion, $1.67$\,m CT), beating \texttt{CurvFF\_PID} by $+10.5\text{\,pp}$ stall-free ($p=5.1\times 10^{-4}$; \texttt{CurvFF\_PID} suffers $9$ \texttt{min\_tas} trips) and \texttt{F1\_MemAW\_FT} by $+12.0\text{\,pp}$ stall-free ($83.0\%$, $p=1.16\times 10^{-4}$, $6$ \texttt{min\_tas} trips; \texttt{F2\_MemAW\_Scr} $78.5\%$ with $20$ trips). On \texttt{capture\_vertical} ($30^\circ$--$60^\circ$ initial heading offset, $15$--$30$\,m cross-track offset), both classical autopilots and \texttt{F3\_Residual} achieve $100.0\%$ survival and completion (\texttt{L1\_TECS} $4.36$\,m CT, \texttt{F3} $4.30$\,m CT). By contrast, \texttt{F1\_MemAW\_FT} drops to $78.5\%$ survival ($-21.5\text{\,pp}$ vs.\ \texttt{L1\_TECS}, $p<10^{-4}$), failing $43/200$ episodes via rapid \texttt{max\_roll} ($|\phi| > 45^\circ$) trips within $1.66$--$59.06$\,s (median $2.64$\,s, across all $8$ mission families). Crucially, Stage~2 fine-tuning (\texttt{S1\_DR}) and validation trained strictly on aligned \texttt{S7\_waypoints} starts ($0^\circ$ heading, $0$\,m lateral offset), making large angular/lateral capture out-of-distribution for \texttt{F1\_MemAW\_FT}; how much stems from missing capture training coverage vs.\ warm-start coupling of $49$-D integral gains remains an unverified hypothesis without an explicit capture-curriculum control.
+
+\subsection{One-Engine-Inoperative (OEI) L/R Faults}
+\textbf{Finding:} Neither paradigm dominates OEI unambiguously: classical control provides near-total survival ($99.5\%$--$100.0\%$), whereas \texttt{F1\_MemAW\_FT} raises route completion over \texttt{L1\_TECS} at the cost of $-8.0\text{\,pp}$ lower OEI survival via roll-envelope trips.
+
+In $200$ randomized left ($n=105$) and right ($n=95$) OEI faults, Stage~2 symmetric L/R training cures \texttt{PPO\_Base}'s left-motor asymmetry ($41.0\%$ L vs.\ $75.8\%$ R completion) so \texttt{F1\_MemAW\_FT} reaches $89.5\%$ L and $84.2\%$ R completion ($87.0\%$ overall, $+9.5\text{\,pp}$ above \texttt{L1\_TECS} $77.5\%$, $p=0.0034$). However, \texttt{F1\_MemAW\_FT} suffers $16$ \texttt{max\_roll} trips and $1$ \texttt{min\_tas} trip ($91.5\%$ OEI stall-free survival vs.\ \texttt{L1\_TECS} $99.5\%$, $-8.0\text{\,pp}$, $p=3.1\times 10^{-5}$; \texttt{CurvFF\_PID} $100.0\%$). Furthermore, Stage~3 exposes a clear longitudinal tradeoff between the two classical stacks under OEI: \texttt{L1\_TECS} keeps tight lateral CT ($3.59$\,m vs.\ \texttt{CurvFF\_PID} $6.78$\,m) and $+2.02$\,m/s stall margin while exhibiting $2.84$\,m altitude RMS ($1$ \texttt{max\_alt\_deviation} trip) and $77.5\%$ completion ($44$ timeouts), whereas \texttt{CurvFF\_PID} holds $0.96$\,m altitude RMS and reaches $84.5\%$ completion down to $+0.26$\,m/s margin. Direct inspection of the TECS balance law confirms why: because \texttt{L1\_TECS} weights specific speed error above climb angle ($w_V=1.50$, boosted near underspeed), single-engine power deficiency against the $C_{D0}=0.041$ drag plant drives pitch slightly nose-down to protect $11$\,m/s airspeed at the expense of gradual altitude sag and slower turn completion.
+
+\subsection{Non-Completion Breakdown Summary}
+Across all $1{,}200$ episodes per controller, non-completion splits cleanly by paradigm: classical non-completions are almost exclusively kinematic/power timeouts ($71/72$ timeouts $+1$ OEI altitude deviation for \texttt{L1\_TECS} and \texttt{F3\_Residual}; $55$ timeouts $+9$ gust \texttt{min\_tas} trips for \texttt{CurvFF\_PID}). Standalone Stage~2 PPO eliminates most crosswind timeouts ($33$ total for \texttt{F1}) and off-track crashes ($0$ vs.\ $17$ for \texttt{PPO\_Base}), but introduces $59$ roll-envelope crashes ($43$ in vertical capture, $16$ in OEI) plus $7$ gust/OEI low-speed stalls.
+
+\subsection{Sensitivity to Plant Drag \& Stall-Speed Assumptions}\label{sec:sensitivity}
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.95\textwidth]{../figures/rev8_revised/fig_rev_sensitivity.pdf}
+    \caption{Physical model sensitivity: (a) pooled stall-free survival ($N=1{,}200$) across assumed $C_{L,\max}\in[0.90,1.20]$ and (b) paired closed-loop cross-track error under conservative XML drag ($C_{D0}=0.041$, $2.09$\,N) vs.\ VSPAERO polar drag ($C_{D0}=0.0131$, $1.02$\,N).}
+    \label{fig:sensitivity}
+\end{figure*}
+Table~\ref{tab:sensitivity} and Fig.~\ref{fig:sensitivity} summarize two physical uncertainty sweeps:
+\begin{enumerate}
+    \item \textbf{$1g$ Stall-Speed Threshold ($C_{L,\max}\in[0.90, 1.20]$, $N=1{,}200$):} Varying assumed wing-body $C_{L,\max}$ from $0.90$ ($V_s=9.134$\,m/s) through nominal $1.05$ ($8.456$\,m/s) to $1.20$ ($7.910$\,m/s) preserves strict controller ordering everywhere: \texttt{L1\_TECS} and \texttt{F3\_Residual} remain within $0.17\text{\,pp}$ across all five thresholds ($95.0\%$--$99.9\%$), maintaining a $+4.9\text{\,pp}$ to $+8.1\text{\,pp}$ lead over \texttt{F1\_MemAW\_FT} ($87.1\%$--$94.5\%$) and $+0.7\text{\,pp}$ to $+4.9\text{\,pp}$ over \texttt{CurvFF\_PID} ($90.3\%$--$99.3\%$).
+    \item \textbf{Plant Drag Polar ($C_{D0}=0.041$ vs.\ $0.0131$, $N=250$ Paired):} Replacing conservative XML drag ($D=2.091$\,N) with the VSPAERO polar match ($C_{D0}=0.0131$, $D=1.016$\,N) across $50$ paired seeds per flight class (nominal, crosswind, $1-\cos$ gust, capture, and sensor-blind OEI, omitting mass/thrust sweeps) lowers mean final throttle across all controllers from $\approx 0.847$--$0.865$ to $0.757$--$0.799$ and cuts cross-track RMS by $-0.21$ to $-1.06$\,m. Crucially, the drag reduction validates our two non-completion explanations directly: on OEI faults ($N=50$), \texttt{L1\_TECS} moves from $76.0\%$ completion and $2.94$\,m altitude RMS under $C_{D0}=0.041$ to $100.0\%$ survival, $100.0\%$ completion, $0.74$\,m altitude RMS, and $2.39$\,m CT under $C_{D0}=0.0131$ (while \texttt{F1\_MemAW\_FT} rises from $84.0\%$ to $100.0\%$ completion). Conversely, on steady crosswinds ($N=50$), both \texttt{CurvFF\_PID} and \texttt{L1\_TECS} stay unchanged at $82.0\% \to 82.0\%$ completion regardless of drag polar, confirming that steady-wind timeouts arise purely from wind-reduced groundspeed vs.\ the $300$\,s route horizon. Overall rankings do not change under either drag model: \texttt{L1\_TECS} and \texttt{F3\_Residual} remain tied at $99.2\%$ stall-free and $96.0\%$ completion ($2.21$ and $2.15$\,m CT) ahead of standalone RL.
+\end{enumerate}
+
+\section{Discussion: Answering the Research Question}
+
+Returned to our central research question: \emph{when matched on an identical noisy $44$-D COTS sensor boundary, did RL improve upon well-tuned classical control on REV8?} The reproducible empirical answer across Stage~2 and Stage~3 is \textbf{no for overall mission reliability and tracking, and only a negligible $-0.066$\,m cross-track micro-refinement for bounded residual RL}. Three broader conclusions follow:
+\begin{enumerate}
+    \item \textbf{Baseline Selection Determines Apparent RL Gains:} Had we benchmarked standalone PPO only against \texttt{CurvFF\_PID}, Stage~2 RL (\texttt{F1\_MemAW\_FT}) would appear competitive—improving cross-track RMS ($3.64$ vs.\ $4.39$\,m), altitude RMS ($0.76$ vs.\ $0.87$\,m), and nominal/gust CT. Benchmarking against properly tuned geometric Park $L_1$ + Lambregts TECS exposes those gains as classical guidance omissions rather than inherent RL superiority: \texttt{L1\_TECS} eliminates \texttt{F1}'s capture roll crashes ($100.0\%$ vs.\ $78.5\%$) and gust low-speed dips ($95.0\%$ vs.\ $83.0\%$) with zero training cost or seed variance.
+    \item \textbf{Anti-Windup Signal Conditioning Matters More Than Privileged Critics or Symmetry Penalties:} On Stage~2 validation, naive onboard integrals diverged during engine-out saturation, and mirror regularization collapsed when fine-tuned from a calm policy. Leaky anti-windup freeze/clamp (\texttt{S5\_MemAW}) enabled standalone PPO to stabilize multi-axis crosswind and bidirectional OEI completion, proving that classical control-engineering safeguards carry directly into RL state augmentation—even though $5$-seed optimization variance and vertical-capture roll overshoots remain unresolved.
+    \item \textbf{Residual PPO Preserves Classical Safety Floors Without Substantive Upside Here:} Active residual exploration on seed~$303$ produced bounded corrections (mean $|\alpha\pi|=0.0073$, while $3/5$ seeds fell back near step-$0$ passive weights) without a single discordant survival or completion failure across $1{,}200$ paired episodes. Note that \texttt{F3\_Residual} was restricted to the memoryless $44$-D COTS interface; whether adding $49$-D anti-windup features to residual PPO could mitigate \texttt{L1\_TECS}'s OEI altitude sag ($2.84$\,m) remains open. More broadly, these OEI results apply strictly to \emph{sensor-blind} OEI without motor RPM/current telemetry. Future twin-tractor RL should target problems that classical stacks genuinely cannot resolve—such as fault isolation with real motor telemetry, continuous Dryden turbulence and coupled multi-faults, post-stall flight-envelope expansion, or real wind-tunnel dynamic mismatch—rather than smooth path-following under synthetic COTS noise.
+\end{enumerate}
+
+\section{Threats to Validity \& Conclusion}
+
+Six principal threats bound these findings: (1) all flight dynamics depend on an unvalidated rigid-body model with conservative fuselage/nacelle drag ($C_{D0}=0.041$, $2.05\times$ clean polar), Viterna-Corrigan post-stall extrapolation stopped before deep departure ($V_{\text{tas}}<8.0$\,m/s, $|\phi|>45^\circ$), and zero windmilling drag during OEI; (2) Stage~3 tests evaluate single validation-selected checkpoints (\texttt{F1 s101}, \texttt{F2 s101}, \texttt{F3 s303}), omitting cross-seed test variance despite large Stage~2 standalone variance ($148.3$--$185.2$ FT; $120.3$--$173.1$ scratch) and $3/5$ passive residual convergence; (3) Stage~2 fine-tuning and validation used aligned waypoint starts without off-axis captures, and validation selection omitted strict stall-free survival; (4) \texttt{CurvFF\_PID} kept default gains while \texttt{L1\_TECS} used a $12$-candidate tuning pass and symmetric bank limits without OEI turn scheduling or differential thrust ($u_{\text{diff}}=0$); (5) disturbances omit continuous MIL-F-8785C turbulence, simultaneous faults, and physical motor RPM/current telemetry, while microcontroller quantization parity (\texttt{INT16}/\texttt{INT8}) was measured only in simulation on the superseded $44\times 5$ \texttt{PPO\_Base} policy, leaving physical ESP32-S3 execution latency and RAM unverified on physical hardware; and (6) terminal launch/landing margins (Appendix~C) derive from a standalone $3$-DoF ground-effect model disconnected from the $6$-DoF controller evaluation.
+
+On the REV8 twin-tractor benchmark under a noisy $50$\,Hz COTS sensor boundary (IMU, barometer, GNSS, and differential pressure without motor RPM telemetry), adequately trained Stage~2 standalone PPO with anti-windup integral memory outperforms the calm baseline by $+9.17\text{\,pp}$ completion and halves cross-track error, yet remains significantly less safe ($-6.92\text{\,pp}$ stall-free survival, $p<10^{-4}$) and less consistent across seeds than a tuned geometric $L_1$ + TECS autopilot, while the active $44$-D residual RL finalist converges reproducibly to a $-0.066$\,m cross-track micro-refinement with zero survival or completion gain. Reporting both this negative result and its sensitivity to conservative drag ($C_{D0}=0.041$ vs.\ $0.0131$) and stall assumptions establishes a rigorous, artifact-backed classical bar that future learned UAV controllers should clear before claiming operational advantage.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references_revised}
+
+\clearpage
+\appendices
+
+\section{Propulsion Survey \& Drag-Reconciled Endurance Bounds}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.86\textwidth]{../figures/rev8_revised/fig_rev_propulsion_reconciled.pdf}
+    \caption{Empirical $10$-inch UIUC wind-tunnel propeller polars, static bench thrust curves, and drag-reconciled cruise endurance bounds across modeling fidelity levels ($3$S $5$\,Ah, $85\%$ DoD $= 47.18$\,Wh).}
+    \label{fig:prop_empirical}
+\end{figure*}
+
+At $11.0$\,m/s IAS cruise ($11.11$\,m/s TAS at $200$\,m MSL, $\rho = 1.2016$\,kg/m$^3$), closed-loop JSBSim trim requires $D = 2.091$\,N and trims at $u = 0.8281$, consuming $148.74$\,W ($13.40$\,A twin) and yielding $19.0$\,min endurance on a $3$S $5$\,Ah battery at $85\%$ DoD ($47.18$\,Wh). In contrast, solving steady BEMT thrust equilibrium $T = C_T(J)\rho n^2 D^4 = D/2$ and electrical power $P_{\text{elec}} = 2 C_P(J)\rho n^3 D^5 / \eta_{\text{m}}$ ($\eta_{\text{m}} = 0.78$) across UIUC and model polars (Fig.~\ref{fig:prop_empirical}d) reconciles three explicit regimes:
+\begin{enumerate}
+    \item \textbf{JSBSim Static-Current Model ($148.74$\,W, $19.0$\,min):} Pairs conservative $0.8\times$ static thrust and \texttt{APC 10x4.5MR} advance-ratio lapse with static-bench current interpolation without forward-speed unloading. Note that this static-bench electrical current lookup enters \emph{only} Appendix~A endurance estimates and does not alter flight aerodynamic thrust dynamics in Sections~IV--V.
+    \item \textbf{XML Airframe Drag ($2.091$\,N) + Unloaded Propeller BEMT:} Solving forward-flight $C_T(J)/C_P(J)$ thrust balance at JSBSim drag yields $53.38$\,W ($53.0$\,min) on \texttt{APC 10x4.5MR} ($5{,}436$\,RPM, $\eta_p=0.552$) and $44.78$\,W ($63.2$\,min) on \texttt{APC 10x5E} ($5{,}022$\,RPM, $\eta_p=0.658$).
+    \item \textbf{Bare Clean VSPAERO Polar ($1.005$\,N sea-level interpolant / $1.016$\,N full polar, $33.05$\,W, $85.7$\,min):} Neglects fuselage/nacelle base-drag installation and elevator trim drag ($2.05\times$ lower drag), representing an unachievable ideal upper bound.
+\end{enumerate}
+
+\section{Pitot Datasheet Noise Comparison \& Edge Quantization (Legacy $44\times 5$ Scope)}
+
+\input{tables/rev8_appendix_tables.tex}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.86\textwidth]{../figures/rev8_revised/fig_rev_quant_and_pitot_datasheet.pdf}
+    \caption{Baseline $44\times 5$ open-loop \texttt{esp-ppq} quantization CDF, $12$-mission closed-loop rollout parity, and Sensirion \texttt{SDP31} vs.\ \texttt{SDP33} datasheet-grounded Pitot sensitivity.}
+    \label{fig:quant_pitot}
+\end{figure*}
+
+Sensirion \texttt{SDP31} ($\pm 500$\,Pa) and \texttt{SDP33} ($\pm 1500$\,Pa) share $3\%$ of reading span accuracy below $500$\,Pa, differing in zero-point accuracy / repeatability ($0.10 / 0.03$\,Pa for \texttt{SDP31} vs.\ $0.20 / 0.10$\,Pa for \texttt{SDP33})~\cite{sensirion2020sdp3x}. Under datasheet repeatability and zero-point tolerances on $N=8$ held-out routes (Table~\ref{tab:pitot_quant_app} and Fig.~\ref{fig:quant_pitot}c,d, evaluated only on \texttt{CurvFF\_PID} and \texttt{PPO\_Base}), closed-loop slew differs by $\le 2.2\%$ ($0.01072$ vs.\ $0.01095$ on \texttt{CurvFF\_PID}; $0.00595$ vs.\ $0.00602$ on \texttt{PPO\_Base}) with identical $100\%$ survival and tracking; \texttt{SDP31} is preferred for $3\times$ span utilization at $11.0$\,m/s ($14.5\%$ vs.\ $4.8\%$). Quantization via \texttt{esp-ppq} ($3{,}360$ calibration vectors, measured strictly on the superseded $44\times 5$ \texttt{PPO\_Base} checkpoint rather than $49$-D \texttt{F1\_MemAW\_FT} or \texttt{F3\_Residual}) preserves exact rollout metrics under \texttt{INT16} ($23.7$\,KB) while \texttt{INT8} ($12.8$\,KB) increases cross-track RMS by $+17\%$; hardware execution latency remains untested on physical ESP32-S3 hardware.
+
+\section{Standalone 3-DoF Hand-Launch \& Belly-Landing Envelopes (Open-Loop Airframe Sizing)}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.84\textwidth]{../figures/rev8_paper/fig7_rev8_launch_and_landing.pdf}
+    \caption{Standalone $3$-DoF longitudinal Wieselsberger ground-effect hand-launch and prop-off belly-landing envelopes.}
+    \label{fig:launch_land}
+\end{figure*}
+
+As standalone open-loop airframe sizing outside the $6$-DoF closed-loop controller benchmark, a $3$-DoF longitudinal simulator with Wieselsberger ground-effect drag reduction~\cite{wieselsberger1922ground} bounded terminal envelopes below the $15$\,m AGL JSBSim cutoff (Fig.~\ref{fig:launch_land}). From a $1.60$\,m release height with a $0.35$\,s arming delay, climbing to $15$\,m requires hand-toss speeds $v_0 \ge 8.5$\,m/s on \texttt{rev8\_22} ($\ge 8.0$\,m/s on $2.0$\,kg; $\ge 9.0$\,m/s on $2.4$\,kg). For prop-off belly landings with \texttt{Aeronaut CAM 10x5} folding blades stopped above $h \le 2.5$\,m to clear lower blade tips ($z=-0.149$\,m), vertical flare maintained touchdown sink rates of $0.408$--$0.441$\,m/s across $108$ grid trials ($24.55$\,m mean slideout on \texttt{rev8\_22} at $\mu=0.45$).
+
+\section{Control-Effectiveness Tail-Incidence Bounds \& Step-Climb Disaggregation}
+
+At $11.0$\,m/s cruise, \texttt{rev8\_22} trims at $-16.11^\circ$ ruddervator deflection (\texttt{u\_elev = -0.6444}) out of $\pm 25^\circ$, leaving $8.89^\circ$ negative headroom. Linearizing the OpenVSP static-margin and tail-incidence sweep around $X_{\text{cg}}=303$\,mm gives an empirical control-effectiveness slope of $1.50^\circ$ ruddervator deflection per $1.00^\circ$ tail incidence ($\tau_e = 0.667$; Glauert thin-flap upper bound $\tau_e = 0.78$, or $1.28^\circ/1^\circ$). Accounting for $\tau_e$ rather than assuming a $1{:}1$ angular offset shifts $11.0$\,m/s trim from $-16.11^\circ$ ($0^\circ$ incidence) to $-13.11^\circ$ at $-2^\circ$ incidence ($11.89^\circ$ headroom), $-10.11^\circ$ at $-4^\circ$ ($14.89^\circ$), $-7.11^\circ$ at $-6^\circ$ ($17.89^\circ$), and $-4.11^\circ$ at $-8^\circ$ ($20.89^\circ$; range $-10.98^\circ$ to $-5.85^\circ$ at $\tau_e = 0.78$), summarized alongside per-target step-climb tracking ($180 / 200 / 220$\,m) across current and historical reference checkpoints (\texttt{PID\_Legacy}: pre-feedforward PID; \texttt{PPO\_Agile} and \texttt{PPO\_s81\_Best}: prior intermediate checkpoints from initial reproduction) in Table~\ref{tab:tail_step_app}. Physical airframe geometry is kept unaltered across all Stage~2/3 evaluations.
+
+\end{document}

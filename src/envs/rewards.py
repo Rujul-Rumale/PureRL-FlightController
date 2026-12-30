@@ -21,6 +21,7 @@ class RewardCalculator:
     def __init__(self, config: dict[str, Any]) -> None:
         self.scales = dict(config["scales"])
         self.weights = dict(config["weights"])
+        self.bounded_tracking_quality = bool(config.get('bounded_tracking_quality', False))
 
     @classmethod
     def from_config_file(cls, path: str | Path) -> RewardCalculator:
@@ -60,7 +61,7 @@ class RewardCalculator:
         # Pseudo-Huber keeps non-zero downhill gradient beyond initial 60m offsets
         if ref.track_active or ref.wp_active:
             ct_norm = metrics.cross_track_err_m / float(s["cross_track_scale_m"])
-            ct_huber = min(math.sqrt(1.0 + ct_norm * ct_norm) - 1.0, 6.0)
+            ct_huber = min(math.sqrt(1.0 + ct_norm * ct_norm) - 1.0, float(s.get('cross_track_penalty_cap', 6.0)))
             trk_norm = metrics.track_err_rad / float(s["track_angle_scale_rad"])
             cos_term = 1.0 - math.cos(metrics.track_err_rad)
             comps["cross_track"] = -float(w["cross_track"]) * ct_huber
@@ -79,7 +80,7 @@ class RewardCalculator:
         if ref.alt_active:
             dh = ref.alt_sl_ref_m - state.altitude_sl_m
             alt_norm = dh / float(s["alt_scale_m"])
-            alt_huber = min(math.sqrt(1.0 + alt_norm * alt_norm) - 1.0, 3.0)
+            alt_huber = min(math.sqrt(1.0 + alt_norm * alt_norm) - 1.0, float(s.get('alt_penalty_cap', 3.0)))
             vs_norm = (-state.vd_mps) / float(s["vspeed_scale_mps"])
             comps["alt_tracking"] = -float(w["alt_tracking"]) * alt_huber
             comps["vspeed_damping"] = -float(w["vspeed_damping"]) * min(vs_norm * vs_norm, 4.0)
@@ -94,6 +95,14 @@ class RewardCalculator:
             b_huber = min(math.sqrt(1.0 + b_norm * b_norm) - 1.0, 3.0)
             comps["tecs_energy"] = -float(w.get("tecs_energy", 0.0)) * e_huber
             comps["tecs_balance"] = -float(w.get("tecs_balance", 0.0)) * b_huber
+            if w.get('alt_recovery', 0.0):
+                desired_climb = max(-float(s['recovery_max_descent_mps']),
+                    min(float(s['recovery_max_climb_mps']), dh / float(s['recovery_time_s'])))
+                if s.get("vertical_guidance"):
+                    desired_climb = ref.climb_ref_mps
+                    comps["vspeed_damping"] = 0.
+                recovery_error = (-state.vd_mps - desired_climb) / float(s['recovery_vspeed_scale_mps'])
+                comps['alt_recovery'] = -float(w['alt_recovery']) * (math.sqrt(1 + recovery_error**2) - 1)
         else:
             comps["alt_tracking"] = 0.0
             comps["vspeed_damping"] = 0.0
@@ -103,6 +112,19 @@ class RewardCalculator:
         # Airspeed tracking (all airborne stages)
         ias_norm = (state.ias_mps - ref.ias_ref_mps) / float(s["ias_scale_mps"])
         comps["ias_tracking"] = -float(w["ias_tracking"]) * min(ias_norm * ias_norm, 3.0)
+
+        # Optional UAV experiment: bounded positive tracking credit reduces the
+        # incentive for early termination from accumulating tracking penalties.
+        # Keep a smooth tail rather than saturating the quality outside the core.
+        if self.bounded_tracking_quality:
+            if ref.track_active or ref.wp_active:
+                comps['cross_track'] = float(w['cross_track']) / math.sqrt(1 + ct_norm**2)
+                comps['track_direction'] = float(w['track_direction']) / (1 + trk_norm**2)
+            if ref.alt_active:
+                comps['alt_tracking'] = float(w['alt_tracking']) / math.sqrt(1 + alt_norm**2)
+                if w.get('alt_recovery', 0.0):
+                    comps['alt_recovery'] = float(w['alt_recovery']) / math.sqrt(1 + recovery_error**2)
+            comps['ias_tracking'] = float(w['ias_tracking']) / (1 + ias_norm**2)
 
         # Sideslip damping, lateral specific force coordination & excessive bank margin
         beta_norm = state.beta_rad / float(s["sideslip_scale_rad"])
@@ -133,6 +155,13 @@ class RewardCalculator:
         comps["ctrl_effort"] = -float(w["ctrl_effort"]) * effort
         comps["ctrl_slew"] = -float(w["ctrl_slew"]) * slew
 
+        if "imbalance" in w:
+            comps["imbalance"] = -w["imbalance"] * action.differential**2
+            comps["power"] = -w["power"] * ((action.throttle+1)/2)**3
+            excess = max(0., abs(action.elevator)+abs(action.rudder)-.95)
+            comps["saturation"] = -w["saturation"] * excess**2
+            comps["ctrl_slew"] -= w["ctrl_slew"]*(action.differential-prev_action.differential)**2
+
         # Sparse waypoint bonuses
         bonus = 0.0
         if metrics.waypoint_accepted:
@@ -146,5 +175,11 @@ class RewardCalculator:
             -float(w["envelope_violation_penalty"]) if envelope_violations else 0.0
         )
 
+        if s.get("vertical_guidance"):
+            ramp=min(1.,.2+.8*state.sim_time_s/5.)
+            for key in ("att_tracking","cross_track","track_direction","alt_tracking","alt_recovery",
+                        "ias_tracking","tecs_energy","tecs_balance"):
+                if key in comps:
+                    comps[key]*=ramp
         total = float(sum(comps.values()))
         return total, comps

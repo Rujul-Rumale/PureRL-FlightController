@@ -1,0 +1,25 @@
+*{box-sizing:border-box}body{--a:#5befce;--edge:#294458;background:#081621;color:#dfeef6;margin:0;font:14px system-ui;height:100dvh;display:flex;flex-direction:column}
+header,#toolbar,#tools,#match,footer,nav,#camera,#instruments{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,#toolbar,#tools,#match,footer{padding:10px 16px;border-bottom:1px solid var(--edge)}
+strong{font-size:18px;margin-right:22px;letter-spacing:1px}em,#status{color:var(--a)}
+small,footer,p,#key,#step,#source,#cmpstatus{color:#aac6d6;font-size:12px}#status,#step,#resources{margin-left:auto}
+button,select,input{padding:8px 10px;border:1px solid var(--edge);background:#132a3b;color:inherit;border-radius:6px;font:inherit;cursor:pointer}
+button:hover,.active{border-color:var(--a);color:var(--a)}button:disabled{opacity:.4;cursor:default}nav button{background:none;border-color:transparent}.primary{color:#062629;background:var(--a);font-weight:700}.primary:hover{color:#062629}
+input{width:65px}main{display:flex;flex:1;min-height:0}section,iframe{flex:1;min-width:0;display:flex;flex-direction:column;border:none}
+aside{width:302px;padding:14px;overflow:auto;border-left:1px solid var(--edge);background:#0e202d}
+h3{margin:8px 0 11px;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#a8c9de}
+#fleet button{width:100%;margin-bottom:6px;text-align:left;font:13px/1.55 Consolas,monospace;white-space:pre-line}
+#report,#events,#terms{font:13px/1.6 Consolas,monospace;white-space:pre-line}#events{color:#fcca87}
+#viewport{flex:1;min-height:0;position:relative;overflow:hidden}canvas{display:block;max-width:100%}
+#camera,#key{position:absolute;z-index:2;left:12px;background:#081621ce;border-radius:8px;padding:6px}
+#camera{top:12px}#key{bottom:12px}#labels{position:absolute;inset:0;pointer-events:none;z-index:1}
+#labels button{position:absolute;pointer-events:auto;transform:translate(-50%,-100%);font-weight:700;padding:3px 6px;background:#081621df}
+#instruments{padding:12px;justify-content:space-around;font:17px Consolas,monospace}#instruments small{display:block;font:11px system-ui;margin-bottom:4px}
+#network,#analytics{padding:16px;overflow:auto}#neurons{flex:1;min-height:0;width:100%}#trend{width:100%;height:112px;margin:10px 0}#graphs{display:grid;grid-template-columns:1fr 1fr;gap:12px}#graphs canvas{width:100%;height:170px;background:#122939}#terms{columns:3;margin-top:18px}h2{font-size:18px;margin:6px 0 14px}footer{border-top:1px solid var(--edge);padding:6px 14px}
+[hidden]{display:none!important}@media(max-width:1200px){body{font-size:12px}button,select{padding:6px}aside{width:250px}}
+#wind{position:absolute;top:14px;right:14px;z-index:2;display:flex;align-items:center;gap:12px;padding:10px 14px;background:#071724ef;border:1px solid #315668;border-radius:10px;font-size:13px;color:#d2e8ed}
+#wind strong{display:block;font: bold 18px monospace;margin:3px 0;color:#55f5da}
+#dial{position:relative;width:50px;height:50px;border:1px solid #5897a8;border-radius:50%;margin-top:6px}
+#dial span{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:#071724;padding:0 3px;font-size:11px}
+#arrow{position:absolute;inset:5px;width:40px;height:40px}
+@media(max-width:1080px){#wind{top:auto;bottom:48px}}

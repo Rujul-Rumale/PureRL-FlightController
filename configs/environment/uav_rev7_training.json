@@ -1,0 +1,26 @@
+{
+  "curriculum_version": "1.0.0",
+  "episode_duration_s": 60.0,
+  "stages": {
+    "S3_level_flight": {
+      "description": "Level flight altitude and airspeed regulation under bounded steady wind",
+      "episode_s": 45.0,
+      "wind_mode": "calm",
+      "max_steady_wind_mps": 0.0,
+      "allow_gusts": false,
+      "cruise_alt_choices_m": [
+        200.0
+      ],
+      "init_alt_offset_m": 2.0,
+      "init_ias_offset_mps": 0.15
+    }
+  },
+  "gust_bounds": {
+    "horiz_amp_min_mps": 2.0,
+    "horiz_amp_max_mps": 6.0,
+    "vert_amp_max_mps": 2.5,
+    "duration_min_s": 2.0,
+    "duration_max_s": 6.0,
+    "onset_min_s": 5.0
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "aircraft_id": "uav_rev7_2kg_3s",
+  "source": "Provisional REV 7 surrogate",
+  "scale_disclaimer": "Estimated UAV dynamics and propulsion. Parameters require validation. V2 operating guardrails are provisional training choices, not measured structural or stall limits. Observation scaling differs from V1.",
+  "sim_hz": 200,
+  "control_hz": 50,
+  "nominal_trim": {
+    "h_sl_ft": 656.1679790026246,
+    "vc_kts": 19.438444924422843,
+    "gamma_deg": 0.0,
+    "lat_deg": 47.0,
+    "lon_deg": 122.0,
+    "psi_deg": 0.0
+  },
+  "jsbsim_properties": {
+    "aileron_cmd": "fcs/aileron-cmd-norm",
+    "elevator_cmd": "fcs/elevator-cmd-norm",
+    "pitch_trim_cmd": "fcs/pitch-trim-cmd-norm",
+    "roll_trim_cmd": "fcs/roll-trim-cmd-norm",
+    "yaw_trim_cmd": "fcs/yaw-trim-cmd-norm",
+    "rudder_cmd": "fcs/rudder-cmd-norm",
+    "throttle_cmd": "fcs/throttle-cmd-norm",
+    "thrust": "fcs/thrust-lbs"
+  },
+  "actuators": {
+    "aileron": {
+      "rate_limit_per_s": 4.0,
+      "tau_s": 0.04,
+      "delay_steps": 1
+    },
+    "elevator": {
+      "rate_limit_per_s": 4.0,
+      "tau_s": 0.04,
+      "delay_steps": 1
+    },
+    "rudder": {
+      "rate_limit_per_s": 4.0,
+      "tau_s": 0.04,
+      "delay_steps": 1
+    },
+    "throttle": {
+      "rate_limit_per_s": 2.0,
+      "tau_s": 0.1,
+      "delay_steps": 1
+    }
+  },
+  "envelope_limits": {
+    "min_agl_m": 15.0,
+    "max_agl_m": 3000.0,
+    "max_roll_rad": 0.7853981633974483,
+    "max_pitch_rad": 0.4363323129985824,
+    "min_tas_mps": 8.0,
+    "max_tas_mps": 16.0,
+    "max_rate_rad_s": 2.0
+  },
+  "aircraft_path": "../../models/aircraft",
+  "external_propulsion_trim": true,
+  "trim_initial_throttle": 0.9,
+  "observation_scales": {
+    "nominal_ias_mps": 10.0,
+    "ias_error_mps": 1.0,
+    "ias_relative_mps": 2.0,
+    "altitude_m": 5.0,
+    "climb_rate_mps": 1.0,
+    "cross_track_m": 10.0
+  },
+  "tracking_limits": {
+    "max_cross_track_m": 100.0,
+    "max_alt_deviation_m": 30.0
+  }
+}

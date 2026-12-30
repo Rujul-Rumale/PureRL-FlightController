@@ -12,6 +12,9 @@ def main():
     parser.add_argument("--plan", type=Path, default=Path("configs/missions/line_orbit.json"))
     parser.add_argument("--model", type=Path, help="Run the simulation after checking the geometry")
     parser.add_argument("--seed", type=int, default=31002)
+    parser.add_argument("--stage", default="S7_waypoints", choices=(
+        "S2a_straight_calm", "S2b_straight_wind", "S3_level_flight", "S4_combined_refs",
+        "S5_coordinated_turns", "S6_geometric_paths", "S7_waypoints"))
     parser.add_argument("--out", type=Path, default=Path("experiments/coordinate_replay.json.gz"))
     args = parser.parse_args()
     plan = json.loads(args.plan.read_text(encoding="utf-8-sig"))
@@ -22,8 +25,10 @@ def main():
 
     from src.rl.parallel_eval import evaluate_seed
     cfg = json.loads(Path("configs/training/ppo_missions_v3.json").read_text(encoding="utf-8"))
-    cfg["eval_options"] = {str(args.seed): {"mission": {"plan": plan, "heading_offset_deg": 0}}}
-    metrics, trajectories = evaluate_seed(str(args.model), cfg, "S7_waypoints", args.seed, None, True)
+    cfg["stages_config"] = "configs/environment/coordinate_curriculum.json"
+    cfg["eval_stage_options"] = {
+        args.stage: {str(args.seed): {"mission": {"plan": plan, "heading_offset_deg": 0}}}}
+    metrics, trajectories = evaluate_seed(str(args.model), cfg, args.stage, args.seed, None, True)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with gzip.open(args.out, "wt", encoding="utf-8") as stream:
         json.dump({"metrics": metrics.to_dict(), "trajectories": trajectories,

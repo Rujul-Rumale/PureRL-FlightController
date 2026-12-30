@@ -1,0 +1,36 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Flight Lab / REV8</title><link rel=icon href="data:,"><link rel=stylesheet href="/screen.css">
+<script type=importmap>{"imports":{"three":"/three.module.min.js"}}</script>
+<header><strong><em>◢</em> FLIGHT LAB <small>REV 8</small></strong><nav id=tabs>
+<button data-page="live" class=active>Live training</button><button data-page="studio">Mission Studio</button>
+<button data-page="compare">Compare</button><button data-page="net">Neural network</button><button data-page="analytics">Analytics</button></nav>
+<span id=status>Connecting…</span></header>
+<div id=toolbar>
+<select id=course aria-label="Training mode"><option value=agile>Agile · pilot weights</option><option value=baseline>Baseline · continue</option><option value=full>Full curriculum · fresh</option><option value=fresh>From scratch · attitude</option><option value=resume>Resume last save</option></select>
+<select id=workers aria-label="Simulation count"><option value=4>4 aircraft</option><option value=2>2 aircraft</option><option value=8>8 agents · show 4</option></select>
+<button id=begin class=primary>▶ Start training</button><button id=pause>Pause</button><button id=save>Save</button><button id=stop>Stop & save</button>
+<select id=pace aria-label="Training pace"><option value=.5>0.5×</option><option value=1 selected>1×</option><option value=2>2×</option><option value=5>5×</option><option value=0>Max</option></select>
+<span id=step></span><button id=fullscreen>⛶</button></div>
+<div id=tools hidden><select id=model aria-label="Flight controller"></select><button id=refresh>Refresh models</button>
+<label>IAS <input type=number id=ias min=10 max=12 step=.1 value=11> m/s</label>
+<button id=importBtn>Import actor</button><input hidden type=file id=actor accept=".json"><span id=source></span></div>
+<div id=match hidden><select id=m0></select><select id=m1></select><select id=m2></select>
+<button id=race class=primary>▶ Compare on Studio mission</button><span id=cmpstatus>Same starting state and weather</span></div>
+<main><section id=stage>
+<div id=viewport><div id=labels></div>
+<div id=wind hidden title="Horizontal wind blowing toward the indicated bearing. North is up.">
+<div id=dial><span>N</span><svg id=arrow viewBox="0 0 40 40" aria-hidden="true"><path fill="#55f5da" d="M20 3 31 19 23 16 23 36 17 36 17 16 9 19Z"/></svg></div>
+<div><small id=windTitle></small><strong id=windSpeed></strong><span id=windDir></span></div></div>
+<div id=camera><button id=all>Overview</button><button id=follow>Follow</button><button id=chase>Chase</button><button id=top>Top</button><button id=separate class=active>Separate icons</button></div>
+<div id=key>Gold · reference　 /　 Color · recorded path　 /　 Aircraft enlarged for visibility</div>
+</div>
+<div id=instruments></div></section>
+<aside id=sidebar><h3 id=title>Training fleet</h3><div id=fleet></div><h3 id=detail>Session</h3>
+<div id=report>Choose a campaign and start training.</div><canvas id=trend></canvas><div id=events></div>
+</aside>
+<iframe id=studio title="Mission Studio" src="/index.html" hidden></iframe>
+<section id=network hidden><h2>Policy activations · <span id=which>Agent 1</span></h2><canvas id=neurons></canvas>
+<p>44 observations → 64 neurons → 64 neurons → 5 commands　 /　 Teal positive · coral negative · strongest links per neuron</p></section>
+<section id=analytics hidden><h2>Local performance</h2><div id=graphs></div><div id=terms></div></section></main>
+<footer><span id=note>Offline · Simulation only · Experimental checkpoints</span><span id=resources></span></footer>
+<script type=module src="/display.js"></script></html>

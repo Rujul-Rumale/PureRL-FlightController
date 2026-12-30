@@ -1,0 +1,20 @@
+{
+  "l1_period_s": 11.0,
+  "l1_damping": 0.75,
+  "preview_curv_weight": 0.3,
+  "max_bank_rad": 0.44,
+  "roll_kp": 1.6,
+  "roll_kd": 0.28,
+  "tecs_throttle_kp": 2.8,
+  "tecs_throttle_ki": 0.65,
+  "tecs_pitch_kp": 1.35,
+  "tecs_pitch_ki": 0.28,
+  "tecs_speed_weight": 1.5,
+  "alt_to_climb_kp": 0.22,
+  "underspeed_mps": 9.75,
+  "pitch_kp": 2.1,
+  "pitch_kd": 0.42,
+  "yaw_rate_kd": 0.24,
+  "ay_damper_kp": 0.04,
+  "diff_ay_gain": 0.0
+}

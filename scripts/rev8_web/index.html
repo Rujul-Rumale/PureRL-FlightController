@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>REV 8 · Mission studio</title><link rel="stylesheet" href="studio.css">
+<script type="importmap">{"imports":{"three":"/three.module.min.js"}}</script>
+<header><strong><i>◢</i> REV 8 <span>/</span> Mission studio</strong><small id="link">Connecting…</small>
+<div class="row"><button id="start" class="primary">▶ Fly</button><button id="pause">Pause</button><button id="reset">Reset</button>
+<select id="rate" aria-label="Simulation speed"><option value="1">1×</option><option value="4">4×</option><option value="16">16×</option></select></div></header>
+<main><section><div id="world"><div id="tags"></div>
+<nav><button id="fit">Route</button><button id="top">Top</button><button id="track">Follow</button><button id="chase">Chase</button><button id="inspect">Airframe</button></nav>
+<div id="compass"><b id="needle">↑</b> N</div>
+<div id="legend"><b>━</b> Target　<i>━</i> Flown　<span id="scale"></span></div>
+<div id="hint">Orbit with left drag · Pan with right drag · Scroll to zoom</div></div>
+<div id="hud"></div>
+<div class="row strip"><button id="play">▶ Replay</button><input type=range id="seek" min=0 max=0 value=0 disabled aria-label="Replay position"><output id="clock">0.0 s</output><button id="now">Live</button></div></section>
+<aside><div class="row"><h2>Mission</h2><button id="undo">Undo</button><button id="clear">Clear</button></div>
+<select id="preset" aria-label="Example missions"><option value="">Example missions</option><option>Orbit</option><option>Climbing spiral</option><option>Figure eight</option><option>Search grid</option><option>Racetrack</option></select>
+<div id="summary">Loading route…</div>
+<div class="row"><button id="add">＋ Place point</button><select id="newKind" aria-label="New command"><option>WAYPOINT</option><option>LINE</option><option>ORBIT</option><option>HOLD</option><option>SPIRAL</option><option>FIGURE8</option><option>SURVEY</option></select></div>
+<div id="rows"></div>
+<div id="editor"><div class="row"><h3 id="title">Point</h3><button id="up">↑</button><button id="down">↓</button><button id="del">Delete</button></div>
+<div class="row"><select id="kind" aria-label="Command"></select><select id="direction" aria-label="Direction"><option>CW</option><option>CCW</option></select></div>
+<div class="row"><label>North · m<input type=number id="n"></label><label>East · m<input type=number id="e"></label></div>
+<div class="row"><label for="alt">Altitude · m MSL</label><input type=number min=150 max=500 id="alt"></div>
+<input type=range min=150 max=500 id="height" aria-label="Altitude slider">
+<div class="row" id="turn"><label>Radius · m<input type=number min=37 id="radius"></label><label>Laps / passes<input type=number min=1 max=64 id="laps"></label></div>
+<label id="spiral">End altitude · m MSL<input type=number min=150 max=500 id="end"></label></div>
+<button id="apply">Apply future edits</button>
+<details id="rig"><summary>Control surface inspection</summary>
+<small>Paused or idle only · visual override</small>
+<label><input type=checkbox id="manual"> Manual controls</label>
+<div id="mix"></div><button id="neutral">Set neutral</button></details>
+<details><summary>Origin & mission files</summary><div class="row"><label>Latitude<input type=number id="lat" value=10></label><label>Longitude<input type=number id="lon" value=76></label></div>
+<small>Start at origin · 200 m MSL</small><textarea id="json" placeholder="Paste mission JSON"></textarea>
+<button id="load">Load</button> <button id="save">Save editable</button> <button id="export">Save WGS84</button></details>
+<details><summary>Scene settings</summary><label><input id="actual" type=checkbox> True aircraft scale</label><label><input id="labels" type=checkbox checked> Show markers</label><label><input id="grid" type=checkbox checked> Reference grid at 0 m MSL</label><a href="/rev8_live.html">Classic 2D editor</a></details>
+</aside></main><script type=module src="/studio.js"></script></html>

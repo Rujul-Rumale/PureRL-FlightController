@@ -1,0 +1,52 @@
+\begin{tikzpicture}[
+    >=Latex,
+    font=\scriptsize,
+    stage/.style={draw=black!75, rounded corners=2pt, fill=#1, minimum width=1.75cm, minimum height=0.80cm, align=center, line width=0.65pt},
+    branch/.style={draw=orange!75!black, rounded corners=2pt, fill=orange!10, minimum width=2.45cm, minimum height=0.84cm, align=center, line width=0.7pt},
+    deploy/.style={draw=teal!70!black, rounded corners=2pt, fill=teal!8, minimum width=2.45cm, minimum height=0.84cm, align=center, line width=0.7pt},
+    arrow/.style={->, line width=0.75pt, color=black!85}
+]
+% Row 1: Stages S1 -> S4B (left to right)
+\node[stage=blue!8] (s1) {\textbf{S1} Attitude\\75\,s, calm};
+\node[stage=blue!8, right=0.42cm of s1] (s2a) {\textbf{S2a} Straight\\120\,s, calm};
+\node[stage=blue!8, right=0.42cm of s2a] (s2b) {\textbf{S2b} Wind\\160\,s, $1.5$\,m/s};
+\node[stage=blue!8, right=0.42cm of s2b] (s3) {\textbf{S3} Level\\200\,s, $h\!\le\!2$\,m};
+\node[stage=cyan!12, right=0.42cm of s3] (s4a) {\textbf{S4A} Vert.\ Ramp\\$\Delta h\in\pm60$\,m};
+\node[stage=cyan!12, right=0.42cm of s4a] (s4b) {\textbf{S4B} Capture\\Step+$4^\circ$--$6^\circ$};
+
+% Row 2: Stages S4_combined -> S8_long (right to left cleanly below Row 1)
+\node[stage=green!10, below=0.85cm of s4b] (s4c) {\textbf{S4} Combined\\$V$, $h$, $\chi$ ramps};
+\node[stage=green!10, left=0.42cm of s4c] (s5) {\textbf{S5} Turns\\Orbits/Spirals};
+\node[stage=green!10, left=0.42cm of s5] (s6) {\textbf{S6} Geometric\\$R\in[80,155]$\,m};
+\node[stage=green!14, left=0.42cm of s6] (s7) {\textbf{S7} WGS84\\2--14\,km routes};
+\node[stage=green!18, left=0.42cm of s7] (s8) {\textbf{S8\_long}\\15--30\,km missions};
+
+% Promotion Policy note aligned strictly to the left of s8 (zero overlap)
+\node[draw=gray!60, fill=gray!5, rounded corners=2pt, left=0.42cm of s8, text width=2.05cm, align=center] (gate) {Promotion Policy\\$2\times$ pass, $\ge196.6$\,k\\Surv.\ + Stall Margin};
+
+% Row 3: Revised DR/Residual/Protocol pipeline (left-center) + Agile fork
+\node[deploy, below=1.05cm of s8, xshift=-1.45cm] (quant) {\textbf{Edge Quantization}\\44-D Actor ($7{,}365$ params)\\INT16 \texttt{.espdl} ($23.7$\,KB)};
+\node[deploy, right=0.45cm of quant] (hw) {\textbf{SIL Protocol v3}\\$44\times 5$ struct packed\\HW Timing Untested};
+\node[draw=red!65!black, fill=red!6, rounded corners=2pt, right=0.45cm of hw, minimum height=0.84cm, text width=2.85cm, align=center] (ll) {\textbf{Phase 3 Robust Fine-Tune}\\Flyable DR ($0$--$5.5$\,m/s, OEI)\\$1.15 V_s$ Stall-Floor \& Mirror};
+\node[branch, below=1.05cm of s4c] (agile) {\textbf{Agile Branch (\texttt{A1--A9})}\\Forked from \texttt{S4A} ($1.43$\,M steps)\\Kinetic speed/energy drills};
+
+\draw[arrow] (s1) -- (s2a);
+\draw[arrow] (s2a) -- (s2b);
+\draw[arrow] (s2b) -- (s3);
+\draw[arrow] (s3) -- (s4a);
+\draw[arrow] (s4a) -- (s4b);
+\draw[arrow] (s4b.south) -- (s4c.north);
+\draw[arrow] (s4c) -- (s5);
+\draw[arrow] (s5) -- (s6);
+\draw[arrow] (s6) -- (s7);
+\draw[arrow] (s7) -- (s8);
+\draw[->, dashed, gray!70] (gate.east) -- (s8.west);
+
+\coordinate (gap_s5_s4c) at ($(s5.east)!0.5!(s4c.west)$);
+\draw[->, dashed, orange!75!black, line width=0.85pt]
+    ([xshift=0.30cm]s4a.south) -- ++(0,-0.32) -| (gap_s5_s4c) |- ([yshift=0.35cm]agile.north) -- (agile.north);
+
+\draw[arrow, teal!75!black] (s8.south) -- ++(0,-0.38) -| (quant.north);
+\draw[arrow, teal!75!black] (quant.east) -- (hw.west);
+\draw[->, dotted, red!70!black, line width=0.85pt] (hw.east) -- (ll.west);
+\end{tikzpicture}

@@ -1,0 +1,48 @@
+<!DOCTYPE html><meta charset=utf-8><title>REV 8 | Airframe</title>
+<style>body{background:#081727;color:white;font:16px system-ui;margin:0}canvas{width:100vw;height:100vh;touch-action:none}aside{position:fixed;top:16px;left:24px;pointer-events:none}footer{position:fixed;bottom:24px;left:24px}footer{background:#081727dd;padding:10px;border-radius:10px}label{display:inline-block;padding:5px}input{vertical-align:middle}button{cursor:pointer;padding:8px;background:#22415d;color:white;border:none}</style>
+<canvas id="view"></canvas><aside><h2>REV 8　/　Twin tractor</h2>Drag to rotate · Scroll to zoom<br><b style="color:#17dcca">Ailerons</b>　<b style="color:#ff805b">Ruddervators</b>　<b style="color:#ffbd57">Tractors</b></aside>
+<footer>
+<label style="color:#17dcca">Roll <input id="roll" type="range" min="-20" max="20" value="0"></label>
+<label style="color:#ff805b">Pitch <input id="pitch" type="range" min="-25" max="25" value="0"></label>
+<label>Yaw <input id="yaw" type="range" min="-25" max="25" value="0"></label>
+<label><input id="hide" type="checkbox">Show cutouts only</label>
+<br><output id="angles"></output><br>
+<button onclick="focusPart(0)">Full aircraft</button>
+<button onclick="focusPart(1)">Right wing</button>
+<button onclick="focusPart(2)">V-tail</button>
+<button onclick="roll.value=pitch.value=yaw.value=0;hide.checked=false;draw()">Neutral</button>
+<button onclick="pose(0,1.57)">Top</button> <button onclick="pose(0,0)">Front</button> <button onclick="pose(1.57,0)">Side</button> <button onclick="pose(.6,.6)">Isometric</button></footer>
+<script>
+const mesh=MESH_DATA,c=view.getContext('2d'),palette=['#b4d5ea','#ffbd57','#17dcca','#ff805b','#609ad8']
+const hinges=HINGE_DATA
+let a=.6,b=.6,z=1,center=[420,0,0],mode=0
+function focusPart(i){
+mode=i;center=[[420,0,0],[410,900,-22],[740,0,115]][i];z=[1,4.5,3.6][i];pose(.45,.87)}
+function rotate(x,y,z,id,angle){
+const {origin_mm:o,axis:[u,v,w]}=hinges[id-5]
+x-=o[0];y-=o[1];z-=o[2]
+const t=angle*Math.PI/180,C=Math.cos(t),S=Math.sin(t),D=(1-C)*(u*x+v*y+w*z)
+return [o[0]+x*C+(v*z-w*y)*S+u*D,o[1]+y*C+(w*x-u*z)*S+v*D,o[2]+z*C+(u*y-v*x)*S+w*D]}
+document.querySelectorAll('input').forEach(input=>input.oninput=()=>draw())
+function pose(x,y){a=x;b=y;draw()}
+function draw(){
+view.width=innerWidth;view.height=innerHeight
+let k=Math.min(innerWidth/2500,innerHeight/1400)*z
+const clamp=x=>Math.max(-25,Math.min(25,x))
+const r=+roll.value,p=+pitch.value,q=+yaw.value,def=[r,r,clamp(p+q),clamp(-p+q)]
+angles.textContent=hide.checked?'All four panels removed':('Trailing edge down positive (deg)    |    Ailerons R / L   '+r+' / '+(-r)+'    |    Tail R / L   '+def[2]+' / '+(-def[3]))
+let faces=mesh.filter(m=>(!hide.checked||m[9]<5)&&(!mode||(mode===1?Math.max(m[1],m[4],m[7])>500:Math.max(m[0],m[3],m[6])>600))).map(m=>{
+let p=[],depth=0
+for(let i=0;i<9;i+=3){
+let [x,y,h]=m[9]>=5?rotate(m[i],m[i+1],m[i+2],m[9],def[m[9]-5]):[m[i],m[i+1],m[i+2]]
+x-=center[0];y-=center[1];h-=center[2]
+let d=x*Math.cos(a)-y*Math.sin(a)
+p.push([innerWidth/2+k*(x*Math.sin(a)+y*Math.cos(a)),innerHeight/2+k*(d*Math.sin(b)-h*Math.cos(b))])
+depth+=-d*Math.cos(b)+h*Math.sin(b)}
+return [depth,p,[0,1,2,3,4,2,2,3,3][m[9]]]})
+for(let [d,p,t] of faces.sort((l,r)=>l[0]-r[0])){
+c.fillStyle=c.strokeStyle=palette[t];c.lineWidth=.5;c.beginPath();for(let q of p)c.lineTo(...q);c.closePath();c.fill();c.stroke()}}
+view.onpointermove=e=>{if(e.buttons)pose(a+e.movementX*.008,b+e.movementY*.008)}
+view.onwheel=e=>{z=Math.max(.25,Math.min(9,z*Math.exp(-e.deltaY*.001)));draw()}
+onresize=draw;draw()
+</script>

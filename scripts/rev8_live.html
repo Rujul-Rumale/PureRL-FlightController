@@ -1,0 +1,64 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>REV 8 · Flight desk</title>
+<style>
+*{box-sizing:border-box}body{background:#081523;color:#dceaf6;font:15px system-ui;margin:22px}main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px}section,aside{background:#102539;border:1px solid #284459;padding:16px;border-radius:14px}button,input,select{font:inherit;color:inherit;background:#19374e;padding:7px;border:1px solid #35566f;border-radius:6px;margin:3px;max-width:100%}input{width:83px}button{cursor:pointer}button:hover,.sel{background:#246282}h2,b{color:#62e6cb}canvas{width:100%;display:block;touch-action:none}#map{cursor:crosshair}#msg{color:#ffcb77;min-height:45px}#stats{font:16px/1.7 monospace;white-space:pre-wrap}#rows{max-height:240px;overflow:auto}label{display:inline-block;font-size:13px;color:#b6cfdd}#fly{background:#25826f}small{color:#aac7dc}textarea{width:100%;height:95px;background:#0a1c2d;color:#dceaf6} @media(max-width:840px){main{display:block}}
+</style>
+<h2>REV 8　 /　 Flight desk　<small id="mode">Local JSBSim</small></h2>
+<main><section>
+<button id="fly" onclick="send('start')">▶ Start</button><button onclick="send('pause')">Pause</button><button onclick="send('resume')">Resume</button><button onclick="send('reset');trace=[];state=null;draw()">Reset</button>
+<select onchange="send('rate',+this.value)"><option value="1">1×</option><option value="4">4×</option><option value="16">16×</option></select>
+<button onclick="scale*=.7;draw()">−</button><button onclick="scale/=.7;draw()">+</button>
+<canvas id="map" width="1080" height="680"></canvas>
+<small>North up · WGS84 local grid in metres · Click to add · Drag a fix to move · Gold planned / teal flown</small>
+<p id="msg"></p><div id="stats">Waiting for flight</div></section>
+<aside>
+<b>Mission</b> <button onclick="items=[];selected=-1;refresh()">Clear</button>
+<div><label>Origin lat <input id="lat" value="10"></label><label> lon <input id="lon" value="76"></label></div>
+<small>Start at origin, 200 m MSL. Select a command and click the grid.</small>
+<div><select id="kind"><option>WAYPOINT</option><option>LINE</option><option>ORBIT</option><option>HOLD</option><option>SPIRAL</option><option>FIGURE8</option><option>SURVEY</option></select><select id="direction"><option>CW</option><option>CCW</option></select></div>
+<label>MSL m<input id="alt" type="number" value="200"></label>
+<label>Radius m<input id="radius" type="number" value="110"></label>
+<label>Laps / passes<input id="laps" type="number" value="2"></label>
+<label>Spiral end m<input id="end" type="number" value="215"></label>
+<div id="rows"></div><button onclick="if(items[selected]){Object.assign(items[selected],fields());refresh()}">Update</button><button onclick="move(-1)">↑</button><button onclick="move(1)">↓</button><button onclick="if(selected>=0){items.splice(selected,1);selected=-1;refresh()}">Delete</button>
+<p><button onclick="send('apply')">Apply future edits</button><button onclick="send('preview')">Validate</button></p>
+<details><summary>Import / export mission JSON</summary><textarea id="jsonbox"></textarea><button onclick="loadJSON()">Load</button><button onclick="downloadPlan()">Save WGS84</button><button onclick="jsonbox.value=JSON.stringify(data(),null,2)">Editable JSON</button></details>
+<canvas id="att" width="500" height="200"></canvas><small>Body attitude · roll, pitch and yaw</small>
+</aside></main>
+<script>
+const map=document.getElementById('map'),stats=document.getElementById('stats'),msg=document.getElementById('msg'),mode=document.getElementById('mode'),att=document.getElementById('att')
+const $=id=>document.getElementById(id),ws=new WebSocket('ws://'+location.host+'/live')
+let scale=.75,items=[],selected=-1,trace=[],state=null,line=[],plan=null,drag=-1,raw=null,flight=''
+const xy=(n,e)=>[540+e*scale,510-n*scale]
+function fields(){return {kind:$('kind').value,alt:+$('alt').value,radius:+$('radius').value,laps:+$('laps').value,direction:$('direction').value,end:+$('end').value}}
+function data(){return raw||{items,origin:[+$('lat').value,+$('lon').value]}}
+function send(op,rate){if(ws.readyState===1)ws.send(JSON.stringify({op,rate,data:data()}))}
+function move(d){let j=selected+d;if(items[selected]&&items[j]){[items[selected],items[j]]=[items[j],items[selected]];selected=j;refresh()}}
+function select(i){selected=i;for(let key of Object.keys(fields()))$(key).value=items[i][key];list()}
+function list(){$('rows').replaceChildren();items.forEach((p,i)=>{let b=document.createElement('button');b.textContent=(i+1)+'  '+p.kind+'  '+p.alt+'m  N'+Math.round(p.n)+' E'+Math.round(p.e);b.onclick=()=>select(i);if(selected===i)b.className='sel';$('rows').append(b)})}
+function refresh(){raw=null;line=[];plan=null;list();draw();send('preview')}
+function loadJSON(){try{let v=JSON.parse($('jsonbox').value);if(v.commands){raw=v;items=[];list();send('preview')}else{items=v.items;$('lat').value=v.origin[0];$('lon').value=v.origin[1];refresh()}}catch(e){$('msg').textContent=e.message}}
+function downloadPlan(){if(!plan)return;let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(plan,null,2)]));a.download='mission.json';a.click();URL.revokeObjectURL(a.href)}
+function loc(e){let r=map.getBoundingClientRect();return {n:(510-(e.clientY-r.top)*680/r.height)/scale,e:((e.clientX-r.left)*1080/r.width-540)/scale}}
+map.onpointerdown=e=>{if(raw){$('msg').textContent='Clear the imported WGS84 plan to draw a new mission, or edit its JSON.';return}let q=loc(e);drag=items.findIndex(p=>Math.hypot(p.n-q.n,p.e-q.e)*scale<17);if(drag<0){items.push({...q,...fields()});drag=items.length-1}select(drag);map.setPointerCapture(e.pointerId);draw()}
+map.onpointermove=e=>{if(drag>=0){Object.assign(items[drag],loc(e));draw()}}
+map.onpointerup=()=>{if(drag>=0){drag=-1;refresh()}}
+function path(c,p,color,width){c.strokeStyle=color;c.lineWidth=width;c.beginPath();for(let a of p)c.lineTo(...a);c.stroke()}
+function draw(){
+let c=map.getContext('2d');c.fillStyle='#0b1c2e';c.fillRect(0,0,1080,680);c.font='16px system-ui'
+let grid=10**Math.round(Math.log10(90/scale))
+for(let i=-Math.ceil(550/scale/grid);i<=Math.ceil(550/scale/grid);i++){let j=i*grid;path(c,[xy(j,-600/scale),xy(j,600/scale)],'#1c374d',1);path(c,[xy(-600/scale,j),xy(600/scale,j)],'#1c374d',1)}
+c.fillStyle='#afcfe5';c.fillText('↑ N    Grid '+grid+' m',20,30);c.fillText('START',545,530)
+c.setLineDash([9,6]);path(c,line.map(p=>xy(...p)),'#ffc16c',3);c.setLineDash([]);path(c,trace.map(p=>xy(...p)),'#53ead4',4)
+items.forEach((p,i)=>{let [x,y]=xy(p.n,p.e);c.fillStyle='#ffcc77';c.beginPath();c.arc(x,y,6,0,7);c.fill();c.fillText(i+1,x+9,y-8)})
+if(!state)return
+let [n,e,h,v,r,p,y,t,ct,l,b]=state
+c.save();c.translate(...xy(n,e));c.rotate(y);path(c,[[-10,10],[0,-16],[10,10],[0,4],[-10,10]],'#fff',4);c.restore()
+stats.textContent=flight+'  '+t.toFixed(1)+' s   MSL '+h.toFixed(1)+' m   IAS '+v.toFixed(2)+' m/s   XTE '+ct.toFixed(1)+' m\nBank '+(r*57.296).toFixed(1)+'°   Pitch '+(p*57.296).toFixed(1)+'°   HDG '+((360+y*57.296)%360).toFixed(1)+'°   L/R '+Math.round(l*100)+' / '+Math.round(b*100)+'%'
+let a=att.getContext('2d');a.clearRect(0,0,500,200)
+function project([x,u,z]){let d=u*Math.sin(r)+z*Math.cos(r),q=u*Math.cos(r)-z*Math.sin(r),f=x*Math.cos(p)+d*Math.sin(p),down=d*Math.cos(p)-x*Math.sin(p);return [250+165*(f*Math.sin(y)+q*Math.cos(y)),100+155*(down*.88-.4*(f*Math.cos(y)-q*Math.sin(y)))]}
+for(let [points,color,width] of [[[[.31,0,0],[-.55,0,0]],'#cfe1ed',12],[[[0,-1.14,0],[0,1.14,0]],'#eaf6ff',22],[[[-.44,-.2,-.17],[-.44,0,0],[-.44,.2,-.17]],'#ff956e',12],[[[.11,-.35,0],[.11,.35,0]],'#ffca63',4]])path(a,points.map(project),color,width)}
+ws.onopen=()=>{items=[{...fields(),n:280,e:0},{...fields(),kind:'ORBIT',n:420,e:110}];refresh()}
+ws.onclose=()=>msg.textContent='Connection closed. Restart the local server and refresh.'
+ws.onmessage=e=>{let m=JSON.parse(e.data);if(m.error){msg.textContent=m.error;plan=null;return}if(m.plan){line=m.line;plan=m.plan;mode.textContent=m.mode;msg.textContent=Math.round(m.length)+' m · '+Math.ceil(m.seconds)+' s budget · '+m.event;if(m.event==='start')trace=[]}if(m.state){state=m.state;flight=m.status;trace.push(state.slice(0,2))}draw()}
+</script>

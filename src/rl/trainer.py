@@ -10,6 +10,7 @@ import time
 import random
 import pickle
 import torch
+import numpy as np
 import gzip
 from typing import Any
 
@@ -289,6 +290,7 @@ def run_training(
                             overrides["learning_rate"] = float(cfg["resume_learning_rate"])
                         model = PPO.load(str(resume_checkpoint), env=vec_env,
                                          device=str(cfg.get("device", "cpu")), custom_objects=overrides)
+                        total_steps_trained = model.num_timesteps
                         rng_path = Path(resume_checkpoint).with_suffix(".rng.pkl")
                         if rng_path.exists():
                             with rng_path.open("rb") as stream:
@@ -305,6 +307,9 @@ def run_training(
                                 base_vec.env_method("restore_navigation",nav,indices=rank)
                     else:
                         model = build_ppo_model(cfg, vec_env, seed=seed, tb_log_dir=tb_dir)
+                        if cfg.get("initial_policy"):
+                            source=PPO.load(cfg["initial_policy"],device="cpu")
+                            model.policy.load_state_dict(source.policy.state_dict())
                     if cfg.get("detailed_logging"):
                         model.set_logger(configure(str(out_dir / "optimizer"), ["csv", "tensorboard"]))
                     _save_checkpoint(model, ckpt_dir, "step_000000_init")
@@ -323,7 +328,8 @@ def run_training(
                     if max_steps_per_phase_override is not None
                     else phase["min_steps"]
                 )
-                phase_steps = int(resume_state.get("phase_steps", 0)) if idx == start_idx else 0
+                restoring = idx == start_idx and idx == resume_state.get("phase_idx",idx)
+                phase_steps = int(resume_state.get("phase_steps", 0)) if restoring else 0
                 if campaign:
                     if idx != len(phases)-1 or stage_id!="S7_waypoints":
                         raise ValueError("Mission campaigns resume only the waypoint phase")
@@ -332,12 +338,18 @@ def run_training(
                     phase_max = min(phase_max, phase_steps+campaign["target"]-model.num_timesteps)
                 elif cfg.get("extend_phase_budget",False):
                     phase_max += phase_steps
+                if cfg.get("consecutive_gates"):
+                    block=n_envs*cfg["ppo_params"]["n_steps"]
+                    phase_max=phase_max//block*block
+                    if phase_max<block: raise ValueError("Budget below one PPO rollout")
+                streak=resume_state.get("streak",0) if restoring else 0
+                best_score=None
                 passed_phase = False
                 pending = bool(campaign and not campaign.get("restart_budget")
                                and resume_state.get("pending_validation",False))
                 def progress_state(waiting=False):
                     data = dict(passed_stages=sorted(curriculum.passed_stages),phase_idx=idx,
-                        phase_steps=phase_steps,config=cfg,actual_steps=model.num_timesteps,
+                        phase_steps=phase_steps,config=cfg,actual_steps=model.num_timesteps,streak=streak,
                         environment_rng=base_vec.env_method("generator_state"))
                     if campaign:
                         data.update(navigation_state=base_vec.env_method("navigation_state"),
@@ -411,8 +423,24 @@ def run_training(
                         )
                         calm_gate = curriculum.check_gate("S2a_straight_calm", s2a_phase["gate"], calm_ret_metrics)
                         retention_ok = calm_gate.passed
-                    if not retention_ok:
+                    if cfg.get("consecutive_gates") and gate_res.passed and phase_steps>=phase_min and evaluation_pool:
+                        probes=[s for s in prior_stages if s in ("S1_attitude","S3_level_flight","S4A_vertical","S6_geometric_paths")]
+                        for probe in probes:
+                            prior,_=evaluate_parallel(evaluation_pool,recovery,cfg,probe,val_seeds,deadline,False)
+                            check=curriculum.check_gate(probe,next(p["gate"] for p in phases if p["stage_id"]==probe),prior)
+                            if not check.passed:
+                                retention_ok=False
+                                gate_res.reasons.append("Retention "+probe+" "+str(check.reasons))
+                                break
+                    streak=streak+1 if gate_res.passed and retention_ok and phase_steps>=phase_min else 0
+                    promoted=streak>=cfg.get("consecutive_gates",1)
+                    if not promoted:
                         curriculum.passed_stages.discard(stage_id)
+                    if cfg.get("consecutive_gates"):
+                        score=(promoted,metrics.survival_rate,metrics.route_completion_rate,-len(gate_res.reasons),metrics.mean_return)
+                        if best_score is None or score>best_score:
+                            best_score=score
+                            write_json(out_dir/f"best_{stage_id}.json",dict(checkpoint=str(recovery),score=score,steps=model.num_timesteps))
 
                     row = {
                         "epoch": time.time(),
@@ -430,7 +458,10 @@ def run_training(
                         "mean_alt_rms_m": metrics.mean_alt_rms_m,
                         "mean_ias_rms_mps": metrics.mean_ias_rms_mps,
                         "route_completion_rate": metrics.route_completion_rate,
-                        "gate_passed": bool(gate_res.passed and retention_ok and phase_steps >= phase_min),
+                        "gate_passed": promoted,"pass_streak":streak,
+                        **{key:float(np.mean([ep[key] for ep in metrics.episodes if key in ep]))
+                           for key in ("vs_rms_mps","saturation","destination_m","up_alt_rms_m","down_alt_rms_m")
+                           if any(key in ep for ep in metrics.episodes)},
                         "gate_reasons": gate_res.reasons + (["minimum phase steps not reached"] if phase_steps < phase_min else []),
                         "gusts_unlocked": curriculum.gusts_unlocked(),
                     }
@@ -453,7 +484,7 @@ def run_training(
                         **progress_state(), "transition_counts":base_vec.env_method("transition_counts")})
                     _record_snapshot(model, f"step_{total_steps_trained:07d}_{stage_id}", stage_id)
 
-                    if phase_steps >= phase_min and gate_res.passed and retention_ok:
+                    if promoted:
                         passed_phase = True
                         gate_log.append(
                             {

@@ -81,14 +81,18 @@ class TaskReference:
     alt_active: bool = False
     turn_active: bool = False
     wp_active: bool = False
+    climb_ref_mps: float = 0.0
+    gradient_8s: float = 0.0
 
 
 def build_observation(
     meas: SensorMeasurement,
     ref: TaskReference,
     prev_action: ActuatorCommand,
+    scales: dict[str, float] | None = None,
 ) -> np.ndarray:
     """Construct deterministic float32 observation vector matching SCHEMA_VERSION."""
+    s = scales or {}
     hdg_target = ref.heading_ref_rad if ref.turn_active else ref.track_ref_rad
     hdg_err = _wrap_pi(hdg_target - meas.yaw_rad) if (ref.track_active or ref.turn_active) else 0.0
     trk_err = _wrap_pi(ref.track_ref_rad - meas.ground_track_rad) if ref.track_active else 0.0
@@ -110,17 +114,17 @@ def build_observation(
             _clip(meas.q_rad_s / math.pi),
             _clip(meas.r_rad_s / math.pi),
             _clip(meas.ay_mps2 / 9.80665, 2.0),
-            _clip((meas.ias_mps - ref.ias_ref_mps) / 15.0),
-            _clip((meas.ias_mps - NOMINAL_CRUISE_IAS_MPS) / 20.0),
-            _clip(alt_err / 50.0),
-            _clip(meas.climb_rate_mps / 10.0),
+            _clip((meas.ias_mps - ref.ias_ref_mps) / s.get('ias_error_mps', 15.0)),
+            _clip((meas.ias_mps - s.get('nominal_ias_mps', NOMINAL_CRUISE_IAS_MPS)) / s.get('ias_relative_mps', 20.0)),
+            _clip(alt_err / s.get('altitude_m', 50.0)),
+            _clip(meas.climb_rate_mps / s.get('climb_rate_mps', 10.0)),
             math.sin(hdg_err),
             math.cos(hdg_err),
             math.sin(trk_err),
             math.cos(trk_err),
             _clip(roll_err / (math.pi / 2.0)),
             _clip(pitch_err / (math.pi / 4.0)),
-            _clip(ct_err / 50.0),
+            _clip(ct_err / s.get('cross_track_m', 50.0)),
             _clip(curv * 250.0),
             _clip(wp_dist / 500.0, 2.0),
             max(-1.0, min(1.0, prev_action.aileron)),

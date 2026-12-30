@@ -1,0 +1,523 @@
+\documentclass[journal]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric}
+\usepackage{hyperref}
+\usepackage{placeins}
+\usepackage{flafter}
+\usepackage{microtype}
+\usepackage{cite}
+
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.78}
+\renewcommand{\dblfloatpagefraction}{0.80}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=green!50!black,
+    urlcolor=blue!70!black
+}
+
+\markboth{MAJOR PROJECT RESEARCH REPORT --- REV8 TWIN-TRACTOR FIXED-WING UAV}{REV8 Edge Deep RL vs.\ Classical Guidance}
+
+\title{Edge-Deployable Deep Reinforcement Learning vs.\ Classical Guidance for a 2.2\,kg Twin-Tractor Fixed-Wing UAV}
+
+\author{Major Project Research Group%
+\thanks{All models, simulation benchmarks, OpenVSP/VSPAERO polars, UIUC propeller datasets, ESP-PPQ quantization runs, and multi-channel disturbance traces reside inside the isolated \texttt{REV8} research artifacts. No flight-controller firmware or airframe claims extend beyond verified 6-DoF JSBSim and standalone 3-DoF models.}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present an end-to-end aerodynamic, propulsive, guidance, disturbance-rejection, fault-tolerance, edge-quantization, and terminal-envelope investigation of the \textbf{REV8} 2.2\,kg twin-tractor V-tail fixed-wing unmanned aerial vehicle ($2.286$\,m span, $0.4783$\,m$^2$ Clark~Y $+2^\circ$ wing, counter-rotating $10\times 4.5$ tractors). Bridging OpenVSP/VSPAERO vortex-lattice polars into a $200$\,Hz JSBSim 6-DoF flight-dynamics model stepped at $50$\,Hz under datasheet-grounded COTS ESP32-S3 sensor noise models, we analyze a $44$-input, $5$-output ($7{,}365$-parameter) Proximal Policy Optimization (PPO) controller (\texttt{rev8-44x5-v2}) with direct symmetric V-tail ruddervator mixing ($\pm 25^\circ$) and bounded differential thrust ($\le 25\%$) trained across an 11-stage WGS84 and vertical-profile curriculum ($3{,}096{,}576$ transitions). Cross-validating the simulator propulsion model against $104$ raw UIUC low-Reynolds propeller files and three commercial 2212/2213/2216 static bench curves exposes conservative 3S thrust derating ($10.67$\,N twin vs.\ $12.55$--$17.06$\,N physical hardware) and quantifies cruise endurance expansion from $85.7$\,min (\texttt{APC 10x4.5MR} ref) to $116.5$\,min (\texttt{APC 10x5E}) and $105.0$\,min (\texttt{Aeronaut CAM 10x5} folding) on a 3S 5\,Ah pack. Across $225$ held-out stress rollouts plus $100$ targeted crosswind, multi-gust, and symmetric one-engine-inoperative (OEI) telemetry runs matching an identical noisy sensor boundary, the $3.10$\,M-step PPO actor completes $100\%$ of nominal $15$--$30$\,km \texttt{S8\_long} routes ($5.38$\,m cross-track, $0.54$\,m altitude RMS) and cuts $220$\,m step-climb error from $3.485$\,m (position-only legacy PID) to $0.256$\,m. However, out-of-distribution disturbance tests---motivated directly by discovering \texttt{allow\_gusts = false} and \texttt{gust\_gate\_stages = []} in the training configs---reveal critical robustness gaps: tuned curvature-feedforward \texttt{PID\_L1} sustains $100\%$ survival under both two-pulse $6.0$\,m/s (\texttt{sev\_6p0}) and four-pulse (\texttt{multi\_4p}) discrete $1-\cos$ gusts, whereas all three PPO checkpoints breach the $8.0$\,m/s \texttt{min\_tas} floor ($75.0\%$ survival on \texttt{sev\_6p0}; $25.0\%$ on \texttt{multi\_4p}). Symmetric left- vs.\ right-engine OEI traces on clockwise orbits uncover an inside-vs.-outside turn asymmetry in which right-engine failure induces $-12^\circ$ to $-17^\circ$ sideslip, V-tail saturation, and $-30$\,m altitude-loss violations across \emph{all} controllers. Post-training quantization via \texttt{esp-ppq} preserves exact closed-loop parity at \texttt{INT16} ($23.7$\,KB, $7.18$\,m CT vs.\ $7.18$\,m FP32), while Pitot ablations expose a $6.6\times$ actuator-slew rise from $0.02$\,Pa to $5.00$\,Pa RMS (\texttt{SDP33} uses $4.85\%$ span at $11$\,m/s). Finally, a standalone 3-DOF Wieselsberger ground-effect study bounds safe hand launch ($v_0 \ge 8.5$\,m/s) and prop-off belly landing ($h \le 2.5$\,m cut, $0.408$--$0.441$\,m/s mean sink).
+\end{abstract}
+
+\begin{IEEEkeywords}
+Fixed-wing UAV, deep reinforcement learning, twin tractor, differential thrust, wind gusts, crosswind generalization, one-engine-inoperative (OEI), VSPAERO, JSBSim, ESP32-S3 quantization, Pitot noise, hand launch, ground-effect landing.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Autonomous fixed-wing unmanned aerial vehicles (UAVs) in the sub-$2.5$\,kg class serve environmental mapping, agricultural surveying, and infrastructure inspection missions where long endurance and low airframe cost are paramount. Unlike full-scale general aviation aircraft, however, small electric UAVs operate at low chord Reynolds numbers ($Re \approx 1.5\text{--}2.5\times 10^5$), carry modest static thrust-to-weight ratios ($(T/W)_0 \approx 0.45\text{--}0.80$), and fly within narrow airspeed margins relative to ambient wind gusts~\cite{bohn2019deep}. Policies trained and evaluated solely on full-scale surrogates often obscure actuator rate saturation, asymmetric propeller-failure coupling, differential-pressure sensor quantization at low dynamic pressures, and physical ground-clearance constraints during launch and recovery.
+
+The \textbf{REV8 Twin-Tractor} platform addresses propulsion-ceiling limitations encountered in an earlier single-pusher 3S prototype (\texttt{uav\_rev7\_3s}), which demanded $97.70\%$ trim throttle at $11.0$\,m/s indicated airspeed (IAS) and left only $+0.0771$\,m/s excess climb rate—failing to sustain level trim above $11.25$\,m/s. Redistributing thrust across twin counter-rotating $10$-inch tractor propellers flanking a high-aspect-ratio $2.286$\,m wing restores $+1.126$\,m/s climb headroom at $2.2$\,kg and adds direct differential-thrust yaw authority without increasing empennage drag. Yet this configuration also introduces tight coupled dynamics: symmetric V-tail ruddervators share a $\pm 25^\circ$ mechanical stroke between pitch and yaw, loss of one wing-mounted motor injects strong asymmetric yaw-roll moments, the lower tractor blade tips descend below the fuselage belly ($z_{\text{tip}} = -0.149$\,m), and low-speed cruising ($11.0$\,m/s, $q = 72.7$\,Pa) magnifies commercial differential-pressure sensor noise.
+
+Rather than presenting nominal in-distribution reinforcement learning (RL) returns alone, this work delivers a transparent, deeply audited, full-stack engineering evaluation of the REV8 autopilot stack. Our five principal contributions are:
+\begin{enumerate}
+    \item \textbf{Digital Twin Synthesis \& Audit:} Full documentation of the OpenVSP/VSPAERO-to-JSBSim pipeline (\texttt{rev8\_20}, \texttt{rev8\_22}, \texttt{rev8\_24}), V-tail and differential mixer laws, datasheet-grounded COTS sensor models, and explicit static/dynamic modeling discrepancies.
+    \item \textbf{Empirical Propulsion Cross-Validation:} Parsing and matching $104$ raw UIUC wind-tunnel and static propeller datasets~\cite{brandt2011uiuc} alongside three commercial 2212/2213/2216 dynamometer bench curves~\cite{emax_mt2213,sunnysky_x2212,tmotor_air2216}, quantifying thrust derating and cruise endurance sensitivity.
+    \item \textbf{Fair Multi-Controller Closed-Loop Stress Benchmarks:} Parallel evaluation of $225$ held-out mission/stress episodes plus $100$ dedicated crosswind, multi-gust, and symmetric OEI telemetry traces under a strictly identical noisy observation boundary comparing three PPO checkpoints against tuned curvature-feedforward \texttt{PID\_L1}~\cite{park2004l1}, differential-damped \texttt{PID\_L1\_diff}, and position-only \texttt{PID\_L1\_legacy}.
+    \item \textbf{Edge Quantization \& Sensor-Slew Coupling:} Closed-loop ESP32-S3 \texttt{.espdl} evaluation (\texttt{FP32} vs.\ \texttt{INT16} vs.\ \texttt{INT8})~\cite{espressif2024espdl} on the $7{,}365$-parameter actor paired with Pitot dynamic-range and GNSS-outage ablations~\cite{sensirion2020sdp3x}.
+    \item \textbf{Standalone Terminal Envelope Analysis:} Point-mass 3-DOF longitudinal + Wieselsberger ground-effect simulations~\cite{wieselsberger1922ground} establishing safe hand-launch ($T_1$) and prop-off belly self-landing ($L_1$) envelopes outside empty JSBSim ground reactions.
+\end{enumerate}
+
+The remainder of the paper is organized as follows. Section~II reviews related literature. Section~III details the REV8 airframe, mixers, aerodynamics, and COTS sensor suite. Section~IV presents empirical 2212-class motor and UIUC propeller cross-validation. Section~V documents the \texttt{rev8-44x5-v2} policy interface, PPO hyperparameters, reward function, and complete $3.10$\,M-step curriculum convergence. Section~VI describes the experimental protocol and nominal/vertical/mass/capture benchmarks. Section~VII dissects multi-channel discrete $1-\cos$ gust failures and steady crosswind generalization, while Section~VIII analyzes symmetric left- vs.\ right-engine OEI dynamics and turn-direction asymmetry. Section~IX evaluates ESP32-S3 quantization parity and Pitot/GNSS ablations, Section~X quantifies hand-launch and belly-landing feasibility, Section~XI presents an honest repository audit and threats to validity, and Section~XII concludes.
+
+\section{Related Work}
+
+\subsection{Deep Reinforcement Learning and Classical Guidance for Fixed-Wing UAVs}
+Nonlinear $L_1$ path-following guidance~\cite{park2004l1} remains the industrial baseline for small fixed-wing autopilots due to its geometric simplicity, analytic curvature feedforward ($\arctan(V_g^2 \kappa / g)$), and predictable damping under steady crosswinds. For longitudinal flight-path and airspeed coordination, Total Energy Control Systems (TECS)~\cite{lambregts1983tecs} decouple total specific energy (regulated primarily by thrust) from energy distribution between kinetic and potential terms (regulated primarily by pitch). Recent learning-based flight controllers apply Proximal Policy Optimization (PPO)~\cite{schulman2017ppo} directly to attitude or outer-loop tracking~\cite{bohn2019deep}, achieving strong maneuverability without explicit gain scheduling. However, most published RL benchmarks compare learned policies against weakly tuned classical baselines or omit out-of-distribution wind gusts, actuator-failure asymmetries, and sensor-level noise coupling. Our study enforces a strictly matched noisy observation interface between PPO and a tuned vertical-rate \texttt{PID\_L1} baseline to expose where RL genuinely excels and where classical guidance remains superior.
+
+\subsection{Low-Reynolds Digital Twins, Edge Quantization, and Terminal Flight}
+Accurate small-UAV simulation requires pairing parametric geometry and vortex-lattice aerodynamics such as OpenVSP/VSPAERO~\cite{mcdonald2022openvsp} with a rigid-body 6-DoF engine such as JSBSim~\cite{berndt2004jsbsim}. At low chord Reynolds numbers ($Re \sim 10^5$), analytic momentum-theory propeller models mispredict zero-thrust advance ratios and cruise efficiency; empirical wind-tunnel databases from Brandt and Selig~\cite{brandt2011uiuc} provide indispensable grounding across thin-electric, slow-flyer, sport, and folding $10$-inch blades. Deploying compact neural networks onto low-power microcontrollers such as the ESP32-S3 relies on post-training quantization toolchains such as \texttt{esp-ppq}/\texttt{esp-dl}~\cite{espressif2024espdl}, yet open-loop tensor error metrics alone do not guarantee closed-loop stability—particularly when tight observation scaling amplifies differential-pressure sensor noise from COTS MEMS transducers such as the Sensirion SDP3x series~\cite{sensirion2020sdp3x}. Finally, because low-altitude RL training enforces ground-clearance floors, safe hand launch and unpowered belly flare require dedicated ground-effect modeling rooted in Wieselsberger's induced-drag reduction theory~\cite{wieselsberger1922ground}.
+
+\section{REV8 Platform Architecture, Aerodynamics, and Actuation}
+
+\begin{figure*}[t]
+    \centering
+    \resizebox{0.93\textwidth}{!}{\input{diagrams/rev8_system_architecture.tex}}
+    \caption{REV8 closed-loop guidance, \texttt{rev8-44x5-v2} observation builder, 50\,Hz controller (PPO actor or tuned \texttt{PID\_L1}), first-order actuator/mixer dynamics, datasheet-grounded COTS ESP32-S3 sensor pipeline, and 200\,Hz JSBSim plant with explicit wind-gust and engine-health fault injection.}
+    \label{fig:sys_arch}
+\end{figure*}
+
+Figure~\ref{fig:sys_arch} illustrates the complete closed-loop simulation and target avionics architecture. An analytic WGS84 route generator and vertical profiler run at $50$\,Hz, emitting orthogonal cross-track errors, future lookahead previews, and clamped climb-rate targets. These references combine with noisy synthetic sensor measurements from the COTS ESP32-S3 suite inside the $44$-dimensional \texttt{rev8-44x5-v2} observation builder. Either the deterministic PPO policy or an analytical \texttt{REV8CascadedPID} controller produces a normalized five-element command vector $\mathbf{u}_t \in [-1, 1]^5$, which passes through first-order actuator lags, transport delays, and V-tail/differential-thrust mixers before driving the $200$\,Hz JSBSim 6-DoF rigid-body model (four physics substeps per $50$\,Hz control tick).
+
+\subsection{OpenVSP/VSPAERO Digital Twin and Airframe Geometry}
+Constructed from parametric OpenVSP scripts (\texttt{twin.vspscript}, \texttt{cut.vspscript})~\cite{mcdonald2022openvsp} and exported into JSBSim~v1.3.3~\cite{berndt2004jsbsim}, the REV8 airframe (Fig.~\ref{fig:airframe_mixers}) features a rectangular high-aspect-ratio wing spanning $b = 2.286003$\,m with planform area $S = 0.478258$\,m$^2$ ($AR = 10.927$, mean aerodynamic chord $\bar{c} = 0.209211$\,m). A Clark~Y airfoil mounted at $+2^\circ$ incidence provides forgiving low-speed stall behavior and benign nose-down stall tendencies. The slender $860$\,mm fuselage terminates in a $30^\circ$ dihedral V-tail fitted with dual ruddervators capable of $\pm 25^\circ$ mechanical deflection.
+
+\begin{figure*}[t]
+    \centering
+    \resizebox{0.93\textwidth}{!}{\input{diagrams/rev8_airframe_mixers.tex}}
+    \caption{REV8 top-down planform geometry, longitudinal mass and aerodynamic stations (battery at $139$\,mm, CG at $303.0$\,mm, NP at $319.6$\,mm yielding $7.93\%$ static margin), V-tail and bounded differential tractor mixing equations, and the $-0.149$\,m lower propeller tip ground-clearance constraint.}
+    \label{fig:airframe_mixers}
+\end{figure*}
+
+Three payload mass variants share identical external aerodynamics to support zero-shot robustness testing: \texttt{rev8\_20} ($2.0$\,kg), nominal \texttt{rev8\_22} ($2.2$\,kg), and \texttt{rev8\_24} ($2.4$\,kg). The propulsion battery is centered at $x = 139$\,mm to balance the aft V-tail mass, placing the nominal center of gravity (CG) at $[303.0, 0, 5.0]$\,mm, the aerodynamic reference center (\texttt{AERORP}) at $[307.366, 0, 5.0]$\,mm, and the neutral point at $319.58$\,mm—establishing a $7.93\%$ static margin. Twin $10$-inch ($D = 0.254$\,m) counter-rotating tractor propellers sit ahead of the wing leading edge at $x = 196.014$\,mm, $y = \pm 350.0$\,mm ($0.70$\,m center-to-center spacing), and $z = -22.0$\,mm. Because the blade radius is $R = 0.127$\,m, the lowest blade tip reaches $z_{\text{tip}} = -0.149$\,m below the fuselage datum, motivating the hand-launch arming delay and prop-off belly landing protocol analyzed in Section~X.
+
+Six VSPAERO vortex-lattice sweeps (\texttt{clean}, \texttt{full}, \texttt{roll}, \texttt{pitch}, \texttt{yaw}, and \texttt{mixed}) evaluated across $\alpha \in [-4^\circ, +12^\circ]$ at $Re = 2.12\times 10^5$ populate JSBSim's aerodynamic lookup tables. Figure~\ref{fig:aero_trim}(a--c) visualizes the resulting polars. In the \texttt{clean} wing-tail configuration, lift rises linearly across $\alpha \in \{0^\circ, 2^\circ, 4^\circ\}$ from $C_L = 0.4619$ through $0.6423$ to $0.8215$, accompanied by monotonically negative pitching moment $C_{My}$ from $-0.0919$ to $-0.1207$ (confirming positive static longitudinal stability). Adding fuselage and nacelle interference drag in the \texttt{full} airframe shifts lift slightly downward to $C_L = \{0.4398, 0.6219, 0.8044\}$ and $C_{My}$ to $[-0.0831, -0.1044]$, while still sustaining an aerodynamic lift-to-drag ratio $L/D > 23$ near $\alpha = 4^\circ$. That high glide efficiency yields crisp cruise range—yet later complicates unpowered landing because the clean airframe resists descending steeply inside ground effect.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.84\textwidth]{../figures/rev8_paper/fig1_rev8_vspaero_aerodynamics.pdf}
+    \caption{REV8 VSPAERO aerodynamic characteristics and JSBSim trim envelope: (a) lift curve $C_L(\alpha)$ comparing \texttt{clean} wing-tail and \texttt{full} airframe with $11.0$\,m/s trim points across $2.0$--$2.4$\,kg; (b) viscous plus induced drag polar $C_L$ vs.\ $C_{D,\text{tot}}$; (c) glide efficiency $L/D$ and pitching moment $C_{My}$ stability slope; and (d) closed-loop JSBSim level trim throttle across airspeed for \texttt{rev8\_20}, \texttt{rev8\_22}, and \texttt{rev8\_24}.}
+    \label{fig:aero_trim}
+\end{figure*}
+
+Figure~\ref{fig:aero_trim}(d) compares closed-loop JSBSim level-flight trim throttle at $200$\,m MSL ($656.17$\,ft) across payload variants. At nominal $11.0$\,m/s IAS ($21.38$\,kt), the earlier single-pusher \texttt{uav\_rev7\_3s} required $97.70\%$ throttle ($106.10$\,W, tail $-18.23^\circ$, $+0.0771$\,m/s excess climb estimate) and failed to trim at or above $11.5$\,m/s. By contrast, twin-tractor \texttt{rev8\_22} trims comfortably at $82.81\%$ throttle ($148.74$\,W, $13.40$\,A, $\alpha = 2.44^\circ$, tail $-16.11^\circ$, $+1.126$\,m/s excess climb estimate, converging to $12.25$\,m/s). The lighter \texttt{rev8\_20} trims at $81.86\%$ ($144.70$\,W, $\alpha = 1.82^\circ$, $+1.304$\,m/s), and the heavier \texttt{rev8\_24} trims at $83.90\%$ ($153.36$\,W, $\alpha = 3.07^\circ$, $+0.969$\,m/s, max converged trim $12.0$\,m/s). Closed-loop steady climb authority at $11.0$\,m/s spans $[-1.494, +0.798]$\,m/s wings-level and $[-1.532, +0.762]$\,m/s at $25^\circ$ bank, which directly dictates the clamped vertical-guidance envelopes discussed in Section~V.
+
+\subsection{Actuator Dynamics, Mixing Equations, and Open-Loop Responses}
+Policy outputs $\mathbf{u}_t = [u_{\text{ail}}, u_{\text{elev}}, u_{\text{rud}}, u_{\text{thr}}, u_{\text{diff}}]^\top \in [-1, 1]^5$ are filtered through first-order servo lag and rate limiters defined in \texttt{configs/aircraft/rev8\_22.json}: aerodynamic channels (\texttt{aileron}, \texttt{elevator}, \texttt{rudder}) have time constant $\tau = 0.04$\,s, rate limit $4.0\,\text{s}^{-1}$, and a $1$-step ($20$\,ms) transport delay, whereas \texttt{throttle} uses $\tau = 0.10$\,s, rate limit $2.0\,\text{s}^{-1}$, and a $1$-step delay. After lag filtering, the V-tail and differential-thrust mixers compute physical surface angles (in radians) and normalized left/right motor commands:
+\begin{align}
+    \tau_{R,L} &= \operatorname{clip}(u_{\text{elev}} \pm u_{\text{rud}}, -1, 1), \label{eq:vtail_mix} \\
+    \delta_e &= 0.21817(\tau_R + \tau_L),\quad \delta_r = 0.21817(\tau_R - \tau_L), \\
+    u &= \tfrac{1}{2}(u_{\text{thr}} + 1),\quad \Delta = \min(0.25,\, u,\, 1-u)\,u_{\text{diff}}, \label{eq:diff_clamp} \\
+    u_L &= (u + \Delta)\,h_L,\qquad\; u_R = (u - \Delta)\,h_R. \label{eq:health_mult}
+\end{align}
+Equation~\eqref{eq:vtail_mix} reflects a classic control-authority coupling: at trim ($\delta_e \approx -16.11^\circ$, $u_{\text{elev}} \approx -0.644$), only $0.356$ of normalized stroke remains in the negative-elevator direction before one ruddervator hits its $\pm 25^\circ$ stop ($0.43634$\,rad $= 2 \times 0.21817$). Under extreme yaw demand (such as persistent OEI in Section~VIII), one ruddervator saturates first, cross-coupling yaw correction directly into pitching moment. Similarly,~\eqref{eq:diff_clamp} restricts differential thrust to at most $25\%$ of full range and shrinks $\Delta \to 0$ as $u$ approaches either $0$ (idle) or $1$ (full throttle). Thus, when the surviving motor in an OEI failure pins near $u = 1$, differential commands lose authority—and~\eqref{eq:health_mult} scales the dead engine directly to zero via JSBSim switches $h_L = \texttt{fcs/left-health}$ and $h_R = \texttt{fcs/right-health}$.
+
+Controlled $0.5$\,s open-loop step tests on \texttt{rev8\_22} at $11.0$\,m/s highlight the asymmetry between commanded differential control and motor loss: applying $u_{\text{diff}} = +0.5$ induces yaw rate $r = +0.0550$\,rad/s with negligible $+0.094^\circ$ roll coupling, confirming clean directional trim authority in nominal flight. Conversely, sudden complete motor failure ($h_L = 0$ or $h_R = 0$) injects $r = \mp 0.1801 / +0.1804$\,rad/s ($3.3\times$ stronger than the $+0.5$ differential pulse), rolls the wing $\mp 0.478^\circ$, and sags airspeed to $10.82$\,m/s within half a second.
+
+\subsection{COTS ESP32-S3 Sensor Suite and Operating Envelope}
+Every controller evaluation runs inside the noisy synthetic measurement pipeline parameterized by \texttt{configs/sensors/\allowbreak cots\_esp32s3\_suite.json} (Table~\ref{tab:sensors}), ensuring policies are never granted unrealistic noiseless state feedback. The simulation enforces hard envelope termination bounds defined in \texttt{configs/aircraft/rev8\_22.json}: altitude above ground level (AGL) $\in [15.0, 3000.0]$\,m, $|\phi| \le 45.0^\circ$ ($0.7854$\,rad), $|\theta| \le 25.0^\circ$ ($0.4363$\,rad), true airspeed $\text{TAS} \in [8.0, 16.0]$\,m/s (\texttt{min\_tas} / \texttt{max\_tas}), angular rates $\le 2.0$\,rad/s, cross-track error $|\text{CT}| \le 100.0$\,m, and altitude deviation $|\Delta h| \le 30.0$\,m. Any exceedance immediately sets \texttt{terminated = True} and applies the $-1000.0$ envelope-violation penalty.
+
+\begin{table}[t]
+\centering
+\caption{Datasheet-Grounded COTS Sensor Suite (\texttt{cots\_esp32s3\_v1})}
+\label{tab:sensors}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Sensor / Module & Rate & Noise / RMS & Bias / Tolerance \\
+\midrule
+ICM-42688-P Gyro & 50\,Hz & $0.0028^\circ$/s/$\sqrt{\text{Hz}}$ & $\pm 0.5^\circ$/s ZRO, 0.5\% scale \\
+ICM-42688-P Accel & 50\,Hz & $70\,\mu\text{g}/\sqrt{\text{Hz}}$ & $\pm 0.02$\,g zero-$g$, 16-bit \\
+BMP390 Barometer & 50\,Hz & $0.02$\,Pa RMS & $\pm 3.0$\,Pa ($12.01$\,Pa/m) \\
+SDP33 Pitot Tube & 50\,Hz & $0.02$\,Pa floor & $\pm 1500$\,Pa FSR, 3\% span \\
+u-blox MAX-M10S & 10\,Hz & $1.5$\,m horiz.\ CEP & $0.05$\,m/s vel.\ median \\
+RM3100 AHRS Eff. & 50\,Hz & $0.15^\circ$ att / $0.25^\circ$ hdg & $0.5^\circ$ att / $1.0^\circ$ hdg tol. \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Empirical 2212-Class Motor and UIUC Propeller Cross-Validation}
+
+A recurring vulnerability in UAV simulation papers is relying on unverified manufacturer or momentum-theory propulsion tables that misstate thrust lapse with forward airspeed. REV8's JSBSim propulsion model (\texttt{EstimatedPropulsionMap}) anchors on \texttt{uav\_rev7\_propulsion.json} static 3S points ($0.5 \to 2.059$\,N / $19.98$\,W; $0.75 \to 4.119$\,N / $57.72$\,W; $1.0 \to 6.669$\,N / $111.0$\,W per motor), derated by a conservative $0.8\times$ lower factor ($5.335$\,N/motor, $10.67$\,N twin static thrust, $(T/W)_0 = 0.495$ on \texttt{rev8\_22}). Airspeed thrust lapse scales these static anchors using interpolated points from an \texttt{APC 10x4.5MR} computed performance table ($C_{T0} = 0.1076$, zero-thrust advance ratio $J_0 = 0.5879$).
+
+\begin{table*}[t]
+\centering
+\caption{Empirical 10-Inch Propeller Matching on REV8 ($2.2$\,kg) at Nominal Cruise ($11.0$\,m/s, $200$\,m MSL, 3S 5\,Ah $85\%$ Usable $= 47.18$\,Wh)}
+\label{tab:propulsion_match}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Propeller Designation & Source & Peak $\eta$ & Static $C_{T0}$ & Cruise RPM & Elec.\ Power (W) & 3S 5\,Ah End.\ (min) & 3S Climb Cap (m/s) \\
+\midrule
+APC 10x4.5MR (Sim Ref) & APC 7000 RPM Sim & 0.612 & 0.1076 & 4956 & 33.0 & 85.7 & +3.08 \\
+APC 10x5E (Thin Elec) & UIUC (6710 RPM) & 0.665 & 0.0994 & 4470 & 24.3 & 116.5 & +3.71 \\
+APC 10x4.7SF (Slow Flyer) & UIUC (6513 RPM) & 0.656 & 0.1299 & 4374 & 33.3 & 84.9 & +4.61 \\
+Aeronaut CAM 10x5 (Fold) & UIUC (6052 RPM) & 0.680 & 0.0958 & 4680 & 26.9 & 105.0 & +3.16 \\
+APC 10x5 Sport & UIUC (6309 RPM) & 0.634 & 0.1061 & 4320 & 25.8 & 109.5 & +3.94 \\
+Master Airscrew 10x5 & UIUC (6517 RPM) & 0.535 & 0.1021 & 4278 & 35.6 & 79.6 & +3.78 \\
+GWS 10x4.7SF & UIUC (5015 RPM) & 0.600 & 0.1374 & 4632 & 39.8 & 71.2 & +4.30 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.84\textwidth]{../figures/rev8_paper/fig2_rev8_propulsion_empirical.pdf}
+    \caption{Empirical propulsion cross-validation: (a) UIUC wind-tunnel thrust coefficient $C_T(J)$ lapse vs.\ the steeper \texttt{APC 10x4.5MR} simulator reference across the $11$\,m/s cruise band; (b) propulsive efficiency $\eta(J)$; (c) commercial 2212/2213/2216 static dynamometer bench curves scaled to twin-motor installation; and (d) polar-matched 3S 5\,Ah endurance envelope vs.\ cruise airspeed.}
+    \label{fig:prop_empirical}
+\end{figure*}
+
+To assess how faithfully this model reflects physical hardware, we parsed $104$ raw UIUC Volume-1 and Volume-3 propeller wind-tunnel/static data files~\cite{brandt2011uiuc} alongside three commercial brushless dynamometer test sheets (Fig.~\ref{fig:prop_empirical}):
+\begin{itemize}
+    \item \textbf{EMAX MT2213 935\,KV ($1045$, 3S $11.1$\,V)~\cite{emax_mt2213}:} Draws $1.1$\,A / $130$\,gf ($2{,}940$\,RPM, $11.8$\,g/W) at low throttle up to $9.5$\,A / $640$\,gf ($105.5$\,W, $6{,}530$\,RPM, $6.1$\,g/W) at peak, delivering $12.55$\,N twin static thrust ($(T/W)_0 = 0.582$ on \texttt{rev8\_22}).
+    \item \textbf{SunnySky X2212 980\,KV (APC $1047$, 3S $11.1$\,V)~\cite{sunnysky_x2212}:} Produces up to $870$\,gf per motor at $13.2$\,A ($146.5$\,W, $7{,}100$\,RPM, $5.93$\,g/W), delivering $17.06$\,N twin static thrust ($(T/W)_0 = 0.791$).
+    \item \textbf{T-Motor AIR2216-II 920\,KV (T1045, 4S $16.0$\,V)~\cite{tmotor_air2216}:} Scales to $1{,}332$\,gf per motor at $16.37$\,A ($260$\,W, $9{,}857$\,RPM), exceeding $(T/W)_0 = 1.21$ twin—demonstrating ample upgrade headroom should heavier payloads or vertical climbouts be required.
+\end{itemize}
+
+Figure~\ref{fig:prop_empirical}(a--b) overlays measured UIUC $C_T(J)$ and $\eta(J)$ polars against the simulator reference. Two systematic biases emerge. First, the simulator's $0.8\times$ derated static curve ($10.67$\,N twin) under-predicts physical 3S hardware by $15\%$--$37\%$ (Fig.~\ref{fig:prop_empirical}c), ensuring controllers cleared in JSBSim retain comfortable real-world thrust reserve. Second, the \texttt{APC 10x4.5MR} reference hits zero thrust prematurely at $J_0 = 0.5879$, whereas physical fixed-wing propellers such as \texttt{APC 10x5E} remain thrust-positive past $J_0 > 0.67$ (and achieve substantially higher cruise efficiency). Consequently, matching shaft equilibrium directly against \texttt{models/rev8/full.polar} at $11.0$\,m/s ($200$\,m MSL, combined motor-ESC efficiency $\eta_{\text{m,esc}} = 0.78$, $47.18$\,Wh usable energy, Table~\ref{tab:propulsion_match}) predicts only $24.3$--$39.8$\,W ideal steady electrical draw—far below JSBSim's $148.74$\,W trim—because JSBSim couples the conservative $0.8\times$ static factor with steep advance-ratio lapse. Practically, swapping slow-flyer blades (\texttt{APC 10x4.7SF}, $84.9$\,min) for thin-electric (\texttt{APC 10x5E}, $\eta_{\max} = 0.665$, $116.5$\,min, $+35.9\%$ over sim ref) or folding carbon blades (\texttt{Aeronaut CAM 10x5}, peak $\eta = 0.680$, $105.0$\,min, $+22.5\%$) yields major endurance gains—with folding blades simultaneously enabling safe prop-off belly recovery (Section~X).
+
+\section{Neural Policy, Curriculum, and Full 3.10M Convergence}
+
+\subsection{Observation Schema and Actor Architecture}
+The \texttt{rev8-44x5-v2} interface maps a $44$-float observation vector $\mathbf{o}_t \in [-5, 5]^{44}$ through a compact two-hidden-layer \texttt{[64, 64]} $\tanh$ multilayer perceptron (\texttt{ClippedActorMLP}, orthogonal initialization, $7{,}365$ trainable actor parameters) directly into $[-1, 1]^5$. Output layer biases initialize to $[0, -0.6444, 0, +0.6562, 0]$, centering the untrained policy squarely at $11.0$\,m/s straight-and-level trim. Note a minor metadata discrepancy discovered during auditing: \texttt{configs/aircraft/rev8\_22.json} still lists \texttt{policy\_schema: "rev8-40x5-v1"}, which is overridden at training runtime by \texttt{configs/environment/\allowbreak rev8\_altitude.json} (\texttt{observation\_schema: "rev8-44x5-v2"}).
+
+\begin{table}[t]
+\centering
+\caption{Key Observation Channels (\texttt{rev8-44x5-v2}, Clipped to $[-5,5]$)}
+\label{tab:obs_schema}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+Indices & Feature Group & Scaling / Physical Role \\
+\midrule
+\texttt{obs[0..7]} & Attitude \& body rates & $\phi,\theta, p, q, r$, slip/load cues \\
+\texttt{obs[8]} & Airspeed error & $(V_{\text{ias}} - V_{\text{ref}})/1.0$\,m/s ($15\times$ tight) \\
+\texttt{obs[10]} & Altitude error & $(h_{\text{ref}} - h)/5.0$\,m \\
+\texttt{obs[14..15]} & Course error $\sin/\cos$ & $\sin e_\chi,\, \cos e_\chi$ (wrap-free) \\
+\texttt{obs[16..17]} & Attitude ref deltas & $\Delta\phi / (\pi/2),\, \Delta\theta / (\pi/4)$ \\
+\texttt{obs[18]} & Cross-track error & $e_{\text{ct}} / 10.0$\,m \\
+\texttt{obs[19]} & Path curvature & $\kappa(s) \cdot 45.0$ \\
+\texttt{obs[26,27,29]} & Mode flags & \texttt{track}, \texttt{alt}, \texttt{wp} active booleans \\
+\texttt{obs[30..38]} & WGS84 lookahead & $1, 2, 4$\,s path previews (9-D) \\
+\texttt{obs[39]} & Prev.\ differential & $u_{\text{diff},t-1}$ (rate smoothing) \\
+\texttt{obs[40..43]} & Vertical / TECS & $\dot{h}_{\text{ref}}$, $\dot{h}_{\text{err}}$, $11\cdot\text{grad}_{8\text{s}}$, $E_{\text{err}}/5$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Table~\ref{tab:obs_schema} highlights the observation scaling decisions that govern closed-loop behavior. Two scalings prove especially consequential in later sections: (1) dividing IAS error by $1.0$\,m/s—$15\times$ tighter than conventional general-aviation schemas—gives sharp airspeed regulation in calm air but directly amplifies Pitot pressure jitter into actuator slew (Section~IX); and (2) appending vertical/TECS cues (\texttt{obs[40..43]}, with $\dot{h}_{\text{ref}}$ clamped to $[-1.19, +0.60]$\,m/s) enables smooth predictive climb/descent transitions without overshoot.
+
+\subsection{PPO Hyperparameters, Reward Shaping, and Curriculum}
+Training in \texttt{experiments/runs/\allowbreak rev8\_altitude\_s81} ran PPO~\cite{schulman2017ppo} (\texttt{seed=81}) across $16$ parallel \texttt{SubprocVecEnv} workers with separate \texttt{[64, 64]} $\tanh$ actor and critic networks, \texttt{log\_std\_init = -2.0}, \texttt{learning\_rate = 1e-4}, \texttt{n\_steps = 1024}, \texttt{batch\_size = 512}, \texttt{n\_epochs = 6}, $\gamma = 0.9993$, $\lambda_{\text{GAE}} = 0.995$, \texttt{clip\_range = 0.2}, \texttt{ent\_coef = 0.0002}, \texttt{vf\_coef = 0.5}, \texttt{max\_grad\_norm = 0.5}, normalized rewards clipped to $\pm 10.0$, and deterministic validation every \texttt{49,152} steps over $12$ held-out seeds (\texttt{8101..8112}).
+
+The bounded tracking reward (\texttt{reward\_version: "rev8-altitude-2"}) balances lateral, vertical, energy, and actuator objectives: \texttt{alt\_tracking = 3.5} ($2.0$\,m scale), \texttt{alt\_recovery = 2.0} ($8$\,s horizon), \texttt{cross\_track = 2.0} ($5.0$\,m scale), \texttt{track\_direction = 2.0} ($0.17$\,rad scale), \texttt{ias\_tracking = 1.5} ($0.5$\,m/s scale), \texttt{safe\_bank\_margin = 1.5} ($25^\circ$ soft bank limit), \texttt{saturation = 1.5}, \texttt{att\_tracking = 1.0}, \texttt{tecs\_energy = 0.8} ($3.0$\,m scale), \texttt{tecs\_balance = 0.6} ($3.0$\,m scale), \texttt{alive\_bonus = 0.25}, \texttt{along\_track\_progress = 0.25}, \texttt{rate\_damping = 0.25}, \texttt{sideslip\_damping = 0.25}, \texttt{lat\_accel\_damping = 0.2}, \texttt{imbalance = 0.18}, \texttt{ctrl\_slew = 0.05}, \texttt{power = 0.04}, and \texttt{ctrl\_effort = 0.01}, plus \texttt{+5.0} waypoint acceptance, \texttt{+20.0} route completion, and \texttt{-1000.0} envelope violation penalties.
+
+\begin{figure*}[t]
+    \centering
+    \resizebox{0.93\textwidth}{!}{\input{diagrams/rev8_curriculum_lifecycle.tex}}
+    \caption{Eleven-stage \texttt{rev8\_altitude\_s81} curriculum progression requiring two consecutive validation passes per gate, the agile research branch fork (\texttt{A1--A9} from \texttt{S4A} at $1.43$\,M steps), \texttt{esp-ppq} quantization export to ESP32-S3, and the standalone terminal $T_1/L_1$ envelope boundary.}
+    \label{fig:curriculum}
+\end{figure*}
+
+Figure~\ref{fig:curriculum} maps the 11-stage progression. Starting from attitude stabilization (\texttt{S1}), the curriculum introduces straight tracking (\texttt{S2a}), $1.5$\,m/s steady wind (\texttt{S2b}), level altitude/IAS holding (\texttt{S3}), $\pm 60$\,m vertical ramps (\texttt{S4A}), step captures (\texttt{S4B}), combined 3-D maneuvers (\texttt{S4\_combined}), coordinated turns (\texttt{S5}), geometric paths with $R \in [80, 155]$\,m (\texttt{S6}), $2$--$14$\,km WGS84 waypoint missions (\texttt{S7\_waypoints}), and finally $15$--$30$\,km long-haul routes (\texttt{S8\_long}). Promotion requires two consecutive passing validations ($\ge 196{,}608$ steps per phase).
+
+Crucially, auditing \texttt{configs/environment/\allowbreak rev8\_altitude.json} alongside \texttt{configs/training/\allowbreak rev8\_altitude.json} uncovers why the policy never experienced atmospheric gusts during training: \emph{every single stage} (\texttt{S1}--\texttt{S8\_long}) explicitly sets \texttt{"allow\_gusts": false}, and the training manifest sets \texttt{"gust\_gate\_stages": []}—even though valid \texttt{"gust\_bounds"} ($2.0$--$6.0$\,m/s horizontal, $\pm 2.5$\,m/s vertical, $2.0$--$6.0$\,s duration, onset $\ge 5.0$\,s) are already defined in the environment JSON. Section~VII quantifies the exact operational cost of this omission.
+
+\subsection{Complete 0--3.10M Convergence Across All 63 Checkpoints}
+Because the repository's pre-rendered \texttt{rewards.png} plot stalled at step $442{,}368$, we extracted metrics and step-level reward decompositions across all $63$ compressed \texttt{validation\_*.json.gz} archives up to $3{,}096{,}576$ transitions (Fig.~\ref{fig:curriculum_3m}). The run passed $10$ curriculum gates sequentially: \texttt{S1} ($245{,}760$), \texttt{S2a} ($688{,}128$), \texttt{S2b} ($933{,}888$), \texttt{S3} ($1{,}179{,}648$), \texttt{S4A} ($1{,}425{,}408$), \texttt{S4B} ($1{,}671{,}168$), \texttt{S4\_combined} ($1{,}916{,}928$), \texttt{S5} ($2{,}162{,}688$), \texttt{S6} ($2{,}408{,}448$), and \texttt{S7} ($2{,}850{,}816$).
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.84\textwidth]{../figures/rev8_paper/fig3_rev8_curriculum_and_reward_3m.pdf}
+    \caption{Complete $0 \to 3.10$\,M transition learning history across all $63$ compressed validation checkpoints: (a) survival and waypoint-completion rates with stage promotions; (b) cross-track, altitude, and airspeed RMS collapse against promotion gates; (c) positive tracking reward components; and (d) TECS energy, balance, power, sideslip, and actuator-rate penalties showing the transient \texttt{S4A}/\texttt{S4} ramp-entry dip.}
+    \label{fig:curriculum_3m}
+\end{figure*}
+
+Two dynamic patterns stand out in Fig.~\ref{fig:curriculum_3m}. First, transient dips in route completion around $2.4$--$2.7$\,M steps (panel~a) reflect the abrupt difficulty jump from procedural geometric loops (\texttt{S6}) to multi-family $2$--$14$\,km WGS84 missions (\texttt{S7}) with randomized vertical gradients, recovering cleanly to $100\%$ before \texttt{S8\_long} promotion. Second, the sharp negative spike in TECS energy and balance penalties near $0.95$--$1.4$\,M steps (panel~d) corresponds to initial exposure to altitude-step and ramp transitions before the actor learns to coordinate pitch and throttle simultaneously. At step $2{,}899{,}968$ (\texttt{PPO\_s81\_best}), \texttt{S8\_long} mean return peaked at $957{,}600.04$, and at the final checkpoint $3{,}096{,}576$ (\texttt{PPO\_s81\_latest}), all $12/12$ validation seeds achieved $100\%$ survival and completion with $4.767$\,m CT RMS, $0.507$\,m Alt RMS, $0.146$\,m/s IAS RMS, $0.0667$\,m/s VS RMS, $0.433$\,m mean final altitude offset, and $0.0$ surface saturation. Separately, the \texttt{rev8\_agile\_faculty} pilot forked from \texttt{S4A} ($1{,}425{,}408$ steps) trained $16{,}384$ steps under expanded kinetic burst bounds ($[+1.45, -2.30]$\,m/s vs.\ steady $[+0.60, -1.19]$\,m/s).
+
+\section{Experimental Protocol and Nominal/Vertical Benchmarks}
+
+\subsection{Controllers, Fair Sensor Boundary, and Parallel Execution}
+To avoid reporting cherry-picked comparisons, we built \texttt{REV8CascadedPID} (\texttt{scripts/paper/pid\_rev8.py}), whose \texttt{compute\_action\_from\_obs(obs, meas)} method reads \emph{strictly} the same noisy observation vector and \texttt{SensorMeasurement} structure seen by the PPO actor—zero access to ground-truth JSBSim states or analytic route structs. The tuned lateral bank law implements nonlinear $L_1$-style curvature feedforward:
+\begin{equation}
+\begin{aligned}
+    \phi_{\text{cmd}} = \operatorname{clip}\!\Big(&\arctan\!\left(\tfrac{V_g^2 \kappa}{9.81}\right) + 1.25\,e_\chi \\
+    &- 0.017\,e_{\text{ct}},\; -0.44,\; 0.44\Big),
+\end{aligned}
+\end{equation}
+paired with aileron inner loop $u_{\text{ail}} = 1.5(\phi_{\text{cmd}} - \phi) - 0.27p$, elevator loop $u_{\text{elev}} = u_{\text{elev,trim}} + 2.0(\theta - \theta_{\text{cmd}}) + 0.4q$, and rudder yaw damper $u_{\text{rud}} = 0.18r$. In the vertical-rate variant (\texttt{PID\_L1}), $\theta_{\text{cmd}}$ and throttle incorporate climb-rate feedforward ($\dot{h}_{\text{ref}}$), integral terms ($k_{i,h} = 0.00032$ clamped to $\pm 0.16$; $k_{i,V} = 0.001$ clamped to $\pm 0.30$), and bank-angle energy compensation ($0.23\phi^2$ pitch, $0.42\phi^2$ throttle). Variant \texttt{PID\_L1\_diff} adds a differential-thrust lateral-acceleration and yaw-rate damper ($u_{\text{diff}} = -0.25\,a_y + 0.125\,r$), while \texttt{PID\_L1\_legacy} replaces vertical-rate tracking with position-only altitude feedback ($\theta_{\text{cmd}} = \theta_{\text{trim}} + \operatorname{clip}(0.014 e_h - 0.022 \dot{h}, \pm 0.075)$) to mirror legacy autopilot designs.
+
+All independent evaluation tasks were flattened longest-horizon-first across single-threaded spawned CPU workers (\texttt{OMP/MKL/OPENBLAS/NUMEXPR = 1}, \texttt{torch.set\_num\_threads(1)}) and deterministically sorted before serialization. The primary battery (\texttt{benchmarks.json}) executes $225$ held-out episodes across eight suites; a targeted follow-up battery (\texttt{stress\_traces\_full.json}) executes $100$ additional runs capturing $28$-channel ($10$\,Hz) telemetry across steady crosswinds, multi-gust trains, and all symmetric left/right OEI cases.
+
+\begin{table*}[t]
+\centering
+\caption{Closed-Loop Stress-Test Benchmarks on REV8 (\texttt{benchmarks.json}, $225$ Episodes; Note \texttt{S4A} Sets \texttt{wp\_active=False})}
+\label{tab:benchmarks}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llccccccc@{}}
+\toprule
+Suite / Condition & Controller & $N$ & Surv. & Comp. & CT RMS (m) & Alt RMS (m) & IAS RMS (m/s) & Roll RMSE ($^\circ$) \\
+\midrule
+S8\_long (15--30 km) & \texttt{PID\_L1} & 8 & 100.0\% & 100.0\% & 3.60 & 0.31 & 0.107 & 4.94 \\
+S8\_long (15--30 km) & \texttt{PPO\_s81\_best} & 8 & 100.0\% & 100.0\% & 6.81 & 0.55 & 0.104 & 5.25 \\
+S8\_long (15--30 km) & \texttt{PPO\_s81\_latest} & 8 & 100.0\% & 100.0\% & 5.38 & 0.54 & 0.155 & 5.26 \\
+\midrule
+S7\_waypoints (2--14 km) & \texttt{PID\_L1} & 16 & 100.0\% & 100.0\% & 3.63 & 0.54 & 0.100 & 4.58 \\
+S7\_waypoints (2--14 km) & \texttt{PID\_L1\_diff} & 16 & 100.0\% & 100.0\% & 3.78 & 0.54 & 0.100 & 4.52 \\
+S7\_waypoints (2--14 km) & \texttt{PPO\_s81\_latest} & 16 & 100.0\% & 100.0\% & 5.42 & 0.58 & 0.151 & 4.97 \\
+\midrule
+45$^\circ$--60$^\circ$ Capture Offset & \texttt{PID\_L1} & 8 & 100.0\% & 100.0\% & 5.28 & 0.46 & 0.097 & 5.20 \\
+45$^\circ$--60$^\circ$ Capture Offset & \texttt{PPO\_agile\_faculty} & 8 & 100.0\% & 100.0\% & 6.11 & 0.76 & 0.193 & 6.31 \\
+45$^\circ$--60$^\circ$ Capture Offset & \texttt{PPO\_s81\_latest} & 8 & 100.0\% & 100.0\% & 6.75 & 0.57 & 0.207 & 6.47 \\
+\midrule
+Vertical Step Targets (180--220 m) & \texttt{PID\_L1} & 3 & 100.0\% & 100.0\% & 0.47 & 0.33 & 0.077 & 0.34 \\
+Vertical Step Targets (180--220 m) & \texttt{PID\_L1\_legacy} & 3 & 100.0\% & 100.0\% & 0.47 & 2.28 & 0.212 & 0.34 \\
+Vertical Step Targets (180--220 m) & \texttt{PPO\_agile\_faculty} & 3 & 100.0\% & 100.0\% & 1.61 & 0.33 & 0.148 & 0.50 \\
+Vertical Step Targets (180--220 m) & \texttt{PPO\_s81\_best} & 3 & 100.0\% & 100.0\% & 6.30 & 0.32 & 0.196 & 1.00 \\
+Vertical Step Targets (180--220 m) & \texttt{PPO\_s81\_latest} & 3 & 100.0\% & 100.0\% & 7.88 & 0.49 & 0.284 & 1.33 \\
+\midrule
+S4A Ramps ($\pm 20$--$60$ m)* & \texttt{PID\_L1} & 6 & 100.0\% & 0.0\%* & 0.30 & 0.46 & 0.065 & 0.35 \\
+S4A Ramps ($\pm 20$--$60$ m)* & \texttt{PPO\_agile\_faculty} & 6 & 100.0\% & 0.0\%* & 3.80 & 0.87 & 0.145 & 0.50 \\
+S4A Ramps ($\pm 20$--$60$ m)* & \texttt{PPO\_s81\_latest} & 6 & 100.0\% & 0.0\%* & 10.76 & 0.76 & 0.347 & 0.96 \\
+\midrule
+Mass Gen.\ (\texttt{rev8\_20}) & \texttt{PID\_L1} & 8 & 100.0\% & 100.0\% & 3.49 & 0.51 & 0.112 & 4.63 \\
+Mass Gen.\ (\texttt{rev8\_22}) & \texttt{PID\_L1} & 8 & 100.0\% & 100.0\% & 3.54 & 0.50 & 0.113 & 4.63 \\
+Mass Gen.\ (\texttt{rev8\_24}) & \texttt{PID\_L1} & 8 & 100.0\% & 100.0\% & 3.60 & 0.50 & 0.113 & 4.62 \\
+Mass Gen.\ (\texttt{rev8\_20}) & \texttt{PPO\_s81\_latest} & 8 & 100.0\% & 100.0\% & 5.53 & 1.12 & 0.222 & 5.16 \\
+Mass Gen.\ (\texttt{rev8\_22}) & \texttt{PPO\_s81\_latest} & 8 & 100.0\% & 100.0\% & 5.40 & 0.59 & 0.199 & 5.14 \\
+Mass Gen.\ (\texttt{rev8\_24}) & \texttt{PPO\_s81\_latest} & 8 & 100.0\% & 87.5\% & 6.01 & 0.50 & 0.181 & 4.97 \\
+\midrule
+Gust (\texttt{mild\_2p5}) & \texttt{PID\_L1} & 4 & 100.0\% & 100.0\% & 3.29 & 0.58 & 0.140 & 4.57 \\
+Gust (\texttt{mod\_4p5}) & \texttt{PID\_L1} & 4 & 100.0\% & 100.0\% & 3.24 & 0.70 & 0.256 & 4.56 \\
+Gust (\texttt{sev\_6p0}) & \texttt{PID\_L1} & 4 & 100.0\% & 100.0\% & 3.24 & 0.79 & 0.227 & 4.67 \\
+Gust (\texttt{mild\_2p5}) & \texttt{PPO\_s81\_latest} & 4 & 100.0\% & 100.0\% & 5.30 & 0.74 & 0.283 & 4.68 \\
+Gust (\texttt{mod\_4p5}) & \texttt{PPO\_s81\_latest} & 4 & 100.0\% & 100.0\% & 5.79 & 0.81 & 0.384 & 4.92 \\
+Gust (\texttt{sev\_6p0}) & \texttt{PPO\_s81\_latest} & 4 & 75.0\% & 75.0\% & 6.24 & 0.90 & 0.402 & 4.06 \\
+\midrule
+OEI (\texttt{left\_persistent}) & \texttt{PID\_L1} & 2 & 100.0\% & 100.0\% & 5.73 & 0.39 & 0.587 & 8.59 \\
+OEI (\texttt{left\_transient\_15s}) & \texttt{PID\_L1} & 2 & 100.0\% & 100.0\% & 4.45 & 0.37 & 0.062 & 5.53 \\
+OEI (\texttt{right\_persistent}) & \texttt{PID\_L1} & 2 & 50.0\% & 50.0\% & 13.54 & 5.79 & 0.898 & 4.77 \\
+OEI (\texttt{right\_transient\_15s}) & \texttt{PID\_L1} & 2 & 100.0\% & 100.0\% & 4.61 & 0.35 & 0.070 & 5.45 \\
+OEI (\texttt{left\_persistent}) & \texttt{PID\_L1\_diff} & 2 & 100.0\% & 100.0\% & 5.73 & 0.39 & 0.587 & 8.59 \\
+OEI (\texttt{left\_transient\_15s}) & \texttt{PID\_L1\_diff} & 2 & 100.0\% & 100.0\% & 4.57 & 0.37 & 0.063 & 5.47 \\
+OEI (\texttt{right\_persistent}) & \texttt{PID\_L1\_diff} & 2 & 50.0\% & 50.0\% & 13.54 & 5.78 & 0.898 & 4.77 \\
+OEI (\texttt{right\_transient\_15s}) & \texttt{PID\_L1\_diff} & 2 & 100.0\% & 100.0\% & 4.73 & 0.36 & 0.072 & 5.39 \\
+OEI (\texttt{left\_persistent}) & \texttt{PPO\_s81\_latest} & 2 & 50.0\% & 0.0\% & 36.56 & 3.38 & 0.822 & 9.54 \\
+OEI (\texttt{left\_transient\_15s}) & \texttt{PPO\_s81\_latest} & 2 & 100.0\% & 100.0\% & 4.84 & 0.52 & 0.178 & 5.47 \\
+OEI (\texttt{right\_persistent}) & \texttt{PPO\_s81\_latest} & 2 & 50.0\% & 50.0\% & 17.61 & 5.83 & 1.189 & 4.77 \\
+OEI (\texttt{right\_transient\_15s}) & \texttt{PPO\_s81\_latest} & 2 & 100.0\% & 100.0\% & 4.90 & 0.50 & 0.171 & 5.43 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Nominal WGS84 Routes and Vertical Step/Ramp Fidelity}
+Across Table~\ref{tab:benchmarks} and Fig.~\ref{fig:wgs84}, both \texttt{PPO\_s81\_latest} and tuned \texttt{PID\_L1} achieve $100\%$ survival and route completion on all $8$ held-out \texttt{S8\_long} ($15$--$30$\,km) and $16$ \texttt{S7\_waypoints} ($2$--$14$\,km) missions. Between PPO checkpoints, the final $3.10$\,M model reduces \texttt{S8\_long} cross-track RMS by $21.0\%$ relative to the peak-return $2.90$\,M checkpoint ($5.38$\,m vs.\ $6.81$\,m), indicating continued lateral refinement even after return plateaued. Because the analytical guidance supplies exact curvature $\kappa(s)$ directly in \texttt{obs[19]}, tuned \texttt{PID\_L1} maintains tighter overall steady cross-track ($3.60$\,m on \texttt{S8\_long}, $3.63$\,m on \texttt{S7}), notably dominating abrupt cornering families such as \texttt{slalom} ($1.54$\,m vs.\ $6.69$\,m, Fig.~\ref{fig:wgs84}d). Conversely, PPO tracks continuous-curvature \texttt{spiral} ($5.10$\,m vs.\ $6.74$\,m) and \texttt{figure8} ($4.99$\,m vs.\ $5.59$\,m) paths more closely than \texttt{PID\_L1}, illustrating how a learned policy optimizes lookahead previews (\texttt{obs[30..38]}) across sustained banked climbs. Adding differential damping in \texttt{PID\_L1\_diff} reduces \texttt{S7} sideslip slightly with negligible cross-track change ($3.78$\,m vs.\ $3.63$\,m).
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.84\textwidth]{../figures/rev8_paper/fig4_rev8_closed_loop_wgs84.pdf}
+    \caption{Closed-loop WGS84 tracking and vertical fidelity: (a) $15$--$30$\,km \texttt{S8\_long} slalom plan view; (b) multi-lap helical spiral track; (c) $+20$\,m step-climb vertical response ($200 \to 220$\,m MSL) comparing \texttt{PPO 3.10M}, vertical-rate \texttt{PID\_L1}, and position-only \texttt{PID\_L1\_legacy}; and (d) \texttt{S7\_waypoints} cross-track RMS across all eight route families.}
+    \label{fig:wgs84}
+\end{figure*}
+
+Figure~\ref{fig:wgs84}(c) demonstrates why vertical-rate guidance matters: on the $200 \to 220$\,m step climb, legacy position-only \texttt{PID\_L1\_legacy} lags heavily ($3.485$\,m RMS; $2.28$\,m three-target mean across $180, 200, 220$\,m), whereas \texttt{PPO\_s81\_latest} tracks the clamped climb ramp to $0.256$\,m RMS ($-92.7\%$ vs.\ legacy) and vertical-rate \texttt{PID\_L1} achieves $0.529$\,m ($0.33$\,m three-target mean). Note an important metric clarification for Table~\ref{tab:benchmarks}: \texttt{S4A Ramps} ($\pm 20$--$60$\,m) report $0.0\%$ waypoint completion \emph{not} because of failures, but because \texttt{S4A\_vertical} disables waypoints (\texttt{wp\_active = False}); every controller achieved $100.0\%$ survival with $0.46$--$0.87$\,m Alt RMS. Notice also that \texttt{PPO\_s81\_latest} drifts further laterally ($10.76$\,m CT RMS) during steep $\pm 60$\,m descents/climbs than \texttt{PPO\_agile\_faculty} ($3.80$\,m) or \texttt{PID\_L1} ($0.30$\,m), highlighting minor lateral-vertical cross-coupling in the uncoupled-rate MLP.
+
+\subsection{Zero-Shot Payload Mass and Large-Offset Capture}
+Figure~\ref{fig:mass_capture} evaluates two off-nominal structural perturbations never seen in the fixed $2.2$\,kg training plant: payload mass shifts ($2.0$ and $2.4$\,kg) and aggressive initial capture offsets ($45^\circ$--$60^\circ$ heading, $25$--$30$\,m cross-track). \texttt{PPO\_s81\_latest} survives $100\%$ of all $24$ mass-shift runs and $100\%$ of all $8$ large-offset captures, maintaining $5.53$\,m CT RMS on \texttt{rev8\_20} ($1.12$\,m Alt RMS due to slightly faster excess climb sensitivity) and $6.01$\,m CT RMS on \texttt{rev8\_24} ($0.50$\,m Alt RMS). The single non-completed \texttt{rev8\_24} trial (\texttt{rev8\_24\_spiral}, $87.5\%$ completion) incurred \emph{zero} envelope violations (\texttt{survived = True}, \texttt{CT RMS = 10.04 m}) and simply missed the $12$\,m waypoint acceptance cylinder within the episode duration on the heavier spiral turn. On $45^\circ$--$60^\circ$ capture offsets, \texttt{PPO\_agile\_faculty} ($6.11$\,m CT) recovers slightly tighter laterally than \texttt{PPO\_s81\_latest} ($6.75$\,m CT), while \texttt{PID\_L1} leads both ($5.28$\,m CT, $0.46$\,m Alt).
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.84\textwidth]{../figures/rev8_paper/fig9_rev8_mass_and_capture.pdf}
+    \caption{Off-nominal generalization without retraining: (a) zero-shot payload mass/inertia shifts across \texttt{rev8\_20} ($2.0$\,kg), nominal \texttt{rev8\_22} ($2.2$\,kg), and \texttt{rev8\_24} ($2.4$\,kg, $87.5\%$ completion due to one \texttt{spiral} timeout with zero violations); and (b) recovery from $45^\circ$--$60^\circ$ heading and $25$--$30$\,m cross-track initialization errors ($100\%$ survival for all controllers).}
+    \label{fig:mass_capture}
+\end{figure*}
+
+\section{Discrete 1-Cosine Gusts and Steady Crosswind Generalization}
+
+Because the training pipeline left \texttt{allow\_gusts = false} across every curriculum stage, we explicitly stressed the controllers out-of-distribution using smooth discrete $1-\cos$ pulses implemented in \texttt{src/envs/wind.py}:
+\begin{equation}
+\begin{aligned}
+    \mathbf{w}(t) &= \mathbf{w}_{\text{steady}} \\
+    &\quad + \sum_k \tfrac{\mathbf{A}_k}{2}\!\left[1 - \cos\!\left(\tfrac{2\pi(t - t_{0,k})}{T_k}\right)\right] \mathbb{I}_{[t_{0,k},\, t_{0,k}+T_k]}(t),
+\end{aligned}
+\end{equation}
+spanning \texttt{mild\_2p5} ($2.0$\,m/s steady $+$ two $2.5$\,m/s, $\pm 1.0$\,m/s vertical pulses), \texttt{mod\_4p5} ($2.5$\,m/s steady $+$ two $4.5$\,m/s, $\pm 2.0$\,m/s vertical pulses), \texttt{sev\_6p0} ($3.0$\,m/s East steady $+$ a $6.0$\,m/s East, $-2.5$\,m/s updraft at $25$--$30$\,s and a $6.0$\,m/s SW [$225^\circ$], $+2.5$\,m/s downdraft at $75$--$80$\,s), and a severe four-pulse train \texttt{multi\_4p} ($3.5$\,m/s East steady $+$ four $5.0$--$6.0$\,m/s directional gusts with $\pm 2.0$--$2.5$\,m/s vertical components at $t = 20, 45, 70, 95$\,s). Table~\ref{tab:gust_crosswind} aggregates the expanded controller comparison from \texttt{stress\_traces\_full.json}.
+
+\begin{table}[t]
+\centering
+\caption{Expanded Severe-Gust and Multi-Gust Comparison ($N=4$: \texttt{transit}, \texttt{slalom}, \texttt{orbit}, \texttt{spiral})}
+\label{tab:gust_crosswind}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Profile & Controller & Surv. & Comp. & CT (m) & Alt (m) & Min IAS \\
+\midrule
+\texttt{sev\_6p0} & \texttt{PID\_L1} & 100.0\% & 100.0\% & 3.24 & 0.79 & 8.11 \\
+\texttt{sev\_6p0} & \texttt{PID\_L1\_diff} & 100.0\% & 100.0\% & 3.30 & 0.79 & 8.11 \\
+\texttt{sev\_6p0} & \texttt{PPO\_agile\_faculty} & 75.0\% & 75.0\% & 7.00 & 1.13 & \textbf{7.90} \\
+\texttt{sev\_6p0} & \texttt{PPO\_s81\_best} & 75.0\% & 75.0\% & 6.37 & 0.81 & \textbf{7.88} \\
+\texttt{sev\_6p0} & \texttt{PPO\_s81\_latest} & 75.0\% & 75.0\% & 6.24 & 0.90 & \textbf{7.89} \\
+\midrule
+\texttt{multi\_4p} & \texttt{PID\_L1} & 100.0\% & 100.0\% & 3.18 & 1.03 & 7.90* \\
+\texttt{multi\_4p} & \texttt{PID\_L1\_diff} & 100.0\% & 100.0\% & 3.23 & 1.03 & 7.90* \\
+\texttt{multi\_4p} & \texttt{PPO\_s81\_best} & \textbf{25.0\%} & \textbf{25.0\%} & 8.14 & 1.02 & \textbf{7.87} \\
+\texttt{multi\_4p} & \texttt{PPO\_s81\_latest} & \textbf{25.0\%} & \textbf{25.0\%} & 8.30 & 1.10 & \textbf{7.87} \\
+\bottomrule
+\multicolumn{7}{@{}l}{\scriptsize *Env checks \texttt{min\_tas} (TAS $\ge 8.0$\,m/s); PID IAS briefly dipped to $7.90$\,m/s with TAS $\ge 8.0$.}
+\end{tabular}}
+\end{table}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.90\textwidth]{../figures/rev8_paper/fig5_rev8_gust_and_crosswind.pdf}
+    \caption{Multi-channel discrete $1-\cos$ gust failure forensics and steady crosswind sweep (\texttt{rev8\_22}): (a) injected \texttt{sev\_6p0} wind vector showing $3.0$\,m/s steady East wind plus two $6.0$\,m/s pulses; (b) \texttt{sev\_6p0\_orbit} indicated airspeed revealing \texttt{min\_tas} envelope termination at $t = 76.66$\,s (\texttt{PPO 3.10M}) and $76.72$\,s (\texttt{PPO 2.90M}) vs.\ survival of \texttt{PID\_L1}/\texttt{PID\_L1\_diff}; (c) altitude deviation during updraft and downdraft; (d) lateral cross-track excursion; (e) pitch and normalized throttle recovery actions; and (f) steady East crosswind sweep ($0 \to 6.0$\,m/s) relative to the $1.5$\,m/s training ceiling.}
+    \label{fig:gust_crosswind}
+\end{figure*}
+
+Figure~\ref{fig:gust_crosswind}(a--e) exposes the exact \emph{airspeed-stall mechanism} that single-channel altitude plots obscure. On \texttt{sev\_6p0\_orbit}:
+\begin{itemize}
+    \item \textbf{First Pulse ($25$--$30$\,s, Updraft $+$ East Gust):} All controllers survive easily. \texttt{PPO\_s81\_latest} pitches down slightly less than \texttt{PID\_L1}, converting the headwind-updraft energy into an airspeed surge up to $13.3$\,m/s (panel~b) while holding altitude deviation to $+1.7$\,m vs.\ $+3.6$\,m for \texttt{PID\_L1} (panel~c), though swinging wider laterally to $-7.3$\,m (panel~d; $-11.6$\,m for \texttt{PPO\_s81\_best}).
+    \item \textbf{Second Pulse ($75$--$80$\,s, SW Tailwind $+$ Downdraft):} Roughly $1.6$\,s after onset, the $6.0$\,m/s SW horizontal component combines with the $+2.5$\,m/s downdraft to shear airspeed downward by $>3$\,m/s. Every PPO policy—\texttt{PPO\_agile\_faculty} ($t = 76.56$\,s, $7.895$\,m/s), \texttt{PPO\_s81\_latest} ($t = 76.66$\,s, $7.886$\,m/s), and \texttt{PPO\_s81\_best} ($t = 76.72$\,s, $7.881$\,m/s)—pulls pitch steeply nose-up toward $+10.5^\circ$ (panel~e) to arrest the $-4.0$\,m altitude sag even as throttle hits $100\%$, sacrificing kinetic energy directly into the $8.0$\,m/s \texttt{min\_tas} floor. By contrast, \texttt{PID\_L1} and \texttt{PID\_L1\_diff} command full throttle with slightly gentler initial pitch-up, barely clearing the floor ($8.105$\,m/s IAS) and recovering smoothly to $11.0$\,m/s by $t = 82$\,s.
+    \item \textbf{Repeated Gust Train (\texttt{multi\_4p}):} Under four consecutive directional gusts, the divergence becomes stark (Table~\ref{tab:gust_crosswind}): both \texttt{PPO\_s81\_latest} and \texttt{PPO\_s81\_best} drop to \textbf{$25.0\%$ survival} ($3/4$ failures on \texttt{orbit}, \texttt{spiral}, and \texttt{transit} at $t = 46.5$--$48.6$\,s, \texttt{min\_tas} at $7.866$--$7.899$\,m/s), whereas \texttt{PID\_L1} and \texttt{PID\_L1\_diff} complete $4/4$ ($100.0\%$) of routes cleanly.
+\end{itemize}
+
+Panel~(f) separates steady wind drift from impulsive gusts via a $0.0 \to 6.0$\,m/s East crosswind sweep. Because \texttt{PID\_L1} continuously converts course error $e_\chi$ and cross-track error $e_{\text{ct}}$ into crab angle without relying on memorized wind distributions, its mean CT RMS stays virtually flat ($3.60$--$3.82$\,m) across $4\times$ the training wind cap ($1.5$\,m/s). Conversely, \texttt{PPO\_s81\_latest} degrades monotonically from $4.88$\,m ($0$\,m/s) through $6.32$\,m ($1.5$\,m/s) to $11.21$\,m ($6.0$\,m/s, $2.3\times$ higher), missing waypoint completion on \texttt{transit} at $4.5$ and $6.0$\,m/s (\texttt{CT\_max = 18.5--19.7 m}, zero envelope violations). In full transparency, we also flag a test-harness artifact discovered on \texttt{cw\_3.0..6.0 mps orbit}: overwriting \texttt{env.\_wind\_field} immediately \emph{after} \texttt{env.reset()} trimmed the aircraft in calm air caused an instantaneous initial tailwind drop below $8.0$\,m/s at $t = 0.02$\,s ($6.78, 5.34, 3.93$\,m/s IAS) for \emph{all four} controllers identically; hence panel~(f)'s slope reflects clean \texttt{transit} aerodynamics plus calm/low-wind \texttt{orbit} runs, and future benchmarks should apply steady wind \emph{prior} to trim initialization.
+
+\section{Symmetric Left vs.\ Right One-Engine-Inoperative Fault Analysis}
+
+Because twin wing-mounted tractors sit at $y = \pm 0.35$\,m, losing either motor creates a severe asymmetric yaw moment ($3.3\times$ stronger than $+0.5$ differential command) while cutting total available thrust in half ($5.335$\,N static peak, below the $2.2$\,kg cruise margin at high bank/sideslip). Table~\ref{tab:benchmarks} summarized all four modes, yet earlier plots inspected only straight \texttt{left\_persistent} runs. Figure~\ref{fig:oei_sym} presents the full symmetric telemetry matrix from \texttt{stress\_traces\_full.json} covering \emph{both} left and right engines, \emph{both} transient ($15$\,s, $t = 40$--$55$\,s) and persistent ($t \ge 40$\,s) failures, and \emph{both} straight \texttt{transit} and banked \texttt{orbit} missions.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.90\textwidth]{../figures/rev8_paper/fig8_rev8_oei_symmetric.pdf}
+    \caption{Symmetric left vs.\ right one-engine-inoperative (OEI) fault dynamics (\texttt{rev8\_22}): (a) $15$\,s transient loss on straight \texttt{transit} showing mirror-symmetric excursion and recovery; (b) persistent loss on \texttt{transit} comparing \texttt{PID\_L1} crabbing vs.\ PPO lateral drift; (c) persistent loss on clockwise \texttt{orbit} exposing PPO's $-100.04$\,m \texttt{max\_cross\_track} breach under \emph{left} engine out; (d) altitude error on \texttt{orbit} revealing why \emph{all three} controllers breach $-30$\,m \texttt{max\_alt\_deviation} under \emph{right} engine out; (e) sideslip $\beta$ and airspeed decay on \texttt{orbit}; and (f) V-tail ruddervator saturation and surviving left-motor load during right-persistent \texttt{orbit}.}
+    \label{fig:oei_sym}
+\end{figure*}
+
+Three clear physical regimes govern REV8 twin-engine survivability:
+\begin{enumerate}
+    \item \textbf{Transient $15$\,s Faults on Straight Flight (Fig.~\ref{fig:oei_sym}a):} Left-engine and right-engine losses produce nearly exact mirror-image lateral excursions. Under \texttt{PID\_L1}, cross-track peaks near $\mp 8.8$\,m at $t = 55$\,s before re-centering to $0$\,m by $t = 70$\,s; under \texttt{PPO\_s81\_latest}, drift doubles to $-18.2$\,m (left) and $+14.7$\,m (right) with a lightly damped overshoot before returning smoothly inside $2$\,m. Every controller achieves $100\%$ survival and completion on both sides (Table~\ref{tab:benchmarks}).
+    \item \textbf{Persistent Faults on Straight \texttt{transit} (Fig.~\ref{fig:oei_sym}b):} After $t = 40$\,s, \texttt{PID\_L1} stabilizes indefinitely at a steady crabbed offset near $\mp 9.0$\,m ($\beta \approx \pm 8.1^\circ$, $\Delta h < 0.85$\,m) and completes both left- and right-out missions. \texttt{PPO\_s81\_latest} exhibits an unexpected policy asymmetry: it tracks \texttt{right\_persistent\_transit} to completion ($\text{CT RMS} = 13.27$\,m, $\text{max } 17.38$\,m), but drifts to $-29$\,m steady offset (peak $-41.67$\,m, $\text{CT RMS} = 32.52$\,m) on \texttt{left\_persistent\_transit}—surviving cleanly yet failing the $12$\,m waypoint acceptance cylinder ($1273.4$\,s timeout).
+    \item \textbf{Outside- vs.\ Inside-Engine Asymmetry on Clockwise \texttt{orbit} (Fig.~\ref{fig:oei_sym}c--f):} Inspection of the heading trace (\texttt{yaw\_deg} increasing monotonically at $\sim +6^\circ$/s, positive bank $+11^\circ$--$+14^\circ$) confirms the held-out \texttt{orbit} turns \emph{clockwise (right)}. Losing the \textbf{left (outside)} motor creates a left-yaw moment ($\beta = +11.8^\circ$--$+15.0^\circ$, panel~e) that partially opposes turn-in yet leaves the surviving right motor on the inside of the turn; \texttt{PID\_L1} maintains coordinated positive bank and finishes the orbit with $2.52$\,m CT RMS and $0.65$\,m Alt RMS (panel~d, dashed blue), whereas \texttt{PPO\_s81\_latest} enters growing lateral oscillations and hits the $-100.04$\,m \texttt{max\_cross\_track} limit at $t = 174.62$\,s (panel~c). Losing the \textbf{right (inside)} motor is physically catastrophic for \emph{all} controllers: the surviving left (outside) motor drives excessive \emph{right} yaw ($\beta = -12^\circ$--$-17.1^\circ$, panel~e), forcing \texttt{PID\_L1} to fight the turn by flattening and reversing bank wildly ($-7.8^\circ$ to $+10.0^\circ$). V-tail ruddervators oscillate into the $-25^\circ$ mechanical stop (panel~f) while the surviving left motor remains pinned at $95$--$100\%$ load. Extreme sideslip drag depletes total power below level flight, decaying airspeed to $8.50$\,m/s (\texttt{PID\_L1}) and $7.96$\,m/s (\texttt{PPO}) and driving an irreversible sink straight through the $-30$\,m \texttt{max\_alt\_deviation} limit (\texttt{PPO}: $t = 172.04$\,s; \texttt{PID\_L1}/\texttt{PID\_L1\_diff}: $t = 254.24$\,s). Notice also why \texttt{PID\_L1\_diff} yields identical OEI metrics to \texttt{PID\_L1}: with one motor health forced to zero, commanding differential thrust cannot produce restoring torque and merely modulates the lone surviving motor.
+\end{enumerate}
+
+\section{ESP32-S3 Quantization Parity \& Pitot/GNSS Sensor Ablations}
+
+To confirm hardware deployability on a low-cost ESP32-S3 flight computer, we exported the $44 \times 5$ ($7{,}365$-parameter) actor via \texttt{esp-ppq} (\texttt{target="esp32s3"})~\cite{espressif2024espdl} calibrated over $3{,}360$ closed-loop flight states and verified open-loop against $3{,}360$ held-out states. We then executed $36$ closed-loop JSBSim rollouts ($8$ \texttt{S7\_waypoints} $+$ $4$ \texttt{S4A\_vertical} per precision, instantiating a fresh \texttt{TorchExecutor} locally per worker) alongside $36$ Pitot/GNSS ablation runs (Table~\ref{tab:quant_sensor} and Fig.~\ref{fig:quant_pitot}). Waypoint completion is reported strictly over waypoint-active \texttt{S7} routes ($8/8 = 100\%$ across every precision).
+
+\begin{table}[t]
+\centering
+\caption{Edge Quantization ($44\times 5$, $7{,}365$ Params) and Pitot/GNSS Ablation}
+\label{tab:quant_sensor}
+\footnotesize
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Profile & Info & S7 Comp. & CT (m) & Alt (m) & IAS (m/s) & Open Max / Slew \\
+\midrule
+Quant FLOAT32 & FP32 & 100\% & 7.18 & 0.72 & 0.255 & 0.0000 \\
+Quant INT16 & 23.7 KB & 100\% & 7.18 & 0.72 & 0.255 & 0.0017 \\
+Quant INT8 & 12.8 KB & 100\% & 8.40 & 0.69 & 0.294 & 0.0926 \\
+\midrule
+\texttt{sdp31\_tight\_500pa} & 0.01\,Pa & 100\% & 8.96 & 0.84 & 0.254 & 0.0067 \\
+\texttt{sdp33\_cfg\_nominal\_0p02pa} & 0.02\,Pa & 100\% & 9.04 & 0.84 & 0.257 & 0.0067 \\
+\texttt{sdp33\_bench\_0p80pa} & 0.80\,Pa & 100\% & 9.04 & 0.84 & 0.257 & 0.0098 \\
+\texttt{noisy\_pitot\_2p75pa} & 2.75\,Pa & 100\% & 9.02 & 0.84 & 0.257 & 0.0254 \\
+\texttt{high\_noise\_5p0pa} & 5.00\,Pa & 100\% & 8.98 & 0.84 & 0.259 & 0.0443 \\
+\texttt{sdp33\_gnss\_outage\_5s} & 0.02\,Pa & 100\% & 9.12 & 0.84 & 0.257 & 0.0066 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.84\textwidth]{../figures/rev8_paper/fig6_rev8_quantization_and_pitot.pdf}
+    \caption{Embedded deployment sensitivity: (a) open-loop \texttt{.espdl} action error empirical CDF comparing \texttt{INT16} vs.\ \texttt{INT8} over $3{,}360$ held-out states; (b) closed-loop JSBSim tracking parity across $12$ missions per precision; (c) theoretical Pitot full-scale range utilization and equivalent IAS noise across airspeed; and (d) closed-loop Pitot noise and $5$\,s GNSS outage ablation highlighting $6.6\times$ actuator-slew amplification.}
+    \label{fig:quant_pitot}
+\end{figure*}
+
+Figure~\ref{fig:quant_pitot}(a--b) establishes \textbf{\texttt{INT16} ($24{,}224$\,B / $23.7$\,KB)} as the unequivocal embedded target. Relative to \texttt{INT8} ($13{,}136$\,B / $12.8$\,KB, where \texttt{/net/net.2/Gemm} exhibits $0.693\%$ noise ratio, $\text{RMSE} = 0.025176$, max error $0.092589$), \texttt{INT16} slashes open-loop error by over $50\times$ ($\text{RMSE} = 0.000261$, max error $0.001652$) and matches \texttt{FP32} closed-loop cross-track ($7.18$\,m), altitude ($0.72$\,m), and airspeed ($0.255$\,m/s) identically. By contrast, \texttt{INT8} incurs a $+17.0\%$ CT RMS penalty ($8.40$\,m) and $+15.3\%$ IAS RMS degradation ($0.294$\,m/s) to save merely $10.9$\,KB of flash—an unattractive trade given the ESP32-S3's megabyte-class memory.
+
+Figure~\ref{fig:quant_pitot}(c--d) highlights a subtle hardware-software coupling in airspeed sensing~\cite{sensirion2020sdp3x}. Retained from an earlier high-speed airframe baseline, the \texttt{SDP33} ($\pm 1500$\,Pa) uses only $4.85\%$ of its full-scale range at REV8's $72.7$\,Pa cruise dynamic pressure ($11.0$\,m/s), whereas the pin-compatible \texttt{SDP31} ($\pm 500$\,Pa) triples utilization to $14.54\%$. In closed-loop simulation, escalating Pitot RMS noise from $0.02$\,Pa to $5.00$\,Pa leaves route completion ($100\%$) and bulk CT error ($8.96$--$9.04$\,m) essentially unchanged—yet drives a \textbf{$6.6\times$ surge in high-frequency actuator slew RMS} ($0.00666 \to 0.04427$) because \texttt{obs[8]} divides raw IAS error by $1.0$\,m/s without derivative filtering. On physical hardware, high-frequency servo chatter would accelerate wear and inflate battery draw; swapping to \texttt{SDP31} plus digital low-pass filtering eliminates this hazard. Finally, injecting a $5$\,s GNSS outage increases CT RMS marginally ($9.04 \to 9.12$\,m), demonstrating benign short-term dead-reckoning tolerance.
+
+\section{Standalone Terminal Envelopes: Hand Launch \& Belly Landing}
+
+Because \texttt{models/aircraft/rev8\_22.xml} contains an empty \texttt{<ground\_reactions />} block and RL training terminates flights below $15.0$\,m AGL, we developed a standalone 3-DOF longitudinal simulator incorporating \texttt{models/rev8/full.polar} (extended with realistic post-stall $C_L$ drop-off beyond $\alpha = +12^\circ$), \texttt{EstimatedPropulsionMap}, and Wieselsberger's ground-effect induced-drag reduction~\cite{wieselsberger1922ground}:
+\begin{equation}
+    \phi_{\text{IGE}}(h) = \frac{(16h/b)^2}{1 + (16h/b)^2},\qquad C_{D,i}^{\text{IGE}} = \phi_{\text{IGE}}(h)\, C_{D,i}^{\text{OGE}}.
+\end{equation}
+Across $246$ hand-launch ($T_1$) and $108$ prop-off belly-landing ($L_1$) trials (Table~\ref{tab:launch_land} and Fig.~\ref{fig:launch_land}), we quantified feasible human-assisted takeoff and autonomous landing envelopes while strictly protecting the exposed $-0.149$\,m tractor blade tips.
+
+\begin{table}[t]
+\centering
+\caption{Standalone Hand-Launch ($T_1$) and Belly Self-Landing ($L_1$) Feasibility}
+\label{tab:launch_land}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Airframe / Setup & $(T/W)_0$ & $V_s$ (m/s) & Safe $T_1$ & Min $v_0$ ($10^\circ$) & $\overline{|\dot{h}_{\text{td}}|}$ & $\overline{x}_{\text{tot}}$ (m) \\
+\midrule
+\texttt{rev8\_20} & 0.544 & 8.18 & 71.4\% & 8.0 & 0.408 & 206.1 \\
+\texttt{rev8\_22} & 0.495 & 8.58 & 57.1\% & 8.5 & 0.422 & 209.2 \\
+\texttt{rev8\_24} & 0.453 & 8.96 & 42.9\% & 9.0 & 0.441 & 205.9 \\
+\texttt{rev8\_sunnysky\_3s} & 0.791 & 8.58 & 66.7\% & 8.0 & -- & -- \\
+\texttt{rev7\_pusher\_3s} & 0.247 & 8.58 & 0.0\% & None & -- & -- \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.84\textwidth]{../figures/rev8_paper/fig7_rev8_launch_and_landing.pdf}
+    \caption{Standalone terminal flight envelopes (3-DOF + Wieselsberger ground effect): (a) \texttt{rev8\_22} hand-launch minimum-clearance heatmap across throw speed $v_0$ and release angle $\gamma_0$ ($0.35$\,s motor arming delay); (b) climbout comparison vs.\ \texttt{SunnySky X2212} upgrade and legacy \texttt{rev7\_pusher\_3s}; (c) autonomous prop-off belly approach and ground-effect flare ($h \le 2.5$\,m cutoff); and (d) mean touchdown sink rate across $2.0$--$2.4$\,kg payloads.}
+    \label{fig:launch_land}
+\end{figure*}
+
+For \textbf{Hand Launch ($T_1$)} from $1.60$\,m AGL with a $0.35$\,s hand-clearance arming delay followed by a $0.20$\,s spin-up ramp, \texttt{rev8\_22} ($V_s = 8.58$\,m/s, $(T/W)_0 = 0.495$) reaches the $15.0$\,m RL handoff gate safely across all tested release angles ($4^\circ$--$18^\circ$) whenever initial toss speed satisfies \textbf{$v_0 \ge 8.5$\,m/s} ($57.1\%$ overall across the $6.5$--$10.5$\,m/s grid, Fig.~\ref{fig:launch_land}a). Slower throws dip beneath $0.35$\,m clearance or exceed the $12.5^\circ$ stall margin before motors reach full thrust. Payload shifts shift the required throw speed cleanly by $\pm 0.5$\,m/s ($8.0$\,m/s for \texttt{rev8\_20}, $9.0$\,m/s for \texttt{rev8\_24}), while upgrading to \texttt{SunnySky X2212 980\,KV} ($17.06$\,N twin) lowers \texttt{rev8\_22}'s safe release speed to $8.0$\,m/s. By contrast, legacy single-pusher \texttt{rev7\_pusher\_3s} ($(T/W)_0 = 0.247$) fails $0.0\%$ of tested hand launches up to $10.5$\,m/s (Fig.~\ref{fig:launch_land}b).
+
+For \textbf{Autonomous Prop-Off Belly Landing ($L_1$)}, clean REV8's high $L/D > 22$ produces a shallow $-2.6^\circ$ unpowered glide prone to floating long distances once inside ground effect. Adding modest crow/flaperon drag ($\Delta C_{D0} = 0.022$) steepens approach glide slopes to $-4^\circ$--$-6^\circ$ from the $15.0$\,m gate (Fig.~\ref{fig:launch_land}c). Cutting and braking the \texttt{ANCF 10x5} folding blades at $h \le 2.5$\,m AGL prevents ground strikes on the $-0.149$\,m tractor tips, after which closed-loop vertical-rate flaring limits mean touchdown sink rate to \textbf{$0.408$--$0.441$\,m/s} ($100\%$ of all $108$ trials $\le 0.70$\,m/s, Fig.~\ref{fig:launch_land}d) within $206$--$209$\,m total range ($22.8$\,m grass slideout assuming $\mu = 0.45$).
+
+\section{Honest Engineering Audit \& Threats to Validity}
+
+\begin{figure*}[t]
+    \centering
+    \resizebox{0.93\textwidth}{!}{\input{diagrams/rev8_cad_to_avionics.tex}}
+    \caption{End-to-end CAD-to-avionics workflow paired with explicit engineering gaps uncovered via static code, aerodynamic, sensor, and HIL protocol auditing.}
+    \label{fig:audit_pipeline}
+\end{figure*}
+
+Figure~\ref{fig:audit_pipeline} summarizes five concrete repository discrepancies that should be resolved before hardware flight trials:
+\begin{enumerate}
+    \item \textbf{HIL Firmware Packet Alignment:} Compile guards in \texttt{embedded/common/\allowbreak protocol.h} restrict \texttt{NFWA\_OBS\_DIM} to $\{30, 39\}$ and \texttt{NFWA\_ACT\_DIM} to $4$. Packed binary structs must be expanded to $44 \times 5$ before ESP32-S3 HIL testing with the \texttt{INT16} policy.
+    \item \textbf{Gust \& OEI Curriculum Retraining:} Both \texttt{allow\_gusts = false} (\texttt{configs/environment/\allowbreak rev8\_altitude.json}) and \texttt{gust\_gate\_stages = []} (\texttt{configs/training/\allowbreak rev8\_altitude.json}) left the actor completely untrained on gusts, directly causing the $75.0\%$ (\texttt{sev\_6p0}) and $25.0\%$ (\texttt{multi\_4p}) \texttt{min\_tas} failure rates. Enabling discrete gusts, elevated steady winds, and partial motor-fault randomization is the single highest-impact retraining upgrade.
+    \item \textbf{VSPAERO CG \& Slipstream Coupling:} All six VSPAERO runs fixed $X_{\text{cg}} = 0.307366$\,m rather than the true $0.303$\,m mass CG and omitted tractor propeller slipstream dynamic-pressure augmentation over inner wing panels.
+    \item \textbf{Pitot Hardware Selection:} Swapping \texttt{SDP33} ($\pm 1500$\,Pa) for \texttt{SDP31} ($\pm 500$\,Pa) in \texttt{configs/sensors/\allowbreak cots\_esp32s3\_suite.json} and applying low-pass filtering on \texttt{obs[8]} removes the $6.6\times$ actuator-slew amplification at $11$\,m/s.
+    \item \textbf{Trainer Logging \& Progress Gating:} Hard-coded \texttt{stage\_id == "S7\_waypoints"} trajectory hooks in \texttt{trainer.py} stopped full diagnostics on \texttt{S8\_long}/\texttt{A9}, and \texttt{alive\_bonus} progress gating in \texttt{fixed\_wing\_env.py} should be decoupled before future campaigns.
+\end{enumerate}
+
+\textbf{Threats to Validity:} Four experimental limitations qualify our conclusions. First, the terminal launch/landing solver is 3-DOF longitudinal rather than 6-DoF rigid-body contact simulation because JSBSim lacks REV8 ground-reaction struts; crosswind flare drift and folding-blade brake latency remain unmodeled. Second, OEI ($N=2$ routes per side) and gust sweeps ($N=4$ families) capture severe qualitative physics cleanly, yet larger randomized Monte Carlo azimuth/onset ensembles are needed for formal certification bounds. Third, as disclosed in Section~VII, post-reset wind overrides induced an instant $t=0.02$\,s tailwind drop on \texttt{cw\_3.0..6.0 mps orbit}. Fourth, structural inertias and motor efficiencies in \texttt{rev8\_22} remain provisional estimates pending physical pendulum swing tests and static/wind-tunnel bench validation of the assembled prototype.
+
+\section{Conclusion}
+
+We have delivered a comprehensive, rigorously audited characterization of the \textbf{REV8} $2.2$\,kg twin-tractor fixed-wing UAV spanning CAD/VSPAERO aerodynamics, empirical 2212/UIUC propulsion matching, $3.10$\,M-step PPO curriculum convergence, $325$ total closed-loop stress and telemetry episodes, ESP32-S3 \texttt{.espdl} quantization, Pitot noise coupling, and 3-DOF ground-effect terminal envelopes. Three overarching engineering takeaways emerge. First, the twin-tractor layout decisively fixes the single-pusher thrust ceiling ($+1.126$\,m/s vs.\ $+0.0771$\,m/s climb margin), and equipping \texttt{Aeronaut CAM 10x5} folding blades boosts polar-matched endurance by $+22.5\%$ ($105.0$\,min) while protecting exposed $-0.149$\,m tractor tips during belly recovery. Second, while \texttt{PPO\_s81\_latest} achieves $100\%$ nominal \texttt{S8\_long} completion, excels on continuous spirals and vertical step climbs ($0.256$\,m vs.\ $3.485$\,m legacy PID), and quantizes losslessly to $23.7$\,KB \texttt{INT16}, omitting gusts from the curriculum leaves it vulnerable to repeated $6.0$\,m/s $1-\cos$ gusts ($25.0\%$ survival vs.\ $100.0\%$ for tuned \texttt{PID\_L1}), and inside-engine OEI failures on clockwise orbits trigger unavoidable $-30$\,m energy-deficit losses across both learned and classical controllers. Third, bridging to hardware flight requires four targeted updates: retraining with active gusts and OEI faults, bumping \texttt{protocol.h} to $44 \times 5$, replacing \texttt{SDP33} with filtered \texttt{SDP31} airspeed sensing, and validating hand-launch toss speeds ($v_0 \ge 8.5$\,m/s) and $h \le 2.5$\,m prop-off belly flares in progressive tethered and free-flight trials.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

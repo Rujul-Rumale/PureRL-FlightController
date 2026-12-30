@@ -12,12 +12,14 @@ from src.rl.trainer import run_training
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Train fixed-wing PPO autopilot")
-    parser.add_argument("--config", default="configs/training/ppo_curriculum.json")
+    parser.add_argument("--config")
     parser.add_argument("--run-dir", default="experiments/ppo_curriculum_s42")
     parser.add_argument("--mode", choices=["curriculum", "direct_mix"], default="curriculum")
     parser.add_argument("--seed", type=int, default=None)
     parser.add_argument("--n-envs", type=int, default=None)
     parser.add_argument("--device", default=None)
+    parser.add_argument("--coordinate-curriculum", action="store_true",
+                        help="Use the WGS84 curriculum across all mission stages")
     parser.add_argument("--no-snapshots", action="store_true")
     parser.add_argument("--no-final-eval", action="store_true")
     parser.add_argument("--max-steps-per-phase", type=int, default=None)
@@ -27,7 +29,11 @@ def main() -> None:
     parser.add_argument("--render-montage", action="store_true")
     args = parser.parse_args()
 
-    cfg = json.loads(Path(args.config).read_text(encoding="utf-8"))
+    default_config = ("configs/training/ppo_missions_v3.json" if args.coordinate_curriculum
+                      else "configs/training/ppo_curriculum.json")
+    cfg = json.loads(Path(args.config or default_config).read_text(encoding="utf-8"))
+    if args.coordinate_curriculum:
+        cfg["stages_config"] = "configs/environment/coordinate_curriculum.json"
     if args.device:
         cfg["device"] = args.device
     manifest = run_training(

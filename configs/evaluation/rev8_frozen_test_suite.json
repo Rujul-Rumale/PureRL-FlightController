@@ -1,0 +1,69 @@
+{
+  "suite_version": "2.0.0-frozen",
+  "description": "Frozen Phase 4 REV8 evaluation suite (>=200 paired seeds per disturbance class). Strictly disjoint from Phase 2 training/tuning seeds and rev8_altitude_s81 val_seeds (8101..8112).",
+  "aircraft_config": "configs/aircraft/rev8_22.json",
+  "sensor_config": "configs/sensors/cots_esp32s3_suite.json",
+  "stages_config": "configs/environment/rev8_altitude.json",
+  "reward_config": "configs/reward/rev8_altitude.json",
+  "stall_speed_1g_200m_mps": 8.456,
+  "episodes_per_class": 200,
+  "mission_distance_km": [[1.8, 2.5]],
+  "mission_distance_weights": [1.0],
+  "classes": {
+    "nominal": {
+      "seed_start": 50000,
+      "count": 200,
+      "stage_id": "S7_waypoints",
+      "wind_mode": "steady",
+      "max_steady_wind_mps": 1.5,
+      "allow_gusts": false,
+      "held_out": true
+    },
+    "steady_crosswind": {
+      "seed_start": 51000,
+      "count": 200,
+      "stage_id": "S7_waypoints",
+      "steady_wind_range_mps": [2.5, 6.0],
+      "held_out": true
+    },
+    "gust_1cos": {
+      "seed_start": 52000,
+      "count": 200,
+      "stage_id": "S7_waypoints",
+      "steady_wind_range_mps": [1.5, 3.5],
+      "num_pulses_range": [2, 4],
+      "horiz_amp_range_mps": [3.5, 6.5],
+      "vert_amp_max_mps": 2.5,
+      "duration_range_s": [3.0, 5.5],
+      "held_out": true
+    },
+    "mass_cg_thrust": {
+      "seed_start": 53000,
+      "count": 200,
+      "stage_id": "S7_waypoints",
+      "airframes": ["rev8_20", "rev8_22", "rev8_24"],
+      "thrust_factor_range": [0.85, 1.15],
+      "wind_mode": "steady",
+      "max_steady_wind_mps": 1.5,
+      "held_out": true
+    },
+    "capture_vertical": {
+      "seed_start": 54000,
+      "count": 200,
+      "stage_id": "S7_waypoints",
+      "heading_offset_range_deg": [30.0, 60.0],
+      "cross_track_offset_range_m": [15.0, 30.0],
+      "held_out": true
+    },
+    "oei_fault": {
+      "seed_start": 55000,
+      "count": 200,
+      "stage_id": "S7_waypoints",
+      "sides": ["left", "right"],
+      "onset_range_s": [25.0, 55.0],
+      "persistent_prob": 0.5,
+      "transient_dur_s": 15.0,
+      "held_out": true
+    }
+  }
+}

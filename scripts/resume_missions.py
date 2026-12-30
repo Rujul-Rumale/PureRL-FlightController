@@ -12,6 +12,8 @@ def main():
     parser.add_argument("--steps", type=int, default=393216, help="Additional PPO transitions")
     parser.add_argument("--n-envs", type=int, default=8)
     parser.add_argument("--eval-workers", type=int, default=3)
+    parser.add_argument("--legacy-curriculum", action="store_true",
+                        help="Use the curriculum from the published S7 checkpoint evaluation")
     args = parser.parse_args()
     for path in (args.resume, *(args.resume.with_suffix(suffix) for suffix in
                                (".training.json", ".vecnormalize.pkl", ".rng.pkl"))):
@@ -28,6 +30,8 @@ def main():
 
     torch.set_num_threads(1)
     cfg = json.loads(Path("models/mission_v3/resume_config.json").read_text(encoding="utf-8"))
+    if not args.legacy_curriculum:
+        cfg["stages_config"] = "configs/environment/coordinate_curriculum.json"
     state = json.loads(args.resume.with_suffix(".training.json").read_text(encoding="utf-8"))
     rollout = cfg["ppo_params"]["n_steps"] * args.n_envs
     if args.steps <= 0 or args.steps % rollout or cfg["checkpoint_interval_steps"] % rollout:

@@ -1,0 +1,84 @@
+\begin{tikzpicture}[
+    >=Latex,
+    font=\footnotesize,
+    note/.style={font=\scriptsize, align=left},
+    box/.style={draw=black!75, rounded corners=2pt, fill=gray!6, align=left, inner sep=5pt, font=\scriptsize}
+]
+% --- Left Panel: Top-Down Planform Geometry (+Y = Right/Starboard, -Y = Left/Port in Aerospace Structural Frame) ---
+\begin{scope}[xscale=3.0, yscale=2.25, local bounding box=plan]
+    \filldraw[fill=blue!10, draw=black!80, line width=0.7pt]
+        (0.0,0.0) .. controls (0.08,0.05) and (0.20,0.055) .. (0.45,0.045)
+        -- (0.86,0.025) -- (0.86,-0.025) -- (0.45,-0.045)
+        .. controls (0.20,-0.055) and (0.08,-0.05) .. (0.0,0.0);
+
+    \filldraw[fill=cyan!14, draw=black!80, line width=0.7pt]
+        (0.20, -1.143) rectangle (0.409, 1.143);
+
+    \filldraw[fill=teal!35, draw=black!80, line width=0.5pt]
+        (0.355, 0.55) rectangle (0.409, 1.05);
+    \filldraw[fill=teal!35, draw=black!80, line width=0.5pt]
+        (0.355, -1.05) rectangle (0.409, -0.55);
+
+    \filldraw[fill=orange!20, draw=black!80, line width=0.6pt]
+        (0.73, 0.025) -- (0.78, 0.30) -- (0.88, 0.30) -- (0.86, 0.025) -- cycle;
+    \filldraw[fill=orange!20, draw=black!80, line width=0.6pt]
+        (0.73, -0.025) -- (0.78, -0.30) -- (0.88, -0.30) -- (0.86, -0.025) -- cycle;
+    \filldraw[fill=red!30, draw=black!80, line width=0.5pt]
+        (0.84, 0.04) -- (0.85, 0.29) -- (0.88, 0.29) -- (0.86, 0.04) -- cycle;
+    \filldraw[fill=red!30, draw=black!80, line width=0.5pt]
+        (0.84, -0.04) -- (0.85, -0.29) -- (0.88, -0.29) -- (0.86, -0.04) -- cycle;
+
+    \filldraw[fill=gray!35, draw=black!80] (0.20, 0.335) rectangle (0.27, 0.365);
+    \filldraw[fill=gray!35, draw=black!80] (0.20, -0.365) rectangle (0.27, -0.335);
+    \draw[orange!85!black, line width=1.6pt] (0.196, 0.223) -- (0.196, 0.477);
+    \draw[orange!85!black, line width=1.6pt] (0.196, -0.477) -- (0.196, -0.223);
+
+    \fill[green!60!black] (0.139, 0) circle (0.020);
+    \fill[magenta!85!black] (0.303, 0) circle (0.022);
+    \draw[black!85, thick] (0.3196, -0.05) -- (0.3196, 0.05);
+
+    \draw[<->, line width=0.6pt] (-0.34, -1.143) -- (-0.34, 1.143)
+        node[midway, left, font=\scriptsize, rotate=90, anchor=south] {Span $b = 2.286$\,m ($S = 0.4783$\,m$^2$, $\bar{c} = 0.209$\,m)};
+    \draw[dotted] (0.20, 1.143) -- (-0.34, 1.143);
+    \draw[dotted] (0.20, -1.143) -- (-0.34, -1.143);
+
+    \draw[<->, line width=0.6pt] (-0.06, -0.35) -- (-0.06, 0.35)
+        node[pos=0.62, fill=white, inner sep=1pt, font=\scriptsize] {$0.70$\,m};
+    \draw[dotted] (0.196, 0.35) -- (-0.06, 0.35);
+    \draw[dotted] (0.196, -0.35) -- (-0.06, -0.35);
+
+    % Corrected aerospace structural labels: +Y (0.35 m) = Right/Starboard, -Y (-0.35 m) = Left/Port
+    \node[note, anchor=west] at (0.56, 0.74) {Right 1045 Prop ($+Y$)\\Counter-rotating ($+350$\,mm)};
+    \draw[->, thin] (0.56, 0.70) -- (0.21, 0.42);
+
+    \node[note, anchor=west] (cg) at (0.56, 0.42) {\textbf{CG} $303.0$\,mm (\texttt{AERORP} $307.4$\,mm)\\NP $319.6$\,mm ($7.93\%$ SM)};
+    \draw[->, thin] (cg.west) -- (0.312, 0.025);
+
+    \node[note, anchor=west] at (0.56, -0.72) {Left 1045 Prop ($-Y$)\\$x\!=\!196, y\!=\!-350, z\!=\!-22$\,mm};
+    \draw[->, thin] (0.56, -0.66) -- (0.21, -0.42);
+
+    \node[note, anchor=south] at (0.04, -0.92) {\textbf{Battery}\\$139$\,mm};
+    \draw[->, thin] (0.06, -0.64) -- (0.138, -0.02);
+
+    \node[note, anchor=west] at (0.89, -0.14) {V-Tail ($\pm 25^\circ$)};
+\end{scope}
+
+\node[box, anchor=north west, text width=5.8cm] at ([xshift=0.6cm]plan.north east) (mix) {
+    \textbf{Twin Differential \& V-Tail Control Mixing}\\
+    \textbf{1. Symmetric V-Tail Mix ($\pm 25^\circ$):}\\
+    $\tau_R = \operatorname{clip}(u_{\text{elev}} + u_{\text{rud}}, -1, 1)$\\
+    $\tau_L = \operatorname{clip}(u_{\text{elev}} - u_{\text{rud}}, -1, 1)$\\
+    $\delta_e = 0.21817(\tau_R + \tau_L),\quad \delta_r = 0.21817(\tau_R - \tau_L)$\\[4pt]
+    \textbf{2. Bounded Differential Thrust ($\le 25\%$):}\\
+    $u = \frac{1}{2}(u_{\text{thr}} + 1) \in [0, 1]$,\quad $\Delta = \min(0.25,\, u,\, 1-u)\, u_{\text{diff}}$\\
+    $u_L = (u + \Delta)\cdot h_L,\quad u_R = (u - \Delta)\cdot h_R$\\
+    {\scriptsize Fault switches: $h_L, h_R \in [0,1]$ ($+u_{\text{diff}} \implies +r$ right yaw)}
+};
+
+\node[box, below=0.42cm of mix, text width=5.8cm, fill=red!4] (clear) {
+    \textbf{Ground Clearance \& Trim Saturation Envelope}\\
+    Propeller disc $R = 0.127$\,m at $z_{\text{hub}} = -0.022$\,m $\implies z_{\text{tip}} = -0.149$\,m.\\
+    Level trim consumes $\delta_e = -16.11^\circ$ of $\pm 25^\circ$, leaving $8.89^\circ$ headroom.\\
+    Terminal $3$-DOF study (Appendix) models hand-launch \& folding-blade flare.
+};
+\end{tikzpicture}

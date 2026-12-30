@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "source_csv": "reports/rev8/cg_tail.csv",
+  "baseline_11mps_trim_deg": -16.11,
+  "measured_ratio_elev_per_inc_deg": 1.5,
+  "tau_e_from_cg_tail": 0.6667,
+  "tau_e_glauert_upper": 0.78,
+  "rows_11mps": [
+    {
+      "incidence_deg": 0.0,
+      "trim_tau_0667_deg": -16.11,
+      "headroom_tau_0667_deg": 8.89,
+      "trim_tau_078_deg": -16.11,
+      "headroom_tau_078_deg": 8.89,
+      "prior_naive_1to1_deg": -16.11
+    },
+    {
+      "incidence_deg": -2.0,
+      "trim_tau_0667_deg": -13.11,
+      "headroom_tau_0667_deg": 11.89,
+      "trim_tau_078_deg": -13.55,
+      "headroom_tau_078_deg": 11.45,
+      "prior_naive_1to1_deg": -14.11
+    },
+    {
+      "incidence_deg": -4.0,
+      "trim_tau_0667_deg": -10.11,
+      "headroom_tau_0667_deg": 14.89,
+      "trim_tau_078_deg": -10.98,
+      "headroom_tau_078_deg": 14.02,
+      "prior_naive_1to1_deg": -12.11
+    },
+    {
+      "incidence_deg": -6.0,
+      "trim_tau_0667_deg": -7.11,
+      "headroom_tau_0667_deg": 17.89,
+      "trim_tau_078_deg": -8.42,
+      "headroom_tau_078_deg": 16.58,
+      "prior_naive_1to1_deg": -10.11
+    },
+    {
+      "incidence_deg": -8.0,
+      "trim_tau_0667_deg": -4.11,
+      "headroom_tau_0667_deg": 20.89,
+      "trim_tau_078_deg": -5.85,
+      "headroom_tau_078_deg": 19.15,
+      "prior_naive_1to1_deg": -8.11
+    }
+  ]
+}

@@ -38,6 +38,9 @@ struct GuidanceRef {
     bool alt_active;
     bool turn_active;
     bool wp_active;
+    // Schema 2: normalized angle/pi, curvature*250, altitude difference/50,
+    // sampled at 1, 2 and 4 seconds using measured navigation state.
+    float mission_preview[9]{};
 };
 
 class SensorHAL {

@@ -11,15 +11,24 @@ from src.sim import ACTION_DIM, OBS_CLIP, OBS_DIM
 
 MAGIC = b"NFWA"
 PROTOCOL_VERSION = 1
+REV8_OBS_DIM = 44
+REV8_ACT_DIM = 5
+REV8_PROTOCOL_VERSION = 3
 SAFE_TRIM_ACTION = np.array([0.042, 0.093, -0.008, 0.266], dtype=np.float32)
+REV8_SAFE_TRIM_ACTION = np.array([0.0, -0.6444049, 0.0, 0.6562376, 0.0], dtype=np.float32)
 
 _OBS_HDR_FMT = "!4sHHII"
 _OBS_FMT = f"{_OBS_HDR_FMT}{OBS_DIM}f"
 OBS_PACKET_SIZE = struct.calcsize(_OBS_FMT)
+REV8_OBS_PACKET_SIZE = struct.calcsize(f"{_OBS_HDR_FMT}{REV8_OBS_DIM}f")
 
 _ACT_HDR_FMT = "!4sHHIII"
 _ACT_FMT = f"{_ACT_HDR_FMT}{ACTION_DIM}fI"
 ACTION_PACKET_SIZE = struct.calcsize(_ACT_FMT)
+REV8_ACTION_PACKET_SIZE = struct.calcsize(f"{_ACT_HDR_FMT}{REV8_ACT_DIM}fI")
+
+_OBS_VERSION_MAP = {OBS_DIM: PROTOCOL_VERSION, 39: 2, REV8_OBS_DIM: REV8_PROTOCOL_VERSION}
+_ACT_VERSION_MAP = {ACTION_DIM: PROTOCOL_VERSION, REV8_ACT_DIM: REV8_PROTOCOL_VERSION}
 
 FLAG_NONE = 0
 FLAG_FALLBACK = 1
@@ -38,13 +47,14 @@ class ObservationPacket:
 
     def pack(self) -> bytes:
         arr = np.asarray(self.obs, dtype=np.float32)
-        if arr.shape != (OBS_DIM,) or not np.all(np.isfinite(arr)):
+        if arr.shape[0] not in _OBS_VERSION_MAP or arr.ndim != 1 or not np.all(np.isfinite(arr)):
             raise ProtocolError(f"Invalid obs array shape/finiteness: {arr.shape}")
+        ver = _OBS_VERSION_MAP[arr.shape[0]]
         return struct.pack(
-            _OBS_FMT,
+            f"{_OBS_HDR_FMT}{len(arr)}f",
             MAGIC,
-            PROTOCOL_VERSION,
-            OBS_DIM,
+            ver,
+            len(arr),
             int(self.seq),
             int(self.timestamp_ms),
             *arr.tolist(),
@@ -52,15 +62,19 @@ class ObservationPacket:
 
     @classmethod
     def unpack(cls, payload: bytes) -> ObservationPacket:
-        if len(payload) != OBS_PACKET_SIZE:
-            raise ProtocolError(f"Expected {OBS_PACKET_SIZE} bytes, got {len(payload)}")
-        unpacked = struct.unpack(_OBS_FMT, payload)
+        hdr_size = struct.calcsize(_OBS_HDR_FMT)
+        size_to_dim = {struct.calcsize(f"{_OBS_HDR_FMT}{d}f"): d for d in _OBS_VERSION_MAP}
+        if len(payload) not in size_to_dim:
+            raise ProtocolError(f"Unexpected obs payload size {len(payload)} (hdr={hdr_size})")
+        dim_expected = size_to_dim[len(payload)]
+        ver_expected = _OBS_VERSION_MAP[dim_expected]
+        unpacked = struct.unpack(f"{_OBS_HDR_FMT}{dim_expected}f", payload)
         magic, ver, dim, seq, ts_ms = unpacked[:5]
         if magic != MAGIC:
             raise ProtocolError(f"Bad magic: {magic!r}")
-        if ver != PROTOCOL_VERSION:
+        if ver != ver_expected:
             raise ProtocolError(f"Unsupported version: {ver}")
-        if dim != OBS_DIM:
+        if dim != dim_expected:
             raise ProtocolError(f"Unexpected obs_dim: {dim}")
         obs = np.array(unpacked[5:], dtype=np.float32)
         if not np.all(np.isfinite(obs)):
@@ -80,13 +94,14 @@ class ActionPacket:
 
     def pack(self) -> bytes:
         arr = np.asarray(self.actions, dtype=np.float32)
-        if arr.shape != (ACTION_DIM,) or not np.all(np.isfinite(arr)):
+        if arr.ndim != 1 or arr.shape[0] not in _ACT_VERSION_MAP or not np.all(np.isfinite(arr)):
             raise ProtocolError(f"Invalid action array: {arr.shape}")
+        ver = _ACT_VERSION_MAP[arr.shape[0]]
         return struct.pack(
-            _ACT_FMT,
+            f"{_ACT_HDR_FMT}{len(arr)}fI",
             MAGIC,
-            PROTOCOL_VERSION,
-            ACTION_DIM,
+            ver,
+            len(arr),
             int(self.seq),
             int(self.timestamp_ms),
             int(self.infer_us),
@@ -96,18 +111,21 @@ class ActionPacket:
 
     @classmethod
     def unpack(cls, payload: bytes) -> ActionPacket:
-        if len(payload) != ACTION_PACKET_SIZE:
-            raise ProtocolError(f"Expected {ACTION_PACKET_SIZE} bytes, got {len(payload)}")
-        unpacked = struct.unpack(_ACT_FMT, payload)
+        size_to_dim = {struct.calcsize(f"{_ACT_HDR_FMT}{d}fI"): d for d in _ACT_VERSION_MAP}
+        if len(payload) not in size_to_dim:
+            raise ProtocolError(f"Unexpected action payload size {len(payload)}")
+        dim_expected = size_to_dim[len(payload)]
+        ver_expected = _ACT_VERSION_MAP[dim_expected]
+        unpacked = struct.unpack(f"{_ACT_HDR_FMT}{dim_expected}fI", payload)
         magic, ver, dim, seq, ts_ms, infer_us = unpacked[:6]
         if magic != MAGIC:
             raise ProtocolError(f"Bad magic: {magic!r}")
-        if ver != PROTOCOL_VERSION:
+        if ver != ver_expected:
             raise ProtocolError(f"Unsupported version: {ver}")
-        if dim != ACTION_DIM:
+        if dim != dim_expected:
             raise ProtocolError(f"Unexpected act_dim: {dim}")
-        actions = np.array(unpacked[6 : 6 + ACTION_DIM], dtype=np.float32)
-        flags = int(unpacked[6 + ACTION_DIM])
+        actions = np.array(unpacked[6 : 6 + dim_expected], dtype=np.float32)
+        flags = int(unpacked[6 + dim_expected])
         if not np.all(np.isfinite(actions)) or np.any(np.abs(actions) > 1.05):
             raise ProtocolError("Action out of bounds [-1.05, 1.05] or non-finite")
         return cls(
@@ -122,8 +140,9 @@ class ActionPacket:
 class SafetyMonitor:
     """Enforces packet monotonicity, freshness timeouts, and safe neutral-trim fallback."""
 
-    def __init__(self, timeout_ms: int = 100) -> None:
+    def __init__(self, timeout_ms: int = 100, act_dim: int = ACTION_DIM) -> None:
         self.timeout_ms = int(timeout_ms)
+        self.act_dim = int(act_dim)
         self.last_seq: int = -1
         self.last_ts_ms: int = -1
         self.timeout_count: int = 0
@@ -140,7 +159,8 @@ class SafetyMonitor:
         return True
 
     def clamp_or_fallback(self, action: np.ndarray | None) -> tuple[np.ndarray, int]:
-        if action is None or action.shape != (ACTION_DIM,) or not np.all(np.isfinite(action)):
+        if action is None or action.shape != (self.act_dim,) or not np.all(np.isfinite(action)):
             self.fallback_count += 1
-            return SAFE_TRIM_ACTION.copy(), FLAG_FALLBACK
+            fb = REV8_SAFE_TRIM_ACTION if self.act_dim == REV8_ACT_DIM else SAFE_TRIM_ACTION
+            return fb.copy(), FLAG_FALLBACK
         return np.clip(action, -1.0, 1.0).astype(np.float32), FLAG_NONE

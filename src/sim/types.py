@@ -13,6 +13,7 @@ class ActuatorCommand:
     elevator: float
     rudder: float
     throttle: float
+    differential: float = 0.0
 
 
 @dataclass(frozen=True)

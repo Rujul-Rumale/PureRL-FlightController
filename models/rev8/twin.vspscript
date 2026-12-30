@@ -1,0 +1,81 @@
+void main(){
+ReadVSPFile("experiments/runs/uav_rev7/UAV_REV_7_ailerons.vsp3");
+string f=FindGeomsWithName("REV7 fuselage CAD sections")[0];
+SetGeomName(f,"REV8 tapered fuselage");
+string settings=FindContainer("VSPAEROSettings",0);
+SetParmVal(settings,"Xcg","VSPAEROSettings",.303);
+string wing=FindGeomsWithName("Clark Y main wing - 2 deg incidence")[0];
+string ss=GetSubSurf(wing,0);
+SetParmVal(settings,"Surf_"+ss+"_1_Gain","ControlSurfaceGroup_2",1);
+DeleteGeom(FindGeomsWithName("10x4.5R pusher - approximate blades")[0]);
+DeleteGeom(FindGeomsWithName("A2212 920 KV motor exterior envelope")[0]);
+string fs=GetXSecSurf(f,0);
+SetParmVal(f,"XLocPercent","XSec_10",.94);
+SetParmVal(f,"XLocPercent","XSec_11",.985);
+SetXSecWidthHeight(GetXSec(fs,10),.029,.025);
+SetXSecWidthHeight(GetXSec(fs,11),.007,.006);
+Update();
+
+string p0=AddGeom("PROP"); SetGeomName(p0,"port tractor 1045");
+SetParmVal(p0,"Diameter","Design",.254);
+SetParmVal(p0,"NumBlade","Design",2);
+SetParmVal(p0,"Beta34","Design",10.82);
+SetParmVal(p0,"ReverseFlag","Design",0);
+SetParmVal(p0,"X_Rel_Location","XForm",.196014);
+SetParmVal(p0,"Y_Rel_Location","XForm",-0.35);
+SetParmVal(p0,"Z_Rel_Location","XForm",-.022);
+
+string motor0=AddGeom("FUSELAGE"); SetGeomName(motor0,"port motor");
+SetParmVal(motor0,"Length","Design",0.031);
+SetParmVal(motor0,"X_Rel_Location","XForm",0.201);
+SetParmVal(motor0,"Y_Rel_Location","XForm",-0.35);
+SetParmVal(motor0,"Z_Rel_Location","XForm",-.022);
+SetParmVal(motor0,"OrderPolicy","Design",FUSE_FREE);
+SetParmVal(motor0,"XLocPercent","XSec_1",0.04);SetXSecWidthHeight(GetXSec(GetXSecSurf(motor0,0),1),0.028,0.028);
+SetParmVal(motor0,"XLocPercent","XSec_2",0.5);SetXSecWidthHeight(GetXSec(GetXSecSurf(motor0,0),2),0.028,0.028);
+SetParmVal(motor0,"XLocPercent","XSec_3",0.96);SetXSecWidthHeight(GetXSec(GetXSecSurf(motor0,0),3),0.028,0.028);
+
+string nacelle0=AddGeom("FUSELAGE"); SetGeomName(nacelle0,"port nacelle");
+SetParmVal(nacelle0,"Length","Design",0.209);
+SetParmVal(nacelle0,"X_Rel_Location","XForm",0.23);
+SetParmVal(nacelle0,"Y_Rel_Location","XForm",-0.35);
+SetParmVal(nacelle0,"Z_Rel_Location","XForm",-.022);
+SetParmVal(nacelle0,"OrderPolicy","Design",FUSE_FREE);
+SetParmVal(nacelle0,"XLocPercent","XSec_1",0.04);SetXSecWidthHeight(GetXSec(GetXSecSurf(nacelle0,0),1),0.0345,0.0345);
+SetParmVal(nacelle0,"XLocPercent","XSec_2",0.28);SetXSecWidthHeight(GetXSec(GetXSecSurf(nacelle0,0),2),0.046,0.046);
+SetParmVal(nacelle0,"XLocPercent","XSec_3",0.72);SetXSecWidthHeight(GetXSec(GetXSecSurf(nacelle0,0),3),0.0299,0.0299);
+
+string p1=AddGeom("PROP"); SetGeomName(p1,"starboard tractor 1045");
+SetParmVal(p1,"Diameter","Design",.254);
+SetParmVal(p1,"NumBlade","Design",2);
+SetParmVal(p1,"Beta34","Design",10.82);
+SetParmVal(p1,"ReverseFlag","Design",1);
+SetParmVal(p1,"X_Rel_Location","XForm",.196014);
+SetParmVal(p1,"Y_Rel_Location","XForm",0.35);
+SetParmVal(p1,"Z_Rel_Location","XForm",-.022);
+
+string motor1=AddGeom("FUSELAGE"); SetGeomName(motor1,"starboard motor");
+SetParmVal(motor1,"Length","Design",0.031);
+SetParmVal(motor1,"X_Rel_Location","XForm",0.201);
+SetParmVal(motor1,"Y_Rel_Location","XForm",0.35);
+SetParmVal(motor1,"Z_Rel_Location","XForm",-.022);
+SetParmVal(motor1,"OrderPolicy","Design",FUSE_FREE);
+SetParmVal(motor1,"XLocPercent","XSec_1",0.04);SetXSecWidthHeight(GetXSec(GetXSecSurf(motor1,0),1),0.028,0.028);
+SetParmVal(motor1,"XLocPercent","XSec_2",0.5);SetXSecWidthHeight(GetXSec(GetXSecSurf(motor1,0),2),0.028,0.028);
+SetParmVal(motor1,"XLocPercent","XSec_3",0.96);SetXSecWidthHeight(GetXSec(GetXSecSurf(motor1,0),3),0.028,0.028);
+
+string nacelle1=AddGeom("FUSELAGE"); SetGeomName(nacelle1,"starboard nacelle");
+SetParmVal(nacelle1,"Length","Design",0.209);
+SetParmVal(nacelle1,"X_Rel_Location","XForm",0.23);
+SetParmVal(nacelle1,"Y_Rel_Location","XForm",0.35);
+SetParmVal(nacelle1,"Z_Rel_Location","XForm",-.022);
+SetParmVal(nacelle1,"OrderPolicy","Design",FUSE_FREE);
+SetParmVal(nacelle1,"XLocPercent","XSec_1",0.04);SetXSecWidthHeight(GetXSec(GetXSecSurf(nacelle1,0),1),0.0345,0.0345);
+SetParmVal(nacelle1,"XLocPercent","XSec_2",0.28);SetXSecWidthHeight(GetXSec(GetXSecSurf(nacelle1,0),2),0.046,0.046);
+SetParmVal(nacelle1,"XLocPercent","XSec_3",0.72);SetXSecWidthHeight(GetXSec(GetXSecSurf(nacelle1,0),3),0.0299,0.0299);
+
+Update();
+WriteVSPFile("models/rev8/REV8.vsp3",SET_ALL);
+ExportFile("models/rev8/REV8.stl",SET_ALL,EXPORT_STL);
+while(GetNumTotalErrors()>0){ErrorObj e=PopLastError();Print(e.GetErrorString());}
+}

@@ -65,6 +65,10 @@ inline void build_observation_vec(
     out_obs[27] = ref.alt_active ? 1.0f : 0.0f;
     out_obs[28] = ref.turn_active ? 1.0f : 0.0f;
     out_obs[29] = ref.wp_active ? 1.0f : 0.0f;
+#if NFWA_OBS_DIM == 39
+    out_obs[20] = clamp_obs(std::log1p(std::fmax(0.0f, ref.wp_dist_m) / 100.0f));
+    for (int i = 0; i < 9; ++i) out_obs[30+i] = clamp_obs(ref.mission_preview[i]);
+#endif
 }
 
 class PolicyRunner {

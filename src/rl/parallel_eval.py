@@ -19,10 +19,13 @@ def evaluate_seed(checkpoint, cfg, stage, seed, deadline, record):
         ("aircraft_config", "sensor_config", "stages_config", "reward_config")})
     try:
         model = PPO.load(checkpoint, device="cpu")
-        options = cfg.get("eval_options",{}).get(str(seed)) if stage=="S7_waypoints" else None
+        stage_options = cfg.get("eval_stage_options", {}).get(stage, {})
+        if stage == "S7_waypoints" and not stage_options:
+            stage_options = cfg.get("eval_options", {})
+        options = stage_options.get(str(seed))
         actor = extract_deterministic_actor(model)
         return evaluate_policy_on_stage(env, actor.predict_action,
-            stage, [seed], record_trajectory=record, trajectory_stride=50, deadline_unix=deadline,
+            stage, [seed], record_trajectory=record, trajectory_stride=cfg.get('trajectory_stride',50), deadline_unix=deadline,
             reset_options=options)
     finally:
         env.close()

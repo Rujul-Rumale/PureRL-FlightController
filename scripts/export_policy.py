@@ -68,8 +68,10 @@ def main() -> None:
     args = parser.parse_args()
 
     actor = load_actor_from_zip(args.model_zip)
-    calib_obs = collect_flight_calibration_obs(actor.predict_action, samples_per_stage=48, seed=1001)
-    test_obs = collect_flight_calibration_obs(actor.predict_action, samples_per_stage=24, seed=2001)
+    suite = json.loads(Path(args.suite).read_text())
+    env_args = {key: suite[key] for key in ("aircraft_config", "sensor_config", "stages_config", "reward_config")}
+    calib_obs = collect_flight_calibration_obs(actor.predict_action, samples_per_stage=48, seed=1001, **env_args)
+    test_obs = collect_flight_calibration_obs(actor.predict_action, samples_per_stage=24, seed=10001, **env_args)
 
     report = export_and_verify_actor(
         actor=actor,
@@ -88,7 +90,7 @@ def main() -> None:
     fixture_dir.mkdir(parents=True, exist_ok=True)
     npz_data = np.load(report["test_vectors_file"])
     np.savez(
-        fixture_dir / "policy_test_vectors.npz",
+        fixture_dir / ("policy_test_vectors_v2.npz" if actor.net[0].in_features == 39 else "policy_test_vectors.npz"),
         test_obs=npz_data["test_obs"][:64],
         float32_outputs=npz_data["float32_outputs"][:64],
         int8_outputs=npz_data["int8_outputs"][:64],

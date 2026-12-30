@@ -105,12 +105,13 @@ def flight(data, seed, steps, stage, root, cache, route=None):
     if len(points) == 0 or not np.isfinite(points).all():
         raise ValueError(f"Invalid trajectory at {steps}, seed {seed}")
     points[:, 7] = np.unwrap(np.deg2rad(points[:, 7]))
-    extra={}
+    extra = {"origin": traj["origin"]} if "origin" in traj else {}
     if traj.get("plan"):
         from src.envs.coordinates import Route
         mission=Route(traj["plan"])
         route=mission.points[:,:2]
-        extra=dict(plan=traj["plan"],nav=[p["nav"] for p in traj["points"]])
+        extra.update(plan=traj["plan"], nav=[p["nav"] for p in traj["points"]],
+                     origin=traj["plan"]["origin"])
     elif route is None:
         route = reference(root, stage, seed, points, cache)
     return dict(stage=stage.split("_")[0], steps=steps, ep=ep, p=points, route=route,**extra)
@@ -194,8 +195,8 @@ def background(c, name, number, count, history, seconds):
     label(d, 1868, 103, f"{c['steps']:,}", 52, INK, True, "rm")
     d.rounded_rectangle((46, 160, 1150, 887), 24, fill=PANEL)
     label(d, 78, 206, "GROUND TRACK", 24, SUB, True)
-    if "plan" in c:
-        lat,lon=c["plan"]["origin"]
+    if "origin" in c:
+        lat,lon=c["origin"]
         label(d,320,206,f"{lat:+.4f}°  {lon:+.4f}°",21,SUB)
     label(d, 1098, 206, "N ↑", 28, INK, True, "rm")
     bounds = c.get("bounds", np.vstack((p[:, 1:3], ref)) if ref is not None else p[:, 1:3])
@@ -459,7 +460,7 @@ def render(roots, out, fixed=True, only=None, workers=2):
             sizes.append(max(2,round(c["p"][-1,0]*FPS/5)) if name=="final_missions" else
                          FPS*(5 if name=="all_checkpoints" else 10))
             digest.update(c["p"].tobytes()+json.dumps(c["ep"],sort_keys=True).encode())
-            digest.update(json.dumps([c.get("plan"),c.get("nav"),c.get("clock_s")]).encode())
+            digest.update(json.dumps([c.get("origin"),c.get("plan"),c.get("nav"),c.get("clock_s")]).encode())
             if c["route"] is not None:
                 digest.update(c["route"].tobytes())
         folder = out/".video_cache"/name/digest.hexdigest()[:16]

@@ -1,0 +1,66 @@
+{
+  "aircraft": "UAV REV 7",
+  "mass_kg": 2.2,
+  "motor": {
+    "model": "A2212",
+    "kv_rpm_per_volt": 920,
+    "battery_configurations": {
+      "3S": {
+        "nominal_voltage_v": 11.1,
+        "full_charge_voltage_v": 12.6,
+        "propeller": "1045",
+        "test_source": "Hawk's Work A2212 920 KV manual",
+        "points": [
+          {
+            "throttle": 0.5,
+            "thrust_n": 2.059,
+            "current_a": 1.8,
+            "electrical_power_w": 19.98
+          },
+          {
+            "throttle": 0.75,
+            "thrust_n": 4.119,
+            "current_a": 5.2,
+            "electrical_power_w": 57.72
+          },
+          {
+            "throttle": 1.0,
+            "thrust_n": 6.669,
+            "current_a": 10.0,
+            "electrical_power_w": 111.0
+          }
+        ]
+      },
+      "4S": {
+        "nominal_voltage_v": 14.8,
+        "full_charge_voltage_v": 16.8,
+        "propeller": "1045",
+        "points": null,
+        "status": "Uncharacterized. Do not run this motor/prop combination on 4S without verifying motor, ESC, battery and propeller ratings and measuring current and thrust."
+      }
+    }
+  },
+  "propeller": {
+    "designation": "1045",
+    "diameter_m": 0.254,
+    "pitch_m": 0.1143,
+    "blade_count": 2
+  },
+  "estimation": {
+    "propeller_reference": "data/propulsion/apc_10x45mr_reference.json",
+    "assumed_motor_efficiency": 0.65,
+    "assumed_current_cap_a": 10.0,
+    "windmilling_disk_cd": 0.08,
+    "scenarios": {
+      "central": {
+        "thrust_factor": 1.0,
+        "additional_4s_factor": 1.0
+      },
+      "lower": {
+        "thrust_factor": 0.8,
+        "additional_4s_factor": 0.85
+      }
+    },
+    "notes": "Engineering scenarios, not confidence bounds. Current cap is a simulation assumption, not a motor rating. Fixed voltage, no battery endurance model."
+  }
+}

@@ -139,3 +139,53 @@ def test_experiment_split_and_decision():
         assert choose(a,b)["selected"]=="A"
     with pytest.raises(ValueError,match="routes differ"):
         choose(a,trial(1.8,plan="different"))
+
+
+def test_curriculum_coordinate_routes_and_mode_flags():
+    env = FixedWingEnv(stages_config_path="configs/environment/coordinate_curriculum.json")
+    try:
+        for stage in env._stages_cfg:
+            mission = {"origin": [55, 179.99]}
+            if stage == "S7_waypoints":
+                mission.update(families=["transit"], distance_km=[[2, 2]], distance_weights=[1])
+            obs, reset_info = env.reset(seed=77, options={"stage_id": stage, "mission": mission})
+            assert obs.shape == (39,)
+            assert reset_info["navigation_origin"] == pytest.approx([55, 179.99])
+            _, _, terminated, truncated, info = env.step(np.asarray(astuple(env._prev_action)))
+            assert not terminated and not truncated
+            assert bool(obs[25]) == (stage == "S1_attitude")
+            assert bool(obs[26]) == (stage != "S1_attitude")
+            assert bool(obs[27]) == (stage[1] not in "12")
+            assert bool(obs[29]) == (stage == "S7_waypoints")
+            assert not info["route_completed"]
+            if stage == "S1_attitude":
+                assert "plan" not in reset_info and "plan" not in info
+            else:
+                assert info["plan"] == reset_info["plan"]
+                assert Route(info["plan"]).length_m == pytest.approx(info["route_length_m"])
+                assert info["navigation"]["remaining_m"] > 0
+                truth = env._last_state
+                def guidance(state):
+                    env._truth_nav = Navigator(env._mission)
+                    env._measured_nav = Navigator(env._mission)
+                    return env._mission_guidance(state, env._last_meas, env._score_reference(state, True), True)
+                original, ref, preview = guidance(truth)
+                shifted, shifted_ref, shifted_preview = guidance(
+                    replace(truth, north_m=truth.north_m+110, east_m=truth.east_m-110))
+                assert original.cross_track_err_m != pytest.approx(shifted.cross_track_err_m)
+                assert ref == shifted_ref
+                assert np.array_equal(preview, shifted_preview)
+            if stage != "S7_waypoints":
+                assert env._max_steps == round(env._stages_cfg[stage]["episode_s"] * 50)
+    finally:
+        env.close()
+
+
+def test_route_grid_north_angle_matches_projected_true_north():
+    frame = Frame(55, 179.8)
+    position = 80000j
+    lat, lon, _ = frame.geo(position, 300)
+    n, e = frame.project(math.radians(lat + 1e-5), math.radians(lon))
+    expected = math.atan2(e - position.imag, n - position.real)
+    assert abs(expected) > .01
+    assert frame.north_angle(position) == pytest.approx(expected, abs=1e-7)

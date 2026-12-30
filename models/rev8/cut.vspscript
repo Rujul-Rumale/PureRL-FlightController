@@ -1,0 +1,21 @@
+void addPart(string name){
+    string id=ImportFile("models/rev8/parts/"+name+".stl",IMPORT_STL,"");
+    SetGeomName(id,name);
+}
+void main(){
+    ReadVSPFile("models/rev8/REV8.vsp3");
+    DeleteGeom(FindGeomsWithName("Clark Y main wing - 2 deg incidence")[0]);
+    DeleteGeom(FindGeomsWithName("V-tail right")[0]);
+    DeleteGeom(FindGeomsWithName("V-tail left")[0]);
+    Update();
+    addPart("wing");
+    addPart("tail_right");
+    addPart("tail_left");
+    addPart("aileron_right");
+    addPart("aileron_left");
+    addPart("ruddervator_right");
+    addPart("ruddervator_left");
+    Update();
+    WriteVSPFile("models/rev8/REV8_cut.vsp3",SET_ALL);
+    while(GetNumTotalErrors()>0){ErrorObj e=PopLastError();Print(e.GetErrorString());}
+}

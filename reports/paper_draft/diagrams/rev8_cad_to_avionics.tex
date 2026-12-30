@@ -1,0 +1,27 @@
+\begin{tikzpicture}[
+    >=Latex,
+    font=\scriptsize,
+    box/.style={draw=black!75, rounded corners=2.5pt, fill=#1, minimum height=1.22cm, text width=2.8cm, align=center, line width=0.65pt},
+    gap/.style={draw=red!70!black, dashed, rounded corners=2pt, fill=red!6, text width=2.8cm, align=center, line width=0.65pt},
+    arrow/.style={->, line width=0.75pt, color=black!85}
+]
+\node[box=blue!8] (cad) {\textbf{1. OpenVSP 3D CAD}\\{\tiny \texttt{twin.vspscript}, \texttt{cut.vspscript}}\\Clark Y $+2^\circ$, V-tail $30^\circ$\\STL hinges (\texttt{models/rev8/parts})};
+\node[box=cyan!10, right=0.5cm of cad] (aero) {\textbf{2. VSPAERO Polars}\\{\tiny 6 runs: \texttt{clean, full, r/p/y/mix}}\\$\alpha\in[-4^\circ,+12^\circ]$, $Re\!=\!2.12\times 10^5$\\CG-offset / no-slipstream check};
+\node[box=green!10, right=0.5cm of aero] (jsb) {\textbf{3. JSBSim Twin Plant}\\{\tiny \texttt{rev8\_20/22/24.xml} @ 200\,Hz}\\UIUC $10\times 4.7/5$ + 2212 bench\\Closed-loop PPO / PID+$L_1$};
+\node[box=purple!9, right=0.5cm of jsb] (quant) {\textbf{4. ESP-DL Edge Export}\\{\tiny \texttt{esp-ppq} INT8 / INT16 \texttt{.espdl}}\\44-D MLP ($7{,}365$ params)\\Parity verified in Sim};
+\node[box=orange!11, right=0.5cm of quant] (mcu) {\textbf{5. ESP32-S3 HIL Target}\\{\tiny \texttt{protocol.h} (\texttt{NFWA} binary}\\{\tiny packed struct, 50\,Hz loop)}\\Hardware Flight Bus};
+
+\draw[arrow] (cad) -- (aero);
+\draw[arrow] (aero) -- (jsb);
+\draw[arrow] (jsb) -- (quant);
+\draw[arrow] (quant) -- (mcu);
+
+% Honest engineering audit boxes below corresponding stages
+\node[gap, below=0.45cm of aero] (gap_aero) {\textbf{Aero Audit Note}\\VSPAERO used $X_{\text{cg}}\!=\!307.4$\,mm\\No rotor-wing slipstream};
+\node[gap, below=0.45cm of jsb] (gap_jsb) {\textbf{Env \& Sensor Notes}\\\texttt{allow\_gusts=false} in S81\\SDP33 $<5\%$ FSR @ $11$\,m/s};
+\node[gap, below=0.45cm of mcu] (gap_mcu) {\textbf{HIL Schema Gap}\\\texttt{protocol.h} caps at $39\times4$;\\Bump to $44\times5$ req. before flight};
+
+\draw[->, dotted, red!70!black] (aero.south) -- (gap_aero.north);
+\draw[->, dotted, red!70!black] (jsb.south) -- (gap_jsb.north);
+\draw[->, dotted, red!70!black] (mcu.south) -- (gap_mcu.north);
+\end{tikzpicture}

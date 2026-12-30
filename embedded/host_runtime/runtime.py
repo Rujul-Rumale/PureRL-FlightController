@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import socket
 import time
+import sys
 from typing import Callable
 
 from esp_ppq.api import espdl_quantize_torch
@@ -77,8 +78,6 @@ class HostAutopilotRuntime:
                     self.sock.sendto(b"OK", addr)
                     continue
                 try:
-                    if len(data) != OBS_PACKET_SIZE:
-                        raise ProtocolError(f"Bad packet size: {len(data)}")
                     reply = self.handle_packet(data)
                     self.sock.sendto(reply, addr)
                 except ProtocolError:
@@ -101,7 +100,7 @@ def build_predictor_from_model_zip(
         calib = [torch.from_numpy(r).unsqueeze(0) for r in calib_arr]
     else:
         rng = np.random.default_rng(42)
-        calib = [torch.from_numpy(rng.normal(0.0, 0.6, size=(1, 30)).astype(np.float32)) for _ in range(64)]
+        calib = [torch.from_numpy(rng.normal(0.0, 0.6, size=(1, actor.net[0].in_features)).astype(np.float32)) for _ in range(64)]
 
     import tempfile
 
@@ -112,7 +111,7 @@ def build_predictor_from_model_zip(
             espdl_export_file=str(espdl_path),
             calib_dataloader=calib,
             calib_steps=len(calib),
-            input_shape=[1, 30],
+            input_shape=[1, actor.net[0].in_features],
             target="esp32s3",
             num_of_bits=int(quantize_bits),
             device="cpu",
@@ -123,6 +122,8 @@ def build_predictor_from_model_zip(
 
 
 def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description="Host UDP neural autopilot co-simulation runtime")
     parser.add_argument("--model-zip", required=True)
     parser.add_argument("--quantize-bits", type=int, default=8)

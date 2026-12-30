@@ -1,0 +1,91 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{bohn2019deep}
+\citation{berndt2004jsbsim}
+\citation{park2004l1}
+\citation{lambregts1983tecs}
+\@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{section.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {II}Related Work}{1}{section.2}\protected@file@percent }
+\citation{bohn2019deep}
+\citation{bohn2024field}
+\citation{olivares2024mfmb}
+\citation{marquis2025adversarial}
+\citation{giral2024fault}
+\citation{marquis2026hypernetwork}
+\citation{iscan2026residual}
+\citation{bohn2024field,olivares2024mfmb}
+\citation{iscan2026residual}
+\citation{giral2024fault,marquis2026hypernetwork}
+\citation{mcdonald2022openvsp}
+\citation{berndt2004jsbsim}
+\@writefile{toc}{\contentsline {section}{\numberline {III}Platform Dynamics, Physical Boundaries, \& Sensor Model}{2}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {IV}Controllers \& Stage 2 Ablation Study}{2}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-A}}Classical Controllers Under Training-Only Tuning}{2}{subsection.4.1}\protected@file@percent }
+\citation{park2004l1}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Closed-loop $50$\,Hz guidance and control stack over a $200$\,Hz JSBSim $6$-DoF rigid-body model under an identical noisy synthetic COTS sensor boundary.}}{3}{figure.1}\protected@file@percent }
+\newlabel{fig:sys_arch}{{1}{3}{Closed-loop $50$\,Hz guidance and control stack over a $200$\,Hz JSBSim $6$-DoF rigid-body model under an identical noisy synthetic COTS sensor boundary}{figure.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces REV8 planform geometry ($+Y$ starboard / $-Y$ port), V-tail ($\pm 25^\circ $) and bounded differential-thrust ($\le 25\%$) mixing laws, and cruise trim margin.}}{3}{figure.2}\protected@file@percent }
+\newlabel{fig:airframe_mixers}{{2}{3}{REV8 planform geometry ($+Y$ starboard / $-Y$ port), V-tail ($\pm 25^\circ $) and bounded differential-thrust ($\le 25\%$) mixing laws, and cruise trim margin}{figure.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-B}}Stage 2 Single-Change RL Ablations \& Multi-Seed Finalists}{3}{subsection.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {V}Unseen 200-Seed Paired Evaluation \& Sensitivity}{4}{section.5}\protected@file@percent }
+\newlabel{sec:stage3}{{V}{4}{Unseen 200-Seed Paired Evaluation \& Sensitivity}{section.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Stage~2 Validation Ablations ($N=11$ Disjoint Validation Scenarios, Max $3.10\text  {M}$ Steps / $252$ Updates; Asterisk * Marks Selected 5-Seed Finalist)}}{5}{table.1}\protected@file@percent }
+\newlabel{tab:ablations}{{I}{5}{Stage~2 Validation Ablations ($N=11$ Disjoint Validation Scenarios, Max $3.10\text {M}$ Steps / $252$ Updates; Asterisk * Marks Selected 5-Seed Finalist)}{table.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Stage 2 validation learning curves across the $3.10\text  {M}$-step budget ($N=11$ disjoint validation scenarios) relative to classical \texttt  {L1\_TECS} and \texttt  {CurvFF\_PID}.}}{5}{figure.3}\protected@file@percent }
+\newlabel{fig:stage2_curves}{{3}{5}{Stage 2 validation learning curves across the $3.10\text {M}$-step budget ($N=11$ disjoint validation scenarios) relative to classical \texttt {L1\_TECS} and \texttt {CurvFF\_PID}}{figure.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces Stage~2 Five-Seed Validation Summary (Seeds $101$--$505$, Best-Checkpoint Mean $\pm $ SD; $3/5$ \texttt  {F3} Seeds Peaked at Step $0$)}}{5}{table.2}\protected@file@percent }
+\newlabel{tab:five_seeds}{{II}{5}{Stage~2 Five-Seed Validation Summary (Seeds $101$--$505$, Best-Checkpoint Mean $\pm $ SD; $3/5$ \texttt {F3} Seeds Peaked at Step $0$)}{table.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-A}}Pooled Comparison: Classical vs.\ Standalone \& Residual PPO}{5}{subsection.5.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces Stage~3 Unseen $200$-Seed Paired Evaluation Across Six Disturbance Classes ($N=1{,}200$ Episodes/Controller, $95\%$ CIs)}}{6}{table.3}\protected@file@percent }
+\newlabel{tab:final_eval}{{III}{6}{Stage~3 Unseen $200$-Seed Paired Evaluation Across Six Disturbance Classes ($N=1{,}200$ Episodes/Controller, $95\%$ CIs)}{table.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces Paired Controller Differences on Pooled Unseen Suite ($N=1{,}200$ Pairs, $95\%$ CIs, Exact Two-Sided McNemar $p$)}}{6}{table.4}\protected@file@percent }
+\newlabel{tab:paired_contrasts}{{IV}{6}{Paired Controller Differences on Pooled Unseen Suite ($N=1{,}200$ Pairs, $95\%$ CIs, Exact Two-Sided McNemar $p$)}{table.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-B}}Nominal, Steady Crosswind, \& Perturbed Mass/Thrust}{6}{subsection.5.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces Physical Model Sensitivity: Paired Drag Polar ($N=250$, $C_{D0}=0.041$ vs.\ $0.0131$) \& $C_{L,\max }$ Stall-Free Envelope ($N=1{,}200$)}}{7}{table.5}\protected@file@percent }
+\newlabel{tab:sensitivity}{{V}{7}{Physical Model Sensitivity: Paired Drag Polar ($N=250$, $C_{D0}=0.041$ vs.\ $0.0131$) \& $C_{L,\max }$ Stall-Free Envelope ($N=1{,}200$)}{table.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Stage 3 unseen $200$-seed paired evaluation ($N=1{,}200$ episodes per controller across six disturbance classes, $95\%$ Wilson/Wald confidence intervals).}}{7}{figure.4}\protected@file@percent }
+\newlabel{fig:stage3_eval}{{4}{7}{Stage 3 unseen $200$-seed paired evaluation ($N=1{,}200$ episodes per controller across six disturbance classes, $95\%$ Wilson/Wald confidence intervals)}{figure.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-C}}Discrete 1-Cosine Gusts \& Large Vertical/Angular Captures}{7}{subsection.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-D}}One-Engine-Inoperative (OEI) L/R Faults}{8}{subsection.5.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-E}}Non-Completion Breakdown Summary}{8}{subsection.5.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-F}}Sensitivity to Plant Drag \& Stall-Speed Assumptions}{8}{subsection.5.6}\protected@file@percent }
+\newlabel{sec:sensitivity}{{\mbox  {V-F}}{8}{Sensitivity to Plant Drag \& Stall-Speed Assumptions}{subsection.5.6}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {VI}Discussion: Answering the Research Question}{8}{section.6}\protected@file@percent }
+\bibstyle{IEEEtran}
+\bibdata{references_revised}
+\bibcite{bohn2019deep}{1}
+\bibcite{berndt2004jsbsim}{2}
+\bibcite{park2004l1}{3}
+\bibcite{lambregts1983tecs}{4}
+\bibcite{bohn2024field}{5}
+\bibcite{olivares2024mfmb}{6}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Physical model sensitivity: (a) pooled stall-free survival ($N=1{,}200$) across assumed $C_{L,\max }\in [0.90,1.20]$ and (b) paired closed-loop cross-track error under conservative XML drag ($C_{D0}=0.041$, $2.09$\,N) vs.\ VSPAERO polar drag ($C_{D0}=0.0131$, $1.02$\,N).}}{9}{figure.5}\protected@file@percent }
+\newlabel{fig:sensitivity}{{5}{9}{Physical model sensitivity: (a) pooled stall-free survival ($N=1{,}200$) across assumed $C_{L,\max }\in [0.90,1.20]$ and (b) paired closed-loop cross-track error under conservative XML drag ($C_{D0}=0.041$, $2.09$\,N) vs.\ VSPAERO polar drag ($C_{D0}=0.0131$, $1.02$\,N)}{figure.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {VII}Threats to Validity \& Conclusion}{9}{section.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{References}{9}{section*.1}\protected@file@percent }
+\bibcite{marquis2025adversarial}{7}
+\bibcite{giral2024fault}{8}
+\bibcite{marquis2026hypernetwork}{9}
+\bibcite{iscan2026residual}{10}
+\bibcite{mcdonald2022openvsp}{11}
+\bibcite{sensirion2020sdp3x}{12}
+\bibcite{wieselsberger1922ground}{13}
+\citation{sensirion2020sdp3x}
+\citation{wieselsberger1922ground}
+\@writefile{toc}{\contentsline {section}{Appendix\nobreakspace  A: Propulsion Survey \& Drag-Reconciled Endurance Bounds}{11}{section*.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{Appendix\nobreakspace  B: Pitot Datasheet Noise Comparison \& Edge Quantization (Legacy $44\times 5$ Scope)}{11}{section*.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{Appendix\nobreakspace  C: Standalone 3-DoF Hand-Launch \& Belly-Landing Envelopes (Open-Loop Airframe Sizing)}{11}{section*.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {VI}{\ignorespaces Sensirion Pitot Datasheet Comparison ($N=8$ Held-Out Routes) \& \texttt  {esp-ppq} Quantization Parity}}{11}{table.6}\protected@file@percent }
+\newlabel{tab:pitot_quant_app}{{VI}{11}{Sensirion Pitot Datasheet Comparison ($N=8$ Held-Out Routes) \& \texttt {esp-ppq} Quantization Parity}{table.6}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {VII}{\ignorespaces V-Tail Incidence Re-Trim ($11.0$\,m/s, $\tau _e=0.667/0.78$) \& Vertical Step-Climb Targets ($180$/$200$/$220$\,m)}}{11}{table.7}\protected@file@percent }
+\newlabel{tab:tail_step_app}{{VII}{11}{V-Tail Incidence Re-Trim ($11.0$\,m/s, $\tau _e=0.667/0.78$) \& Vertical Step-Climb Targets ($180$/$200$/$220$\,m)}{table.7}{}}
+\@writefile{toc}{\contentsline {section}{Appendix\nobreakspace  D: Control-Effectiveness Tail-Incidence Bounds \& Step-Climb Disaggregation}{11}{section*.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Empirical $10$-inch UIUC wind-tunnel propeller polars, static bench thrust curves, and drag-reconciled cruise endurance bounds across modeling fidelity levels ($3$S $5$\,Ah, $85\%$ DoD $= 47.18$\,Wh).}}{12}{figure.6}\protected@file@percent }
+\newlabel{fig:prop_empirical}{{6}{12}{Empirical $10$-inch UIUC wind-tunnel propeller polars, static bench thrust curves, and drag-reconciled cruise endurance bounds across modeling fidelity levels ($3$S $5$\,Ah, $85\%$ DoD $= 47.18$\,Wh)}{figure.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Baseline $44\times 5$ open-loop \texttt  {esp-ppq} quantization CDF, $12$-mission closed-loop rollout parity, and Sensirion \texttt  {SDP31} vs.\ \texttt  {SDP33} datasheet-grounded Pitot sensitivity.}}{12}{figure.7}\protected@file@percent }
+\newlabel{fig:quant_pitot}{{7}{12}{Baseline $44\times 5$ open-loop \texttt {esp-ppq} quantization CDF, $12$-mission closed-loop rollout parity, and Sensirion \texttt {SDP31} vs.\ \texttt {SDP33} datasheet-grounded Pitot sensitivity}{figure.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Standalone $3$-DoF longitudinal Wieselsberger ground-effect hand-launch and prop-off belly-landing envelopes.}}{13}{figure.8}\protected@file@percent }
+\newlabel{fig:launch_land}{{8}{13}{Standalone $3$-DoF longitudinal Wieselsberger ground-effect hand-launch and prop-off belly-landing envelopes}{figure.8}{}}
+\gdef \@abspage@last{13}

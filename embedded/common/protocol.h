@@ -10,8 +10,25 @@ extern "C" {
 #define NFWA_MAGIC_2 'W'
 #define NFWA_MAGIC_3 'A'
 #define NFWA_PROTOCOL_VERSION 1
-#define NFWA_OBS_DIM 30
+#ifndef NFWA_OBS_DIM
+#define NFWA_OBS_DIM 44
+#endif
+#if NFWA_OBS_DIM != 30 && NFWA_OBS_DIM != 39 && NFWA_OBS_DIM != 44
+#error Unsupported observation schema dimension
+#endif
+#if NFWA_OBS_DIM == 44
+#define NFWA_OBSERVATION_PROTOCOL_VERSION 3
+#define NFWA_ACT_DIM 5
+#define NFWA_ACTION_PROTOCOL_VERSION 3
+#elif NFWA_OBS_DIM == 39
+#define NFWA_OBSERVATION_PROTOCOL_VERSION 2
 #define NFWA_ACT_DIM 4
+#define NFWA_ACTION_PROTOCOL_VERSION 1
+#else
+#define NFWA_OBSERVATION_PROTOCOL_VERSION 1
+#define NFWA_ACT_DIM 4
+#define NFWA_ACTION_PROTOCOL_VERSION 1
+#endif
 
 #define NFWA_FLAG_NONE 0U
 #define NFWA_FLAG_FALLBACK 1U

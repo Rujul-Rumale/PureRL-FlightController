@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<title>REV8 • Classroom flight guide</title>
+<style>body{background:#091726;color:#deeff8;max-width:900px;margin:auto;padding:4vw;font:18px/1.55 system-ui}b,h2,a{color:#52edd7}img,video{width:100%;border-radius:10px}h1{font-size:2.3em;line-height:1.1}small{color:#9cc4dc}</style>
+<small>REV8 &nbsp; / &nbsp; OFFLINE FLIGHT LAB &nbsp; / &nbsp; WINDOWS 10 OR 11 x64</small>
+<h1>Four aircraft, one learning policy</h1>
+<p>Extract the whole ZIP into a short writable folder such as C:\Flight. Allow 2 GB free. Double-click <b>START_TRAINING.bat</b> once. Keep the console open. If the browser stays closed, open the printed 127.0.0.1 address in Edge or Chrome with WebGL 2 enabled. No downloads or GPU training setup required.</p>
+<img src="documentation/class.png" alt="Four aircraft sharing the gold reference path">
+<h2>01 &nbsp; Watch an update</h2>
+<p>First launch starts from the experimental Agile pilot. Subsequent launches resume your latest classroom save at a new flight round. Four separate JSBSim simulations contribute to one PPO policy. After 128 steps per aircraft the policy updates. Watch local steps and updates advance. The aircraft explore, so a failed flight is possible. The two-seed classroom checks can pause the display during validation.</p>
+<p>Chase starts behind the visible aircraft with the highest cumulative reward in its current episode. The camera and instruments switch as the leader changes. Click an aircraft to lock onto it. Click Chase leader to restore automatic selection. Gold marks the target and colored tracks show actual flights. In Overview, Separate icons changes spacing on screen only. Leader lines point to true positions. Use Analytics for rewards. Episode charts populate after flights end.</p>
+<p>The wind compass shows the selected aircraft's simulated horizontal wind in m/s. North stays up even as the camera turns. The arrow points where the wind blows. Calm air has no direction, so the arrow disappears. Select aircraft 04 to inspect the wind case.</p>
+<h2>02 &nbsp; Inspect the controller</h2>
+<img src="documentation/network.png" alt="Policy hidden layer activations">
+<p>Neural network shows the selected aircraft's 44 observations, two hidden layers and five control commands. Teal indicates positive activation and coral negative. Only the strongest links are drawn.</p>
+<h2>03 &nbsp; Fly your own mission</h2>
+<img src="documentation/interactive.png" alt="Mission Studio altitude and orbit controls">
+<p>Open Mission Studio. Choose an example or place points, adjust altitude in metres above mean sea level and edit orbit radius, direction and laps. Choose Current training and press Fly to take a snapshot of the policy. Try Bundled baseline for waypoint flights. Last saved appears after a save. Refresh models to find named saves. Import actor accepts exported actor.json for inference.</p>
+<p>Pause Studio, then use Compare to test up to three controllers on the same mission and starting conditions. Compare cross-track error (XTE), altitude and indicated airspeed (IAS) alongside completion status. The feedback controller uses conventional control.</p>
+<h2>04 &nbsp; Save before closing</h2>
+<p>Use <b>Stop &amp; save</b> and wait for Stopped and saved before closing the console. Closing a tab alone leaves training running. Manual saves and the latest 12 automatic saves live in results\classroom. To restart from the pilot, stop training, select Agile and press Start training.</p>
+<p>For a slower PC, stop and select two aircraft. Eight agents trains eight and displays four. Full curriculum starts fresh. From scratch practices attitude only. Baseline continues from the waypoint checkpoint. Speed is a target and depends on CPU capacity.</p>
+<p>Run CHECK_SYSTEM.bat if launch fails. Short demonstration from an earlier build follows. All checkpoints are experimental. Energy and aerodynamic margins are estimates for simulation only.</p>
+<video controls preload="none" src="documentation/Demo.mp4"></video></html>

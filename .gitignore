@@ -72,10 +72,39 @@ scripts/smoke_*.py
 scripts/render_*.py
 scripts/build_*.py
 !scripts/build_learning_report.py
+!scripts/build_coordinate_3d_report.py
+!scripts/build_replay_index.py
+!scripts/build_uav_rev7_sim.py
+!scripts/render_uav_training.py
 scripts/validate_trim_and_signs.py
 scratch_*.py
 tmp_*.py
 
+# Keep native REV8 geometry and solver evidence, omit generated intermediates.
+models/rev8/*
+!models/rev8/REV8.vsp3
+!models/rev8/REV8.stl
+!models/rev8/REV8_cut.vsp3
+!models/rev8/REV8_cut.stl
+!models/rev8/parts/
+!models/rev8/*.polar
+!models/rev8/*.history
+!models/rev8/*.vspaero
+!models/rev8/*.vspscript
+!models/rev8/*.ControlSurfaces.taglist
+
+.rev8tools/
+
+# Generated offline lab payload. Keep launchers, UI and lab source.
+REV8_Training_Lab.zip
+REV8_Training_Lab/runtime/
+REV8_Training_Lab/results/
+REV8_Training_Lab/models/
+REV8_Training_Lab/src/
+REV8_Training_Lab/checkpoints/
+REV8_Training_Lab/configs/
+REV8_Training_Lab/scripts/
+REV8_Training_Lab/documentation/
 # OS / IDE metadata
 .DS_Store
 Thumbs.db

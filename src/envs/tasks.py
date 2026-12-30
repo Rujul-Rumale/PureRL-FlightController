@@ -221,7 +221,7 @@ class TaskManager:
                 alt_active=True,
             )
             d_trk = math.radians(float(rng.choice([-1.0, 1.0]) * rng.uniform(25.0, 60.0)))
-            d_alt = float(rng.choice([-1.0, 1.0]) * rng.uniform(20.0, cfg["alt_step_m"]))
+            d_alt = float(rng.choice([-1.0, 1.0]) * rng.uniform(cfg.get("min_alt_step_m",20.), cfg["alt_step_m"]))
             target_alt = max(150.0, min(550.0, base_alt_m + d_alt))
             new_ias = float(rng.uniform(cfg["ias_min_kts"], cfg["ias_max_kts"])) * _KTS_TO_MPS
             use_ramp = bool(rng.random() < 0.6)

@@ -114,7 +114,7 @@ def export_and_verify_actor(
             espdl_export_file=str(espdl_file),
             calib_dataloader=calib_tensors,
             calib_steps=len(calib_tensors),
-            input_shape=[1, OBS_DIM],
+            input_shape=[1, int(calib_obs.shape[1])],
             target=target,
             num_of_bits=int(bits),
             device="cpu",
@@ -157,7 +157,8 @@ def export_and_verify_actor(
 
     summary = {
         "model_stem": model_stem,
-        "obs_dim": OBS_DIM,
+        "obs_dim": int(calib_obs.shape[1]),
+        "schema_version": "2.0.0" if calib_obs.shape[1] == 39 else "1.0.0",
         "param_count": param_count,
         "num_calib_vectors": int(calib_obs.shape[0]),
         "num_test_vectors": int(test_obs.shape[0]),

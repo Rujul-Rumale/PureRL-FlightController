@@ -64,6 +64,7 @@ class SensorSuite:
         self._ay_scale = 1.0
         self._baro_offset_m = 0.0
         self._pitot_scale = 1.0
+        self._pitot_offset_pa = 0.0
         self._att_bias_rad = np.zeros(3, dtype=np.float64)
 
         self._step_idx = 0
@@ -103,7 +104,9 @@ class SensorSuite:
 
             pitot = self._cfg["pitot_sdp33"]
             p_tol = float(pitot["span_error_tol_frac"])
+            p_zero_tol = float(pitot.get("zero_point_tol_pa", 0.0))
             self._pitot_scale = float(rng.uniform(1.0 - p_tol, 1.0 + p_tol))
+            self._pitot_offset_pa = float(rng.uniform(-p_zero_tol, p_zero_tol)) if p_zero_tol > 0.0 else 0.0
 
             ahrs = self._cfg["ahrs_effective"]
             att_tol = float(ahrs["static_att_tol_deg"]) * _DEG_TO_RAD
@@ -120,6 +123,7 @@ class SensorSuite:
             self._ay_scale = 1.0
             self._baro_offset_m = 0.0
             self._pitot_scale = 1.0
+            self._pitot_offset_pa = 0.0
             self._att_bias_rad[:] = 0.0
 
         return self.measure(state, rng)
@@ -188,7 +192,7 @@ class SensorSuite:
         qbar_max = float(pitot["range_pa"])
         qbar_meas = min(
             qbar_max,
-            max(0.0, qbar_true * self._pitot_scale + float(rng.normal(0.0, float(pitot["noise_floor_pa"])))),
+            max(0.0, qbar_true * self._pitot_scale + self._pitot_offset_pa + float(rng.normal(0.0, float(pitot["noise_floor_pa"])))),
         )
         ias_meas = math.sqrt((2.0 * qbar_meas) / rho)
 

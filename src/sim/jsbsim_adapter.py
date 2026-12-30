@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import jsbsim
+import numpy as np
 
 from src.sim.actuators import ActuatorBank, ActuatorChannelConfig, ActuatorConfig
 from src.sim.types import ActuatorCommand, SimState, TrimResult, WindVector
@@ -70,6 +71,8 @@ class JSBSimAdapter:
     @classmethod
     def from_config_file(cls, config_path: str | Path) -> JSBSimAdapter:
         data = json.loads(Path(config_path).read_text(encoding="utf-8"))
+        if "aircraft_path" in data:
+            data["aircraft_path"] = str((Path(config_path).resolve().parent / data["aircraft_path"]).resolve())
         return cls(data)
 
     @staticmethod
@@ -94,6 +97,8 @@ class JSBSimAdapter:
     def _new_fdm(self) -> jsbsim.FGFDMExec:
         fdm = jsbsim.FGFDMExec(None)
         fdm.set_debug_level(0)
+        if "aircraft_path" in self._cfg:
+            fdm.set_aircraft_path(str(Path(self._cfg["aircraft_path"]).resolve()))
         if not fdm.load_model(self.aircraft_id):
             raise RuntimeError(f"Failed to load JSBSim aircraft '{self.aircraft_id}'")
         fdm.set_dt(self.dt_sim_s)
@@ -117,7 +122,12 @@ class JSBSimAdapter:
         fdm[self._props["aileron_cmd"]] = cmd.aileron
         fdm[self._props["elevator_cmd"]] = cmd.elevator
         fdm[self._props["rudder_cmd"]] = cmd.rudder
-        fdm[self._props["throttle_cmd"]] = self._norm_to_throttle(cmd.throttle)
+        u = self._norm_to_throttle(cmd.throttle)
+        fdm[self._props["throttle_cmd"]] = u
+        if self._cfg.get("twin"):
+            delta = min(.25, u, 1-u) * cmd.differential
+            fdm["fcs/left-input"] = u + delta
+            fdm["fcs/right-input"] = u - delta
 
     def set_wind(self, wind: WindVector) -> None:
         """Apply ambient steady or time-varying wind in NED frame (m/s)."""
@@ -125,6 +135,45 @@ class JSBSimAdapter:
         fdm["atmosphere/wind-north-fps"] = wind.north_mps * _M_TO_FT
         fdm["atmosphere/wind-east-fps"] = wind.east_mps * _M_TO_FT
         fdm["atmosphere/wind-down-fps"] = wind.down_mps * _M_TO_FT
+
+    def _trim_external_propulsion(self, fdm, gamma_deg: float) -> None:
+        """Solve straight-flight force/moment balance for a table-driven external motor."""
+        def residual(x):
+            alpha, elevator, throttle = x
+            fdm["ic/alpha-rad"] = alpha
+            fdm["ic/theta-rad"] = alpha + math.radians(gamma_deg)
+            fdm["ic/beta-rad"] = 0.
+            fdm["ic/phi-rad"] = 0.
+            fdm[self._props["elevator_cmd"]] = elevator
+            fdm[self._props["throttle_cmd"]] = throttle
+            if self._cfg.get("twin"):
+                fdm["fcs/left-input"] = throttle
+                fdm["fcs/right-input"] = throttle
+            if not fdm.run_ic():
+                raise RuntimeError("Initial-condition evaluation failed during UAV trim")
+            return np.array([fdm["accelerations/udot-ft_sec2"]/32.174,
+                             fdm["accelerations/wdot-ft_sec2"]/32.174,
+                             fdm["accelerations/qdot-rad_sec2"]])
+
+        x = np.array([.04, -.7, self._cfg.get("trim_initial_throttle", .8)])
+        low, high = np.array([-.15, -1., 0.]), np.array([.20, 1., 1.])
+        for _ in range(50):
+            r = residual(x)
+            if np.max(np.abs(r)) < 1e-4:
+                return
+            jacobian = np.column_stack([(residual(x + np.eye(3)[i]*1e-4)-r)/1e-4 for i in range(3)])
+            step = np.linalg.lstsq(jacobian, -r, rcond=None)[0]
+            accepted = False
+            for scale in (1., .5, .25, .125, .0625):
+                candidate = np.clip(x + scale*step, low, high)
+                if np.linalg.norm(residual(candidate)) < np.linalg.norm(r):
+                    x = candidate
+                    accepted = True
+                    break
+            if not accepted:
+                break
+        final = residual(x)
+        raise RuntimeError(f"UAV trim did not converge within assumed control limits: inputs={x.tolist()}, residual={final.tolist()}")
 
     def reset_cruise_trim(
         self,
@@ -155,7 +204,10 @@ class JSBSimAdapter:
             raise RuntimeError("JSBSim run_ic() failed")
 
         self._fdm = fdm
-        fdm.do_trim(1)
+        if self._cfg.get("external_propulsion_trim"):
+            self._trim_external_propulsion(fdm, gamma)
+        else:
+            fdm.do_trim(1)
 
         # Consolidate JSBSim trim-tab channels into primary normalized command channels
         # so the policy/controller retains full explicit authority without hidden trim offsets.
@@ -195,7 +247,7 @@ class JSBSimAdapter:
             theta_rad=float(fdm["attitude/theta-rad"]),
             phi_rad=float(fdm["attitude/phi-rad"]),
             trim_action=trim_action,
-            thrust_n=float(fdm["propulsion/engine/thrust-lbs"]) * _LBF_TO_N,
+            thrust_n=float(fdm[self._props.get("thrust", "propulsion/engine/thrust-lbs")]) * _LBF_TO_N,
             converged=True,
         )
 
@@ -312,7 +364,7 @@ class JSBSimAdapter:
         ias_mps = float(fdm["velocities/vc-kts"]) * _KTS_TO_MPS
         alpha_rad = float(fdm["aero/alpha-rad"])
         beta_rad = float(fdm["aero/beta-rad"])
-        thrust_n = float(fdm["propulsion/engine/thrust-lbs"]) * _LBF_TO_N
+        thrust_n = float(fdm[self._props.get("thrust", "propulsion/engine/thrust-lbs")]) * _LBF_TO_N
         ay_mps2 = float(fdm["accelerations/n-pilot-y-norm"]) * 9.80665
 
         vals = (

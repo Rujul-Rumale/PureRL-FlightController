@@ -82,7 +82,7 @@ def evaluate_policy_on_stage(
     trajectories: list[dict[str, Any]] = []
 
     for seed in seeds:
-        obs, _ = env.reset(seed=int(seed), options={**(reset_options or {}), "stage_id": stage_id})
+        obs, reset_info = env.reset(seed=int(seed), options={**(reset_options or {}), "stage_id": stage_id})
         ep_return = 0.0
         roll_sq: list[float] = []
         pitch_sq: list[float] = []
@@ -97,9 +97,14 @@ def evaluate_policy_on_stage(
         route_completed = False
         steps = 0
         max_bank_deg = 0.0
+        min_tas_mps = float(reset_info["sim_state"].tas_mps)
+        stall_ref_mps = float(env._adapter._cfg.get("envelope_limits", {}).get("stall_speed_1g_mps", 8.456 if env._twin else 0.0))
+        rates=[]
+        saturation=0
+        directions={"up":[],"down":[]}
 
         traj: list[dict[str, float]] = []
-        plan = None
+        plan = reset_info.get("plan")
 
         done = False
         while not done:
@@ -114,7 +119,16 @@ def evaluate_policy_on_stage(
 
             st = info["sim_state"]
             max_bank_deg = max(max_bank_deg, abs(math.degrees(st.roll_rad)))
+            min_tas_mps = min(min_tas_mps, float(st.tas_mps))
             ref = info["ref"]
+            nav=info.get("navigation",{})
+            if "climb_ref_mps" in nav:
+                rates.append((nav["climb_ref_mps"]-nav["climb_mps"])**2)
+                saturation+=max(map(abs,nav["tail_deg"]))>=24.99
+                if env._mission is not None:
+                    slope=env._mission.legs[env._mission.index_at(env._truth_nav.s)].slope
+                    if abs(slope)>1e-5:
+                        directions["up" if slope>0 else "down"].append((ref.alt_sl_ref_m-st.altitude_sl_m)**2)
             roll_sq.append(_wrap_deg(ref.roll_ref_rad - st.roll_rad) ** 2)
             pitch_sq.append(_wrap_deg(ref.pitch_ref_rad - st.pitch_rad) ** 2)
             ct_sq.append(float(info["cross_track_err_m"]) ** 2)
@@ -165,6 +179,8 @@ def evaluate_policy_on_stage(
                 "route_progress": info.get("route_progress"),
                 "duration_s": float(st.sim_time_s),
                 "max_bank_deg": max_bank_deg,
+                "min_tas_mps": float(min_tas_mps),
+                "min_airspeed_margin_mps": float(min_tas_mps - stall_ref_mps),
                 "violations": sorted(set(violations)),
                 "roll_rmse_deg": float(np.sqrt(np.mean(roll_sq))),
                 "pitch_rmse_deg": float(np.sqrt(np.mean(pitch_sq))),
@@ -173,6 +189,10 @@ def evaluate_policy_on_stage(
                 "trk_rms_deg": float(np.sqrt(np.mean(trk_sq))),
                 "hdg_rms_deg": float(np.sqrt(np.mean(hdg_sq))),
                 "alt_rms_m": float(np.sqrt(np.mean(alt_sq))),
+                **({"vs_rms_mps":float(np.sqrt(np.mean(rates))),"saturation":float(saturation/steps),
+                    "destination_m":float(abs(st.altitude_sl_m-env._mission.end[1])) if env._mission else 0.,
+                    **{d+"_alt_rms_m":float(np.sqrt(np.mean(values))) for d,values in directions.items() if values}}
+                    if rates else {}),
                 "ias_rms_mps": float(np.sqrt(np.mean(ias_sq))),
                 "beta_rms_deg": float(np.sqrt(np.mean(beta_sq))),
                 "ctrl_effort": float(np.mean(effort_vals)),
@@ -184,6 +204,8 @@ def evaluate_policy_on_stage(
         )
         if record_trajectory:
             trajectories.append({"seed": int(seed), "survived": survived, "points": traj,
+                                 **({"origin": reset_info["navigation_origin"]}
+                                    if "navigation_origin" in reset_info else {}),
                                  **({"plan": plan} if plan else {})})
 
     n = len(ep_rows)
@@ -233,7 +255,18 @@ class CurriculumManager:
             reasons.append(f"alt_rms {metrics.mean_alt_rms_m:.2f} > {gate_cfg['max_alt_rms_m']:.2f}")
         if "max_ias_rms_mps" in gate_cfg and metrics.mean_ias_rms_mps > gate_cfg["max_ias_rms_mps"]:
             reasons.append(f"ias_rms {metrics.mean_ias_rms_mps:.2f} > {gate_cfg['max_ias_rms_mps']:.2f}")
+        if "min_airspeed_margin_mps" in gate_cfg:
+            margins = [ep["min_airspeed_margin_mps"] for ep in metrics.episodes if "min_airspeed_margin_mps" in ep]
+            min_m = min(margins) if margins else -999.0
+            if min_m < float(gate_cfg["min_airspeed_margin_mps"]):
+                reasons.append(f"min_airspeed_margin {min_m:.3f} < {gate_cfg['min_airspeed_margin_mps']:.3f}")
 
+        for key in ("vs_rms_mps","saturation","destination_m","up_alt_rms_m","down_alt_rms_m"):
+            limit=gate_cfg.get("max_"+key)
+            if limit is None: continue
+            vals=[ep[key] for ep in metrics.episodes if key in ep and (key!="destination_m" or ep["route_completed"])]
+            if not vals or np.mean(vals)>limit:
+                reasons.append(f"{key} exceeds {limit} or missing samples")
         passed = len(reasons) == 0
         if passed:
             self.passed_stages.add(stage_id)
