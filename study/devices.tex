@@ -1,0 +1,23 @@
+﻿\newpage
+\head{05 \quad FPGA estimates and microcontroller builds}
+\includegraphics[width=\linewidth]{figures/resources}
+
+The horizontal axes show the neuron count in each hidden layer. The left panel counts generic five-input lookup tables after synthesis. The middle panel rounds logical memory up to whole banks. Its two curves overlap. The right panel divides simulated wire clocks by the requested 4 MHz SPI frequency. The dotted lines mark available banks and the inference budget. The wire time assumes continuous clocks. It excludes transfer setup, stalls and host processing.
+
+\begin{center}
+\small
+\begin{tabular}{rrrrrrr}\toprule
+Inputs&Width&Bytes&Banks&5-LUTs&Flip-flops&Wire clocks\\\midrule
+\csname @@input\endcsname banked.tex
+\bottomrule\end{tabular}
+\end{center}
+Each model passed 35 SPI requests against a banked memory model with active-low enables. The decoder selects among up to eight synchronous memories and delays the selected bank for one read cycle. Yosys 0.59 maps the wrapper and logic to generic cells. The memory arrays remain external to the logic estimate. Only a vendor report can confirm that the mapped design routes at the requested clock.
+
+\begin{center}
+\small
+\begin{tabular}{llrr}\toprule
+Inputs/width and format&Target&Program bytes&Global bytes\\\midrule
+\csname @@input\endcsname compiled.tex
+\bottomrule\end{tabular}
+\end{center}
+The generic ESP32-S3 build uses Arduino ESP32 core 3.3.12. The standalone and onboard builds run software. The SPI builds also exercise onboard acceleration. Each image includes both classical benchmarks and the timing buffer. Global data excludes runtime stack and dynamic allocation. Flash and memory limits must be checked against the final partition layout and measured use.

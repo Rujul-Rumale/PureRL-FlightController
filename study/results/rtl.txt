@@ -1,0 +1,8 @@
+d44_w8_s1 PASS 35 vectors. Wire clocks per inference 5704.
+d44_w16_s1 PASS 35 vectors. Wire clocks per inference 12320.
+d44_w24_s1 PASS 35 vectors. Wire clocks per inference 20344.
+d44_w32_s4 PASS 35 vectors. Wire clocks per inference 29776.
+d49_w8_s1 PASS 35 vectors. Wire clocks per inference 6184.
+d49_w16_s4 PASS 35 vectors. Wire clocks per inference 13240.
+d49_w24_s1 PASS 35 vectors. Wire clocks per inference 21704.
+d49_w32_s1 PASS 35 vectors. Wire clocks per inference 31576.

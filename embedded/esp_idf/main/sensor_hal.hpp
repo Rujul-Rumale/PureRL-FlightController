@@ -17,6 +17,7 @@ struct RawSensorFrame {
     float alt_sl_m;
     float climb_rate_mps;
     float ground_track_rad;
+    float ground_speed_mps{};
     bool imu_ok;
     bool baro_ok;
     bool airspeed_ok;
@@ -38,9 +39,10 @@ struct GuidanceRef {
     bool alt_active;
     bool turn_active;
     bool wp_active;
-    // Schema 2: normalized angle/pi, curvature*250, altitude difference/50,
+    // Normalized angle/pi, curvature*45 (REV8) or *250 (legacy), altitude difference/50,
     // sampled at 1, 2 and 4 seconds using measured navigation state.
     float mission_preview[9]{};
+    float climb_ref_mps{}, gradient_8s{};
 };
 
 class SensorHAL {

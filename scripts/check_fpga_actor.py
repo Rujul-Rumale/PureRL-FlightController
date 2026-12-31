@@ -17,7 +17,12 @@ YOSYS = (Path("C:/Program Files/Renesas Electronics/Go Configure Software Hub")
          / "external/yosys/v59/yosys.exe")
 
 
-def wrapper(width, shifts, banks):
+def wrapper(width, shifts, banks, *, inputs=None):
+    # Legacy 39x4 core has 11-bit addresses. REV8 has 12 and up to eight banks.
+    high = 10 if inputs is None else 11
+    if not 1 <= banks <= (1 << (high-8)):
+        raise ValueError("Invalid RAM bank count")
+    input_config = "" if inputs is None else f".INPUTS_N({inputs}), "
     ports = [("input", "", "sck"), ("input", "", "cs_n"), ("input", "", "mosi"),
              ("output", "", "miso"), ("output", "", "miso_oe"),
              ("output", "", "ext_en0"), ("output", "", "sck_out")]
@@ -33,9 +38,9 @@ def wrapper(width, shifts, banks):
             f"assign BRAM{i}_READ_ADDR = read_addr[8:0];",
             f"assign BRAM{i}_WRITE_ADDR = write_addr[8:0];",
             f"assign BRAM{i}_RATIO = 2'b00;",
-            f"assign BRAM{i}_REN = read_addr[10:9] != {i};",
+            f"assign BRAM{i}_REN = read_addr[{high}:9] != {i};",
             f"assign BRAM{i}_RCLKEN = BRAM{i}_REN;",
-            f"assign BRAM{i}_WEN = !memory_write || write_addr[10:9] != {i};",
+            f"assign BRAM{i}_WEN = !memory_write || write_addr[{high}:9] != {i};",
             f"assign BRAM{i}_WCLKEN = BRAM{i}_WEN;",
         ])
     declaration = ",\n".join(f'    (* iopad_external_pin{", clkbuf_inhibit" if name=="sck" else ""} *) '
@@ -45,14 +50,14 @@ def wrapper(width, shifts, banks):
     return f"""(* top *) module shrike_top (
 {declaration}
 );
-wire [10:0] read_addr, write_addr;
+wire [{high}:0] read_addr, write_addr;
 wire [7:0] write_data;
 reg [7:0] read_data;
 wire memory_write;
-reg [1:0] read_bank;
+reg [{high-9}:0] read_bank;
 assign ext_en0 = 1'b1;
 assign sck_out = sck;
-always @(posedge sck) read_bank <= read_addr[10:9];
+always @(posedge sck) read_bank <= read_addr[{high}:9];
 always @* begin
   case (read_bank)
     {mux}
@@ -60,7 +65,7 @@ always @* begin
   endcase
 end
 {bank_logic}
-spi_actor #(.WIDTH({width}), .SHIFT0({shifts[0]}), .SHIFT1({shifts[1]}), .SHIFT2({shifts[2]})) policy (
+spi_actor #({input_config}.WIDTH({width}), .SHIFT0({shifts[0]}), .SHIFT1({shifts[1]}), .SHIFT2({shifts[2]})) policy (
  .sck(sck), .cs_n(cs_n), .mosi(mosi), .miso(miso), .miso_en(miso_oe),
  .read_addr(read_addr), .write_addr(write_addr), .read_data(read_data),
  .write_data(write_data), .memory_write(memory_write)

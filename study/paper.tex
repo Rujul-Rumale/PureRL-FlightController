@@ -1,0 +1,127 @@
+\documentclass[journal]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx,booktabs,amsmath,cite}
+\usepackage[hidelinks]{hyperref}
+\input{facts}
+\title{Comparative Evaluation and Hardware-Aware Compression of Reinforcement Learning Flight Controllers for Fixed-Wing UAVs on Microcontroller and FPGA Platforms}
+\author{REV8 Flight Control Benchmark Team}
+\begin{document}
+\maketitle
+\begin{abstract}
+A small controller can imitate a teacher's actions on recorded data yet miss a waypoint after a sequence of small deviations. We test this distinction with a simulated 2.2 kg twin-tractor aircraft. Six reference controllers and six distilled variants share \episodes{} independent missions each. Among the references, \bestct{} achieved the lowest mean lateral root-mean-square error (\besterror{} m). Of six shortlisted precision and architecture combinations, \passed{} met the observed flight margins. Integer software and register-transfer-level inference agreed for eight realizations. Board timing, physical memory allocation and hardware validation remain open.
+\end{abstract}
+
+\section{Introduction and related work}
+Where does compression first matter to a navigation task? Attitude control experiments with proximal policy optimization (PPO) illustrate the value of observation history \cite{bohn}. Related field trials compare learned stabilization against an autopilot \cite{field}. Here the outer route, actuator limits, wind and finite mission duration also influence success. A vehicle can remain inside its envelope yet repeatedly miss the destination.
+
+PPO \cite{ppo} supplies our teachers. Policy distillation \cite{distill} motivates fitting their actions with smaller students. FPGA inference work such as FINN \cite{finn} demonstrates the importance of representation and data movement. We connect these questions by reporting tracking error, storage and a serial execution schedule for the same students. Neither an action regression score nor an arithmetic operation count establishes suitability for flight.
+
+\section{Aircraft and aerodynamic model}
+The REV8 simulation uses JSBSim, a 2.286 m span Clark Y wing of chord 0.20921 m and two tractor motors at lateral stations $\pm0.35$ m. The initial center of gravity is 303 mm aft of the nose. The reference area is approximately $0.478$ m$^2$. The V-tail mixes longitudinal and directional control. Ailerons provide roll authority. A fifth command sets differential thrust. The archived OpenVSP geometry, polar sweeps and flight dynamics XML provide distinct records of shape, calculated aerodynamics and runtime equations. The nominal balance is provisional. Unpowered polar fits cannot validate propwash, stall recovery or structural mass properties.
+
+\section{Navigation and sensing}
+The sensor configuration updates barometric height and pitot data at 50 Hz, with GNSS updates at 10 Hz. Effective attitude and heading errors, bias and scale tolerances approximate a low-cost sensor suite. These are simulator assumptions. The study does not use physical calibration measurements.
+
+The coordinate navigator projects measured position onto a local route and samples forward references at one, two and four seconds. The policy receives attitude, rates, lateral acceleration, indicated airspeed (IAS), altitude and course errors, previous commands, mode flags, route geometry and energy cues. The extended representation adds three leaky integrals and two body-axis wind estimates. The latter subtract an IAS-aligned velocity from GNSS ground velocity. Sideslip and density variation can bias this approximation.
+
+A separate truth navigator computes progress and error. Classical loops use fixed cruise offsets in place of per-episode trim readout. We restored the anti-windup flag for both memory checkpoints and removed the simulated engine-health gate from the observer. We retain saturation gating and a 12 s decay time. This changes the observer during asymmetric faults relative to the original training code. The comparisons below use the modified observer for both teacher and student.
+
+\begin{figure}[!t]
+\centering\includegraphics[width=\columnwidth]{figures/navigation}
+\caption{Local route geometry in plan view. The perpendicular distance measures lateral error. A vehicle can point along the desired track while remaining displaced from it.}
+\end{figure}
+
+\section{Classical flight control}
+The first controller uses curvature feedforward plus course error and lateral displacement to command bank. A roll proportional--derivative loop tracks this command. Climb and speed integrals support pitch and throttle. The second controller adapts the nonlinear guidance law of Park et al.~\cite{park}. It forms an intercept angle using lookahead distance $L=\max(18,8.25V_g/\pi)$ in metres, ground speed $V_g$, and blended current and preview curvature. It requests lateral acceleration $2V_g^2\sin(\eta)/L$. Both laws limit bank to 0.44 rad. The total energy control system (TECS) follows the integrated speed and height approach \cite{tecs}. It combines normalized speed and flight-path errors for throttle and uses their difference for pitch. The speed weight rises near underspeed. Both baselines disable differential assistance.
+
+\section{Learned controllers}
+The original training configuration specifies 16 environments, 1,024 steps per rollout per environment, six epochs, minibatches of 512, a learning rate of $10^{-4}$, clipping at 0.2 and discount factor 0.9993. Its actor and critic each use two 64-unit tanh layers. The study reuses the saved rollout at 3,096,576 steps. Actor parameter counts exclude the value network and exploration variance.
+
+We compare the original 44-input PPO, a fine-tuned memory policy, a memory policy trained from scratch and a residual controller. The latter adds 0.15 times the learned action to the tuned L1 and TECS command before clipping. Validation score chooses each archived finalist. We evaluate deterministic policy means. The two teachers used for compression are the original and fine-tuned actors. Distilling the residual alone would omit its classical controller.
+
+\section{Distillation and quantization}
+Each family supplies six training trajectories and six disjoint validation trajectories, one per disturbance in each set. Every third sample is retained. A network with two equal hidden layers of width $w$, tanh activations and five clipped outputs has
+\[
+P(d,w)=w(d+w+5)+2w+5
+\]
+parameters for $d$ inputs. We minimize mean squared action error for 30 epochs with Adam, batches of up to 512, learning rate 0.003 and a reduction to 0.0005 after epoch 23. Three initializations per width cover 8, 16, 24, 32, 48 and 64 units. Width 64 is a distilled control. The archived PPO remains the reference. We select the lowest mean validation INT8 action RMS among layouts fitting the logical byte budget, then train five fresh seeds per selected width. The first fresh seed is fixed for independent evaluation.
+
+The floating model uses 32-bit arithmetic. Unlike general integer inference with learned or calibrated ranges \cite{jacob}, we use fixed input ranges and layer shifts to simplify the serial datapath. The INT16 path rounds inputs at scale 4096 and uses 64-bit accumulation and a 4097-entry positive tanh table. INT8 uses scale 16, a signed 32-bit accumulator in RTL, 129 positive table entries and output codes from $-127$ to $127$ divided by 128. Power-of-two weight scales vary by layer. The accumulator shift rounds ties away from zero.
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=.91\textwidth]{figures/training}
+\caption{Left, mean action loss by training epoch with pointwise 95\% Student intervals across five initializations. The log scale emphasizes late changes. Right, logical INT8 storage against width. The dashed line marks the device budget. Crossing it rules out the single-memory layout even before placement.}
+\end{figure*}
+
+\section{ESP32-S3 implementation}
+The firmware executes one exported format per build. Identical observations drive the software and SPI paths. The classical benchmarks also read sensor values that cannot be recovered exactly from normalized features. The timer excludes serial reporting. After 256 warm-up calls, 10,000 measurements provide median, 95th and 99th percentiles, maximum, peak-to-peak jitter and counts exceeding 10 and 20 ms. Firmware size and peak heap use differ from model storage and whole-system peak RAM. The latter requires static allocation and stack accounting. A disconnected serial harness advances JSBSim only after checking each board reply against the reference.
+
+\section{FPGA architecture}
+The SLG47910 provides 32 kbit embedded SRAM \cite{renesas}. For $N=w(d+w+5)$ weights and $B=2w+5$ biases, the byte-addressed design needs $N+4B+129+d+2w$ bytes including scratch space. The shortlisted 44/32 and 49/16 designs require 3105 and 1478 bytes, respectively. A serial shift-add multiplier reuses a single accumulator. The SPI clock drives the state machine. Configuration supplies weights, big-endian biases and a lookup table. An inference request exchanges the observation, dummy clocks for processing, a status marker and five output codes. Simulated wire counts for the two candidates are 29,776 and 13,240 clocks. The wait phase includes padding and any clock gaps. A logic trace is required to separate useful compute cycles from bus stalls.
+
+\begin{figure*}[!t]\centering
+\includegraphics[width=.92\textwidth]{figures/tracking}
+\caption{Cross-track error versus parameter count on the development set, averaged across three distillations. Lower is better. The panels use separate scales. A point combines six disturbances, including episodes ending early.}
+\end{figure*}
+\section{Experimental methodology}
+Development uses one transit per class per candidate. Five fresh seeds per shortlist are checked on a second set of 48 missions. After the first independent batch we extended confirmation to cover all eight route families while retaining the same models and selection rule. The independent comparison uses \episodes{} matched seeds per controller and \totalepisodes{} episodes overall, drawn from the original scenario generator with new seed ranges. It covers nominal conditions, steady wind, one-cosine gusts, airframe and thrust changes, initial capture offsets and single-engine faults. Class labels denote generator settings. The steady wind sweep samples 2.5--6 m/s at a random azimuth. Consequently the wind need not be perpendicular to the track. Gusts add two to four pulses with horizontal amplitudes of 3.5--6.5 m/s. Airframe variants span 2.0--2.4 kg, with thrust factors from 0.85 to 1.15. Engine outages begin 25--55 s into the mission and persist for 15 s or to termination.
+
+The vertical route planner sets a time allowance of $1.35L_r/V_c$ for route length $L_r$ and cruise speed $V_c$. Acceptance requires the ordered checkpoints, sufficient projected progress, horizontal arrival within the route radius and height within 3 m. Envelope monitoring includes true airspeed outside 8--16 m/s, roll over 45 degrees, pitch over 25 degrees and excessive angular rate. The separate 8.456 m/s stall proxy does not define the survival endpoint.
+
+We average episode RMS values, including truncated trajectories. Early failure can lower an average by shortening exposure. We report envelope survival and mission completion separately. Completion requires survival and route acceptance. Command variation is the RMS step change across five normalized channels. For gusts and engine events we measure time to one continuous second within 10 m laterally, 5 m vertically and 1 m/s IAS error after the first pulse, fault clearance or persistent fault onset. Missing recovery is censored.
+
+We limit observed survival and completion losses to one and two percentage points respectively. Each mean RMS may rise by at most 10\%. Paired bootstrap intervals resample matched missions 4,000 times. Binary losses use conservative bounds on discordant proportions to avoid zero-width intervals when all pairs agree. Intervals describe mission variability conditional on a fixed policy. The supplement reports all five endpoints.
+
+\section{Comparative flight performance}
+\begin{table}[!t]\centering
+\caption{Independent simulations. S and C count survivors and completions out of \episodes{}. Errors use metres, metres and m/s.}
+\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrr}\toprule
+Controller&S&C&Lateral&Height&IAS&Slew\\\midrule
+\csname @@input\endcsname flightrows.tex 
+\bottomrule\end{tabular}
+\end{table}
+The highest reference completion count was \bestcomplete{} of \episodes{}. The lowest mean lateral error was \besterror{} m for \bestct{}. Endpoint acceptance is discrete, whereas RMS penalizes offsets along the entire route. Comparing the residual controller with L1 and TECS isolates the effect of the learned correction on the same classical law.
+
+\begin{figure}[!t]\centering
+\includegraphics[width=\columnwidth]{figures/outcomes}
+\caption{Each bar partitions the independent missions for one reference. Segment length is a count. Timeouts far from the route end are separated from misses near the destination and envelope events.}
+\end{figure}
+
+\section{Compression and hardware results}
+\begin{table}[!t]\centering
+\caption{Observed flight acceptance. Seed counts refer to confirmation. Losses on independent missions are percentage points for S and C and relative percentages for the three errors.}
+\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lrrrrrrl}\toprule
+Inputs/width&Seeds&S&C&Lateral&Height&IAS&Pass\\\midrule
+\csname @@input\endcsname deltas.tex 
+\bottomrule\end{tabular}
+\end{table}
+The 44/32 student retains 2,661 of 7,365 parameters. The 49/16 student retains 1,157 of 7,685. In both cases extra bias precision and activation tables limit the reduction in memory. The observed flight criteria admitted \passed{} of six variants (\namelist). Applying the interval upper bounds admitted \demonstrated{}. No physical target has been qualified.
+
+Icarus Verilog reproduced all five INT8 codes on 35 vectors for each of eight configurations. These tests include simulation inputs, zero and both saturation limits. The same checks passed with explicit bank selection. On 256 synthetic sensor frames per family the compiled observer and INT8 policy produced the same five actions as Python. Absolute errors in sensor features were below $3\times10^{-7}$. For the two shortlisted models, compiled INT16 and INT8 also matched directly on 32 replay vectors per family. FP32 and classical output discrepancies were below $2.4\times10^{-7}$. These are host checks of the firmware code.
+
+ The 44/32 implementation needs seven 512-byte banks and the 49/16 implementation needs three. At continuous 4 MHz the wire times would be 7.444 and 3.310 ms. These are lower bounds. Yosys estimated 900 and 841 generic five-input lookup tables respectively. The cost of arithmetic falls less sharply than memory because all widths reuse one multiplier. No inference about clock closure, achieved device utilization or speedup follows from these estimates.
+
+
+
+\section{Discussion and conclusion}
+The independent comparison covers \perclass{} missions per disturbance class. Rare failures, selection uncertainty and sensitivity to the aircraft model remain unresolved. A historical right-engine fault changed survival on replay. Archived outcomes therefore remain separate. Development emphasizes transit. Confirmation and independent evaluation include all eight path families. The independent suite repeats each family on additional seeds.
+
+The observer audit on 48 separate development routes per memory policy showed that anti-windup changes tracking even when survival is unchanged. Enabling it increased fine-tuned lateral RMS by 10.5\% and decreased scratch lateral RMS by 12.0\%. The scratch policy's IAS RMS rose by 26.7\%. Using the same flag across all memory policies without checking their training metadata could therefore change a ranking. These data do not disentangle the contributions of saturation gating and decay.
+
+The practical decision requires a joint flight and hardware result. The software and RTL comparisons establish which layouts can enter bench tests. Actual timing, resource fit and disconnected closed-loop measurements are required before naming a smallest deployable network.
+
+\begin{thebibliography}{10}
+\bibitem{bohn} E. B{\o}hn et al., Deep reinforcement learning attitude control of fixed-wing UAVs using proximal policy optimization, \href{https://arxiv.org/abs/1911.05478}{arXiv:1911.05478}, 2019.
+\bibitem{field} E. B{\o}hn et al., Data-efficient deep reinforcement learning for attitude control of fixed-wing UAVs: Field experiments, \href{https://arxiv.org/abs/2111.04153}{arXiv:2111.04153}, 2021.
+\bibitem{ppo} J. Schulman et al., Proximal policy optimization algorithms, \href{https://arxiv.org/abs/1707.06347}{arXiv:1707.06347}, 2017.
+\bibitem{park} S. Park, J. Deyst, and J. P. How, A new nonlinear guidance logic for trajectory tracking, \href{https://doi.org/10.2514/6.2004-4900}{AIAA 2004-4900}, 2004.
+\bibitem{tecs} J. Kelly, L. Person, and K. Bruce, Flight testing TECS---the total energy control system, \href{https://doi.org/10.4271/861803}{SAE 861803}, 1986.
+\bibitem{jacob} B. Jacob et al., Quantization and training of neural networks for efficient integer-arithmetic-only inference, \href{https://arxiv.org/abs/1712.05877}{arXiv:1712.05877}, 2017.
+\bibitem{distill} A. A. Rusu et al., Policy distillation, \href{https://arxiv.org/abs/1511.06295}{arXiv:1511.06295}, 2015.
+\bibitem{finn} Y. Umuroglu et al., FINN: A framework for fast, scalable binarized neural network inference, \href{https://arxiv.org/abs/1612.07119}{arXiv:1612.07119}, 2016.
+\bibitem{renesas} Renesas Electronics, \href{https://www.renesas.com/en/document/dst/slg47910-datasheet}{SLG47910 Datasheet}, device features and embedded SRAM.
+\end{thebibliography}
+\end{document}
+

@@ -1,20 +1,9 @@
-#include <cstdint>
 #include "policy_runner.hpp"
-#include "protocol.h"
+#include <cstdio>
 
-// Placeholder FreeRTOS 50 Hz autopilot loop entrypoint for ESP-IDF ESP32-S3 target.
-// Build requires Espressif ESP-IDF v5.3+ (`idf.py set-target esp32s3 && idf.py build`).
-
-extern "C" void app_main(void) {
-    nfwa::PolicyRunner runner;
-    runner.init(nullptr, 0);
-
-    nfwa::RawSensorFrame sensor{};
-    nfwa::GuidanceRef ref{};
-    nfwa::ActuatorOutputs prev_cmd{0.042f, 0.093f, -0.008f, 0.266f};
-    nfwa::ActuatorOutputs next_cmd = prev_cmd;
-
-    float obs[NFWA_OBS_DIM]{};
-    nfwa::build_observation_vec(sensor, ref, prev_cmd, obs);
-    runner.step(obs, next_cmd);
+// Boot-time inference check only. Physical outputs remain disconnected.
+extern "C" void app_main(void){
+    float y[5];
+    if(rev8::infer(samples,y))
+        printf("%s %.6f %.6f %.6f %.6f %.6f\n",model_id,y[0],y[1],y[2],y[3],y[4]);
 }

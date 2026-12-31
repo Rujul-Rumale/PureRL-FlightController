@@ -1,0 +1,63 @@
+(* top *) module shrike_top (
+    (* iopad_external_pin, clkbuf_inhibit *) input wire  sck,
+    (* iopad_external_pin *) input wire  cs_n,
+    (* iopad_external_pin *) input wire  mosi,
+    (* iopad_external_pin *) output wire  miso,
+    (* iopad_external_pin *) output wire  miso_oe,
+    (* iopad_external_pin *) output wire  ext_en0,
+    (* iopad_external_pin *) output wire  sck_out,
+    (* iopad_external_pin *) input wire [7:0] BRAM0_DATA_OUT,
+    (* iopad_external_pin *) output wire [7:0] BRAM0_DATA_IN,
+    (* iopad_external_pin *) output wire [8:0] BRAM0_READ_ADDR,
+    (* iopad_external_pin *) output wire [8:0] BRAM0_WRITE_ADDR,
+    (* iopad_external_pin *) output wire [1:0] BRAM0_RATIO,
+    (* iopad_external_pin *) output wire  BRAM0_REN,
+    (* iopad_external_pin *) output wire  BRAM0_WEN,
+    (* iopad_external_pin *) output wire  BRAM0_RCLKEN,
+    (* iopad_external_pin *) output wire  BRAM0_WCLKEN,
+    (* iopad_external_pin *) input wire [7:0] BRAM1_DATA_OUT,
+    (* iopad_external_pin *) output wire [7:0] BRAM1_DATA_IN,
+    (* iopad_external_pin *) output wire [8:0] BRAM1_READ_ADDR,
+    (* iopad_external_pin *) output wire [8:0] BRAM1_WRITE_ADDR,
+    (* iopad_external_pin *) output wire [1:0] BRAM1_RATIO,
+    (* iopad_external_pin *) output wire  BRAM1_REN,
+    (* iopad_external_pin *) output wire  BRAM1_WEN,
+    (* iopad_external_pin *) output wire  BRAM1_RCLKEN,
+    (* iopad_external_pin *) output wire  BRAM1_WCLKEN
+);
+wire [11:0] read_addr, write_addr;
+wire [7:0] write_data;
+reg [7:0] read_data;
+wire memory_write;
+reg [2:0] read_bank;
+assign ext_en0 = 1'b1;
+assign sck_out = sck;
+always @(posedge sck) read_bank <= read_addr[11:9];
+always @* begin
+  case (read_bank)
+    0: read_data = BRAM0_DATA_OUT; 1: read_data = BRAM1_DATA_OUT;
+    default: read_data = 8'b0;
+  endcase
+end
+assign BRAM0_DATA_IN = write_data;
+assign BRAM0_READ_ADDR = read_addr[8:0];
+assign BRAM0_WRITE_ADDR = write_addr[8:0];
+assign BRAM0_RATIO = 2'b00;
+assign BRAM0_REN = read_addr[11:9] != 0;
+assign BRAM0_RCLKEN = BRAM0_REN;
+assign BRAM0_WEN = !memory_write || write_addr[11:9] != 0;
+assign BRAM0_WCLKEN = BRAM0_WEN;
+assign BRAM1_DATA_IN = write_data;
+assign BRAM1_READ_ADDR = read_addr[8:0];
+assign BRAM1_WRITE_ADDR = write_addr[8:0];
+assign BRAM1_RATIO = 2'b00;
+assign BRAM1_REN = read_addr[11:9] != 1;
+assign BRAM1_RCLKEN = BRAM1_REN;
+assign BRAM1_WEN = !memory_write || write_addr[11:9] != 1;
+assign BRAM1_WCLKEN = BRAM1_WEN;
+spi_actor #(.INPUTS_N(49), .WIDTH(8), .SHIFT0(6), .SHIFT1(10), .SHIFT2(8)) policy (
+ .sck(sck), .cs_n(cs_n), .mosi(mosi), .miso(miso), .miso_en(miso_oe),
+ .read_addr(read_addr), .write_addr(write_addr), .read_data(read_data),
+ .write_data(write_data), .memory_write(memory_write)
+);
+endmodule

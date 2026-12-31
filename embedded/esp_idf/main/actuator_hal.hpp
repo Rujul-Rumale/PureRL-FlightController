@@ -8,6 +8,7 @@ struct ActuatorOutputs {
     float elevator;  // [-1, 1]
     float rudder;    // [-1, 1]
     float throttle;  // [-1, 1] -> mapped to [0, 1] / PWM [1000us, 2000us]
+    float differential{};
 };
 
 class ActuatorHAL {

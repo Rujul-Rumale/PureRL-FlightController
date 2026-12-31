@@ -1,0 +1,1356 @@
+
+-- Running command `read_verilog actor.v spi_actor.v shrike_top.v; synth -top shrike_top -flatten -lut 5; check -assert; write_json net.json' --
+
+1. Executing Verilog-2005 frontend: actor.v
+Parsing Verilog input from `actor.v' to AST representation.
+verilog frontend filename actor.v
+Generating RTLIL representation for module `\shrike_actor'.
+Successfully finished Verilog frontend.
+
+2. Executing Verilog-2005 frontend: spi_actor.v
+Parsing Verilog input from `spi_actor.v' to AST representation.
+verilog frontend filename spi_actor.v
+Generating RTLIL representation for module `\spi_actor'.
+Successfully finished Verilog frontend.
+
+3. Executing Verilog-2005 frontend: shrike_top.v
+Parsing Verilog input from `shrike_top.v' to AST representation.
+verilog frontend filename shrike_top.v
+Generating RTLIL representation for module `\shrike_top'.
+Successfully finished Verilog frontend.
+
+4. Executing SYNTH pass.
+
+4.1. Executing HIERARCHY pass (managing design hierarchy).
+
+4.1.1. Analyzing design hierarchy..
+Top module:  \shrike_top
+Used module:     \spi_actor
+Used module:         \shrike_actor
+Parameter \INPUTS_N = 44
+Parameter \WIDTH = 16
+Parameter \SHIFT0 = 7
+Parameter \SHIFT1 = 9
+Parameter \SHIFT2 = 7
+
+4.1.2. Executing AST frontend in derive mode using pre-parsed AST for module `\shrike_actor'.
+Parameter \INPUTS_N = 44
+Parameter \WIDTH = 16
+Parameter \SHIFT0 = 7
+Parameter \SHIFT1 = 9
+Parameter \SHIFT2 = 7
+Generating RTLIL representation for module `$paramod$6c17dcfbfbf6b3f053252d75ea7f137857f5eabb\shrike_actor'.
+Parameter \INPUTS_N = 49
+Parameter \WIDTH = 24
+Parameter \SHIFT0 = 6
+Parameter \SHIFT1 = 10
+Parameter \SHIFT2 = 8
+
+4.1.3. Executing AST frontend in derive mode using pre-parsed AST for module `\spi_actor'.
+Parameter \INPUTS_N = 49
+Parameter \WIDTH = 24
+Parameter \SHIFT0 = 6
+Parameter \SHIFT1 = 10
+Parameter \SHIFT2 = 8
+Generating RTLIL representation for module `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor'.
+
+4.1.4. Analyzing design hierarchy..
+Top module:  \shrike_top
+Used module:     $paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor
+Used module:         \shrike_actor
+Parameter \INPUTS_N = 49
+Parameter \WIDTH = 24
+Parameter \SHIFT0 = 6
+Parameter \SHIFT1 = 10
+Parameter \SHIFT2 = 8
+
+4.1.5. Executing AST frontend in derive mode using pre-parsed AST for module `\shrike_actor'.
+Parameter \INPUTS_N = 49
+Parameter \WIDTH = 24
+Parameter \SHIFT0 = 6
+Parameter \SHIFT1 = 10
+Parameter \SHIFT2 = 8
+Generating RTLIL representation for module `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor'.
+
+4.1.6. Analyzing design hierarchy..
+Top module:  \shrike_top
+Used module:     $paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor
+Used module:         $paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor
+
+4.1.7. Analyzing design hierarchy..
+Top module:  \shrike_top
+Used module:     $paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor
+Used module:         $paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor
+Removing unused module `$paramod$6c17dcfbfbf6b3f053252d75ea7f137857f5eabb\shrike_actor'.
+Removing unused module `\spi_actor'.
+Removing unused module `\shrike_actor'.
+Removed 3 unused modules.
+
+4.2. Executing PROC pass (convert processes to netlists).
+
+4.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+4.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 1 switch rules as full_case in process $proc$shrike_top.v:63$119 in module shrike_top.
+Marked 1 switch rules as full_case in process $proc$spi_actor.v:108$256 in module $paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor.
+Marked 3 switch rules as full_case in process $proc$spi_actor.v:38$239 in module $paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor.
+Marked 1 switch rules as full_case in process $proc$actor.v:179$349 in module $paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.
+Marked 4 switch rules as full_case in process $proc$actor.v:95$314 in module $paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.
+Marked 1 switch rules as full_case in process $proc$actor.v:86$283 in module $paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.
+Marked 1 switch rules as full_case in process $proc$actor.v:64$276 in module $paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.
+Marked 4 switch rules as full_case in process $proc$actor.v:43$266 in module $paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.
+Removed a total of 0 dead cases.
+
+4.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 6 redundant assignments.
+Promoted 19 assignments to connections.
+
+4.2.4. Executing PROC_INIT pass (extract init attributes).
+Found init rule in `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:30$354'.
+  Set init value: \config_addr = 12'000000000000
+Found init rule in `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:10$353'.
+  Set init value: \configured = 1'0
+
+4.2.5. Executing PROC_ARST pass (detect async resets in processes).
+Found async reset \cs_n in `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor.$proc$spi_actor.v:108$256'.
+Found async reset \cs_n in `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor.$proc$spi_actor.v:38$239'.
+Found async reset \reset in `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:95$314'.
+
+4.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~27 debug messages>
+
+4.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\shrike_top.$proc$shrike_top.v:63$119'.
+     1/1: $1\read_data[7:0]
+Creating decoders for process `\shrike_top.$proc$shrike_top.v:62$118'.
+Creating decoders for process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor.$proc$spi_actor.v:108$256'.
+     1/1: $0\miso[0:0]
+Creating decoders for process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor.$proc$spi_actor.v:38$239'.
+     1/11: $0\load_valid[0:0]
+     2/11: $0\config_valid[0:0]
+     3/11: $0\config_start[0:0]
+     4/11: $0\rx_index[2:0]
+     5/11: $0\response[47:0]
+     6/11: $0\result_codes[39:0]
+     7/11: $0\result_count[2:0]
+     8/11: $0\byte_count[12:0]
+     9/11: $0\rx[7:0]
+    10/11: $0\state[2:0]
+    11/11: $0\data_in[7:0]
+Creating decoders for process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:30$354'.
+Creating decoders for process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:10$353'.
+Creating decoders for process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:179$349'.
+     1/1: $1\magnitude[7:0]
+Creating decoders for process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:95$314'.
+     1/18: $0\result_valid[0:0]
+     2/18: $0\negative[0:0]
+     3/18: $0\bit_index[2:0]
+     4/18: $0\lookup_addr[7:0]
+     5/18: $0\multiplier[7:0]
+     6/18: $0\multiplicand[15:0]
+     7/18: $0\accumulator[31:0]
+     8/18: $0\bias_addr[11:0]
+     9/18: $0\weight_addr[11:0]
+    10/18: $0\write_act[11:0]
+    11/18: $0\read_act[11:0]
+    12/18: $0\input_base[11:0]
+    13/18: $0\outputs_left[5:0]
+    14/18: $0\inputs_left[5:0]
+    15/18: $0\bias_byte[1:0]
+    16/18: $0\layer[1:0]
+    17/18: $0\state[3:0]
+    18/18: $0\result_data[7:0]
+Creating decoders for process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:86$283'.
+     1/10: $1\scaled[31:0]
+     2/10: $1\magnitude_scaled$func$actor.v:88$257.$result[31:0]$293
+     3/10: $1\magnitude_scaled$func$actor.v:88$257.absolute_value[31:0]$295
+     4/10: $1\magnitude_scaled$func$actor.v:88$257.value[31:0]$294
+     5/10: $1\magnitude_scaled$func$actor.v:90$259.absolute_value[31:0]$301
+     6/10: $1\magnitude_scaled$func$actor.v:90$259.value[31:0]$300
+     7/10: $1\magnitude_scaled$func$actor.v:90$259.$result[31:0]$299
+     8/10: $1\magnitude_scaled$func$actor.v:89$258.absolute_value[31:0]$298
+     9/10: $1\magnitude_scaled$func$actor.v:89$258.value[31:0]$297
+    10/10: $1\magnitude_scaled$func$actor.v:89$258.$result[31:0]$296
+Creating decoders for process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:64$276'.
+     1/2: $0\config_addr[11:0]
+     2/2: $0\configured[0:0]
+Creating decoders for process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:43$266'.
+     1/9: $3\write_data[7:0]
+     2/9: $3\write_enable[0:0]
+     3/9: $2\write_enable[0:0]
+     4/9: $2\write_addr[11:0]
+     5/9: $2\write_data[7:0]
+     6/9: $1\write_enable[0:0]
+     7/9: $1\write_addr[11:0]
+     8/9: $1\write_data[7:0]
+     9/9: $1\read_addr[11:0]
+
+4.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `\shrike_top.\read_data' from process `\shrike_top.$proc$shrike_top.v:63$119'.
+No latch inferred for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.\magnitude' from process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:179$349'.
+No latch inferred for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.\scaled' from process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:86$283'.
+No latch inferred for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.\magnitude_scaled$func$actor.v:88$257.$result' from process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:86$283'.
+No latch inferred for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.\magnitude_scaled$func$actor.v:88$257.value' from process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:86$283'.
+No latch inferred for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.\magnitude_scaled$func$actor.v:88$257.absolute_value' from process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:86$283'.
+No latch inferred for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.\magnitude_scaled$func$actor.v:89$258.$result' from process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:86$283'.
+No latch inferred for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.\magnitude_scaled$func$actor.v:89$258.value' from process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:86$283'.
+No latch inferred for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.\magnitude_scaled$func$actor.v:89$258.absolute_value' from process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:86$283'.
+No latch inferred for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.\magnitude_scaled$func$actor.v:90$259.$result' from process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:86$283'.
+No latch inferred for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.\magnitude_scaled$func$actor.v:90$259.value' from process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:86$283'.
+No latch inferred for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.\magnitude_scaled$func$actor.v:90$259.absolute_value' from process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:86$283'.
+No latch inferred for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.\read_addr' from process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:43$266'.
+No latch inferred for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.\write_addr' from process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:43$266'.
+No latch inferred for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.\write_data' from process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:43$266'.
+No latch inferred for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.\write_enable' from process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:43$266'.
+
+4.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\shrike_top.\read_bank' using process `\shrike_top.$proc$shrike_top.v:62$118'.
+  created $dff cell `$procdff$729' with positive edge clock.
+Creating register for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor.\miso' using process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor.$proc$spi_actor.v:108$256'.
+  created $adff cell `$procdff$732' with negative edge clock and positive level reset.
+Creating register for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor.\config_start' using process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor.$proc$spi_actor.v:38$239'.
+  created $adff cell `$procdff$735' with positive edge clock and positive level reset.
+Creating register for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor.\config_valid' using process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor.$proc$spi_actor.v:38$239'.
+  created $adff cell `$procdff$738' with positive edge clock and positive level reset.
+Creating register for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor.\load_valid' using process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor.$proc$spi_actor.v:38$239'.
+  created $adff cell `$procdff$741' with positive edge clock and positive level reset.
+Creating register for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor.\data_in' using process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor.$proc$spi_actor.v:38$239'.
+  created $dff cell `$procdff$746' with positive edge clock.
+Creating register for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor.\state' using process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor.$proc$spi_actor.v:38$239'.
+  created $adff cell `$procdff$749' with positive edge clock and positive level reset.
+Creating register for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor.\rx_index' using process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor.$proc$spi_actor.v:38$239'.
+  created $adff cell `$procdff$752' with positive edge clock and positive level reset.
+Creating register for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor.\rx' using process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor.$proc$spi_actor.v:38$239'.
+  created $dff cell `$procdff$757' with positive edge clock.
+Creating register for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor.\byte_count' using process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor.$proc$spi_actor.v:38$239'.
+  created $adff cell `$procdff$760' with positive edge clock and positive level reset.
+Creating register for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor.\result_count' using process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor.$proc$spi_actor.v:38$239'.
+  created $adff cell `$procdff$763' with positive edge clock and positive level reset.
+Creating register for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor.\result_codes' using process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor.$proc$spi_actor.v:38$239'.
+  created $adff cell `$procdff$766' with positive edge clock and positive level reset.
+Creating register for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor.\response' using process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor.$proc$spi_actor.v:38$239'.
+  created $adff cell `$procdff$769' with positive edge clock and positive level reset.
+Creating register for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.\result_valid' using process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:95$314'.
+  created $adff cell `$procdff$772' with positive edge clock and positive level reset.
+Creating register for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.\result_data' using process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:95$314'.
+  created $dff cell `$procdff$777' with positive edge clock.
+Creating register for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.\state' using process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:95$314'.
+  created $adff cell `$procdff$780' with positive edge clock and positive level reset.
+Creating register for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.\layer' using process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:95$314'.
+  created $dff cell `$procdff$785' with positive edge clock.
+Creating register for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.\bias_byte' using process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:95$314'.
+  created $dff cell `$procdff$790' with positive edge clock.
+Creating register for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.\inputs_left' using process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:95$314'.
+  created $dff cell `$procdff$795' with positive edge clock.
+Creating register for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.\outputs_left' using process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:95$314'.
+  created $dff cell `$procdff$800' with positive edge clock.
+Creating register for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.\input_base' using process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:95$314'.
+  created $dff cell `$procdff$805' with positive edge clock.
+Creating register for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.\read_act' using process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:95$314'.
+  created $adff cell `$procdff$808' with positive edge clock and positive level reset.
+Creating register for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.\write_act' using process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:95$314'.
+  created $dff cell `$procdff$813' with positive edge clock.
+Creating register for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.\weight_addr' using process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:95$314'.
+  created $dff cell `$procdff$818' with positive edge clock.
+Creating register for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.\bias_addr' using process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:95$314'.
+  created $dff cell `$procdff$823' with positive edge clock.
+Creating register for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.\accumulator' using process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:95$314'.
+  created $dff cell `$procdff$828' with positive edge clock.
+Creating register for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.\multiplicand' using process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:95$314'.
+  created $dff cell `$procdff$833' with positive edge clock.
+Creating register for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.\multiplier' using process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:95$314'.
+  created $dff cell `$procdff$838' with positive edge clock.
+Creating register for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.\lookup_addr' using process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:95$314'.
+  created $dff cell `$procdff$843' with positive edge clock.
+Creating register for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.\bit_index' using process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:95$314'.
+  created $dff cell `$procdff$848' with positive edge clock.
+Creating register for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.\negative' using process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:95$314'.
+  created $dff cell `$procdff$853' with positive edge clock.
+Creating register for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.\configured' using process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:64$276'.
+  created $dff cell `$procdff$854' with positive edge clock.
+Creating register for signal `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.\config_addr' using process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:64$276'.
+  created $dff cell `$procdff$855' with positive edge clock.
+
+4.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+4.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 1 empty switch in `\shrike_top.$proc$shrike_top.v:63$119'.
+Removing empty process `shrike_top.$proc$shrike_top.v:63$119'.
+Removing empty process `shrike_top.$proc$shrike_top.v:62$118'.
+Removing empty process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor.$proc$spi_actor.v:108$256'.
+Found and cleaned up 9 empty switches in `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor.$proc$spi_actor.v:38$239'.
+Removing empty process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor.$proc$spi_actor.v:38$239'.
+Removing empty process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:30$354'.
+Removing empty process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:10$353'.
+Found and cleaned up 1 empty switch in `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:179$349'.
+Removing empty process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:179$349'.
+Found and cleaned up 8 empty switches in `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:95$314'.
+Removing empty process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:95$314'.
+Found and cleaned up 1 empty switch in `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:86$283'.
+Removing empty process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:86$283'.
+Found and cleaned up 3 empty switches in `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:64$276'.
+Removing empty process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:64$276'.
+Found and cleaned up 4 empty switches in `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:43$266'.
+Removing empty process `$paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.$proc$actor.v:43$266'.
+Cleaned up 27 empty switches.
+
+4.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module shrike_top.
+<suppressed ~3 debug messages>
+Optimizing module $paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor.
+<suppressed ~16 debug messages>
+Optimizing module $paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.
+<suppressed ~44 debug messages>
+
+4.3. Executing FLATTEN pass (flatten design).
+Deleting now unused module $paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\spi_actor.
+Deleting now unused module $paramod$f615a7305987b0924e80b81da6c575e3c5aab0a4\shrike_actor.
+<suppressed ~2 debug messages>
+
+4.4. Executing OPT_EXPR pass (perform const folding).
+Optimizing module shrike_top.
+
+4.5. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \shrike_top..
+Removed 23 unused cells and 229 unused wires.
+<suppressed ~25 debug messages>
+
+4.6. Executing CHECK pass (checking for obvious problems).
+Checking module shrike_top...
+Found and reported 0 problems.
+
+4.7. Executing OPT pass (performing simple optimizations).
+
+4.7.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module shrike_top.
+
+4.7.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\shrike_top'.
+<suppressed ~201 debug messages>
+Removed a total of 67 cells.
+
+4.7.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \shrike_top..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+      Replacing known input bits on port A of cell $flatten\policy.\actor.$ternary$actor.v:80$303: \policy.actor.accumulator -> { 1'0 \policy.actor.accumulator [30:0] }
+      Replacing known input bits on port A of cell $flatten\policy.\actor.$ternary$actor.v:80$307: \policy.actor.accumulator -> { 1'0 \policy.actor.accumulator [30:0] }
+      Replacing known input bits on port A of cell $flatten\policy.\actor.$ternary$actor.v:80$311: \policy.actor.accumulator -> { 1'0 \policy.actor.accumulator [30:0] }
+  Analyzing evaluation results.
+    dead port 1/2 on $mux $flatten\policy.\actor.$procmux$683.
+    dead port 1/2 on $mux $flatten\policy.\actor.$procmux$686.
+    dead port 1/2 on $mux $flatten\policy.\actor.$procmux$692.
+    dead port 1/2 on $mux $flatten\policy.\actor.$procmux$695.
+    dead port 1/2 on $mux $flatten\policy.\actor.$procmux$701.
+    dead port 1/2 on $mux $flatten\policy.\actor.$procmux$707.
+    dead port 1/2 on $mux $flatten\policy.\actor.$procmux$713.
+Removed 7 multiplexer ports.
+<suppressed ~186 debug messages>
+
+4.7.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \shrike_top.
+    New ctrl vector for $pmux cell $flatten\policy.$procmux$405: { $flatten\policy.$procmux$364_CMP $auto$opt_reduce.cc:137:opt_pmux$859 }
+    New ctrl vector for $pmux cell $flatten\policy.$procmux$433: $auto$opt_reduce.cc:137:opt_pmux$861
+  Optimizing cells in module \shrike_top.
+Performed a total of 2 changes.
+
+4.7.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\shrike_top'.
+<suppressed ~6 debug messages>
+Removed a total of 2 cells.
+
+4.7.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.7.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \shrike_top..
+Removed 0 unused cells and 76 unused wires.
+<suppressed ~1 debug messages>
+
+4.7.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module shrike_top.
+
+4.7.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+4.7.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \shrike_top..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~175 debug messages>
+
+4.7.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \shrike_top.
+Performed a total of 0 changes.
+
+4.7.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\shrike_top'.
+Removed a total of 0 cells.
+
+4.7.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.7.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \shrike_top..
+
+4.7.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module shrike_top.
+
+4.7.16. Finished fast OPT passes. (There is nothing left to do.)
+
+4.8. Executing FSM pass (extract and optimize FSM).
+
+4.8.1. Executing FSM_DETECT pass (finding FSMs in design).
+Not marking shrike_top.policy.actor.input_base as FSM state register:
+    Users of register don't seem to benefit from recoding.
+Not marking shrike_top.policy.actor.state as FSM state register:
+    Circuit seems to be self-resetting.
+Found FSM state register shrike_top.policy.state.
+
+4.8.2. Executing FSM_EXTRACT pass (extracting FSM from design).
+Extracting FSM `\policy.state' from module `\shrike_top'.
+  found $adff cell for state register: $flatten\policy.$procdff$749
+  root of input selection tree: $flatten\policy.$0\state[2:0]
+  found reset state: 3'000 (from async reset)
+  found ctrl input: $flatten\policy.$eq$spi_actor.v:61$244_Y
+  found ctrl input: $flatten\policy.$procmux$388_CMP
+  found ctrl input: $flatten\policy.$procmux$364_CMP
+  found ctrl input: $flatten\policy.$procmux$370_CMP
+  found ctrl input: $flatten\policy.$procmux$380_CMP
+  found ctrl input: $flatten\policy.$eq$spi_actor.v:94$253_Y
+  found state code: 3'100
+  found ctrl input: $flatten\policy.$eq$spi_actor.v:87$251_Y
+  found state code: 3'011
+  found ctrl input: $flatten\policy.$eq$spi_actor.v:78$249_Y
+  found ctrl input: $flatten\policy.$eq$spi_actor.v:64$245_Y
+  found ctrl input: $flatten\policy.$logic_and$spi_actor.v:67$247_Y
+  found state code: 3'010
+  found state code: 3'001
+  found ctrl output: $flatten\policy.$procmux$388_CMP
+  found ctrl output: $flatten\policy.$procmux$380_CMP
+  found ctrl output: $flatten\policy.$procmux$370_CMP
+  found ctrl output: $flatten\policy.$procmux$364_CMP
+  found ctrl output: $flatten\policy.$eq$spi_actor.v:59$242_Y
+  ctrl inputs: { $flatten\policy.$eq$spi_actor.v:61$244_Y $flatten\policy.$eq$spi_actor.v:64$245_Y $flatten\policy.$logic_and$spi_actor.v:67$247_Y $flatten\policy.$eq$spi_actor.v:78$249_Y $flatten\policy.$eq$spi_actor.v:87$251_Y $flatten\policy.$eq$spi_actor.v:94$253_Y }
+  ctrl outputs: { $flatten\policy.$0\state[2:0] $flatten\policy.$eq$spi_actor.v:59$242_Y $flatten\policy.$procmux$364_CMP $flatten\policy.$procmux$370_CMP $flatten\policy.$procmux$380_CMP $flatten\policy.$procmux$388_CMP }
+  transition:      3'000 6'0----- ->      3'000 8'00000010
+  transition:      3'000 6'100--- ->      3'100 8'10000010
+  transition:      3'000 6'101--- ->      3'010 8'01000010
+  transition:      3'000 6'11---- ->      3'001 8'00100010
+  transition:      3'100 6'0----- ->      3'100 8'10010000
+  transition:      3'100 6'1----- ->      3'100 8'10010000
+  transition:      3'010 6'0----- ->      3'010 8'01001000
+  transition:      3'010 6'1---0- ->      3'010 8'01001000
+  transition:      3'010 6'1---1- ->      3'011 8'01101000
+  transition:      3'001 6'0----- ->      3'001 8'00100100
+  transition:      3'001 6'1--0-- ->      3'001 8'00100100
+  transition:      3'001 6'1--1-- ->      3'100 8'10000100
+  transition:      3'011 6'0----- ->      3'011 8'01100001
+  transition:      3'011 6'1----0 ->      3'011 8'01100001
+  transition:      3'011 6'1----1 ->      3'100 8'10000001
+
+4.8.3. Executing FSM_OPT pass (simple optimizations of FSMs).
+Optimizing FSM `$fsm$\policy.state$862' from module `\shrike_top'.
+  Merging pattern 6'0----- and 6'1----- from group (1 1 8'10010000).
+  Merging pattern 6'1----- and 6'0----- from group (1 1 8'10010000).
+
+4.8.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \shrike_top..
+Removed 13 unused cells and 13 unused wires.
+<suppressed ~14 debug messages>
+
+4.8.5. Executing FSM_OPT pass (simple optimizations of FSMs).
+Optimizing FSM `$fsm$\policy.state$862' from module `\shrike_top'.
+  Removing unused output signal $flatten\policy.$0\state[2:0] [0].
+  Removing unused output signal $flatten\policy.$0\state[2:0] [1].
+  Removing unused output signal $flatten\policy.$0\state[2:0] [2].
+
+4.8.6. Executing FSM_RECODE pass (re-assigning FSM state encoding).
+Recoding FSM `$fsm$\policy.state$862' from module `\shrike_top' using `auto' encoding:
+  mapping auto encoding to `one-hot` for this FSM.
+  000 -> ----1
+  100 -> ---1-
+  010 -> --1--
+  001 -> -1---
+  011 -> 1----
+
+4.8.7. Executing FSM_INFO pass (dumping all available information on FSM cells).
+
+FSM `$fsm$\policy.state$862' from module `shrike_top':
+-------------------------------------
+
+  Information on FSM $fsm$\policy.state$862 (\policy.state):
+
+  Number of input signals:    6
+  Number of output signals:   5
+  Number of state bits:       5
+
+  Input signals:
+    0: $flatten\policy.$eq$spi_actor.v:94$253_Y
+    1: $flatten\policy.$eq$spi_actor.v:87$251_Y
+    2: $flatten\policy.$eq$spi_actor.v:78$249_Y
+    3: $flatten\policy.$logic_and$spi_actor.v:67$247_Y
+    4: $flatten\policy.$eq$spi_actor.v:64$245_Y
+    5: $flatten\policy.$eq$spi_actor.v:61$244_Y
+
+  Output signals:
+    0: $flatten\policy.$procmux$388_CMP
+    1: $flatten\policy.$procmux$380_CMP
+    2: $flatten\policy.$procmux$370_CMP
+    3: $flatten\policy.$procmux$364_CMP
+    4: $flatten\policy.$eq$spi_actor.v:59$242_Y
+
+  State encoding:
+    0:    5'----1  <RESET STATE>
+    1:    5'---1-
+    2:    5'--1--
+    3:    5'-1---
+    4:    5'1----
+
+  Transition Table (state_in, ctrl_in, state_out, ctrl_out):
+      0:     0 6'0-----   ->     0 5'00010
+      1:     0 6'100---   ->     1 5'00010
+      2:     0 6'101---   ->     2 5'00010
+      3:     0 6'11----   ->     3 5'00010
+      4:     1 6'------   ->     1 5'10000
+      5:     2 6'1---0-   ->     2 5'01000
+      6:     2 6'0-----   ->     2 5'01000
+      7:     2 6'1---1-   ->     4 5'01000
+      8:     3 6'1--1--   ->     1 5'00100
+      9:     3 6'1--0--   ->     3 5'00100
+     10:     3 6'0-----   ->     3 5'00100
+     11:     4 6'1----1   ->     1 5'00001
+     12:     4 6'1----0   ->     4 5'00001
+     13:     4 6'0-----   ->     4 5'00001
+
+-------------------------------------
+
+4.8.8. Executing FSM_MAP pass (mapping FSMs to basic logic).
+Mapping FSM `$fsm$\policy.state$862' from module `\shrike_top'.
+
+4.9. Executing OPT pass (performing simple optimizations).
+
+4.9.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module shrike_top.
+<suppressed ~4 debug messages>
+
+4.9.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\shrike_top'.
+<suppressed ~9 debug messages>
+Removed a total of 3 cells.
+
+4.9.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \shrike_top..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~167 debug messages>
+
+4.9.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \shrike_top.
+Performed a total of 0 changes.
+
+4.9.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\shrike_top'.
+Removed a total of 0 cells.
+
+4.9.6. Executing OPT_DFF pass (perform DFF optimizations).
+Adding SRST signal on $flatten\policy.\actor.$procdff$855 ($dff) from module shrike_top (D = $flatten\policy.\actor.$procmux$667_Y, Q = \policy.actor.config_addr, rval = 12'000000000000).
+Adding EN signal on $auto$ff.cc:266:slice$929 ($sdff) from module shrike_top (D = $flatten\policy.\actor.$add$actor.v:69$281_Y, Q = \policy.actor.config_addr).
+Adding SRST signal on $flatten\policy.\actor.$procdff$854 ($dff) from module shrike_top (D = $flatten\policy.\actor.$procmux$674_Y, Q = \policy.actor.configured, rval = 1'0).
+Adding EN signal on $auto$ff.cc:266:slice$931 ($sdff) from module shrike_top (D = 1'1, Q = \policy.actor.configured).
+Adding EN signal on $flatten\policy.\actor.$procdff$853 ($dff) from module shrike_top (D = \policy.actor.accumulator [31], Q = \policy.actor.negative).
+Adding EN signal on $flatten\policy.\actor.$procdff$848 ($dff) from module shrike_top (D = $flatten\policy.\actor.$0\bit_index[2:0], Q = \policy.actor.bit_index).
+Adding EN signal on $flatten\policy.\actor.$procdff$843 ($dff) from module shrike_top (D = $flatten\policy.\actor.$ternary$actor.v:151$338_Y, Q = \policy.actor.lookup_addr).
+Adding SRST signal on $auto$ff.cc:266:slice$947 ($dffe) from module shrike_top (D = \policy.actor.scaled [7:0], Q = \policy.actor.lookup_addr, rval = 8'10000000).
+Adding EN signal on $flatten\policy.\actor.$procdff$838 ($dff) from module shrike_top (D = $flatten\policy.\actor.$0\multiplier[7:0], Q = \policy.actor.multiplier).
+Adding EN signal on $flatten\policy.\actor.$procdff$833 ($dff) from module shrike_top (D = $flatten\policy.\actor.$0\multiplicand[15:0], Q = \policy.actor.multiplicand).
+Adding EN signal on $flatten\policy.\actor.$procdff$828 ($dff) from module shrike_top (D = $flatten\policy.\actor.$0\accumulator[31:0], Q = \policy.actor.accumulator).
+Adding EN signal on $flatten\policy.\actor.$procdff$823 ($dff) from module shrike_top (D = $flatten\policy.\actor.$0\bias_addr[11:0], Q = \policy.actor.bias_addr).
+Adding EN signal on $flatten\policy.\actor.$procdff$818 ($dff) from module shrike_top (D = $flatten\policy.\actor.$0\weight_addr[11:0], Q = \policy.actor.weight_addr).
+Adding EN signal on $flatten\policy.\actor.$procdff$813 ($dff) from module shrike_top (D = $flatten\policy.\actor.$0\write_act[11:0], Q = \policy.actor.write_act).
+Adding EN signal on $flatten\policy.\actor.$procdff$808 ($adff) from module shrike_top (D = $flatten\policy.\actor.$0\read_act[11:0], Q = \policy.actor.read_act).
+Adding EN signal on $flatten\policy.\actor.$procdff$805 ($dff) from module shrike_top (D = $flatten\policy.\actor.$0\input_base[11:0], Q = \policy.actor.input_base).
+Adding EN signal on $flatten\policy.\actor.$procdff$800 ($dff) from module shrike_top (D = $flatten\policy.\actor.$0\outputs_left[5:0], Q = \policy.actor.outputs_left).
+Adding EN signal on $flatten\policy.\actor.$procdff$795 ($dff) from module shrike_top (D = $flatten\policy.\actor.$0\inputs_left[5:0], Q = \policy.actor.inputs_left).
+Adding EN signal on $flatten\policy.\actor.$procdff$790 ($dff) from module shrike_top (D = $flatten\policy.\actor.$0\bias_byte[1:0], Q = \policy.actor.bias_byte).
+Adding EN signal on $flatten\policy.\actor.$procdff$785 ($dff) from module shrike_top (D = $flatten\policy.\actor.$0\layer[1:0], Q = \policy.actor.layer).
+Adding EN signal on $flatten\policy.\actor.$procdff$780 ($adff) from module shrike_top (D = $flatten\policy.\actor.$0\state[3:0], Q = \policy.actor.state).
+Adding EN signal on $flatten\policy.\actor.$procdff$777 ($dff) from module shrike_top (D = \policy.actor.code, Q = \policy.actor.result_data).
+Adding EN signal on $flatten\policy.$procdff$766 ($adff) from module shrike_top (D = { \policy.result_codes [31:0] \policy.actor.result_data }, Q = \policy.result_codes).
+Adding EN signal on $flatten\policy.$procdff$763 ($adff) from module shrike_top (D = $flatten\policy.$add$spi_actor.v:57$241_Y, Q = \policy.result_count).
+Adding EN signal on $flatten\policy.$procdff$760 ($adff) from module shrike_top (D = $flatten\policy.$procmux$405_Y, Q = \policy.byte_count).
+Adding EN signal on $flatten\policy.$procdff$757 ($dff) from module shrike_top (D = { \policy.rx [6:0] \mosi }, Q = \policy.rx).
+Adding EN signal on $flatten\policy.$procdff$746 ($dff) from module shrike_top (D = { \policy.rx [6:0] \mosi }, Q = \policy.data_in).
+
+4.9.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \shrike_top..
+Removed 32 unused cells and 43 unused wires.
+<suppressed ~33 debug messages>
+
+4.9.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module shrike_top.
+<suppressed ~14 debug messages>
+
+4.9.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+4.9.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \shrike_top..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~124 debug messages>
+
+4.9.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \shrike_top.
+Performed a total of 0 changes.
+
+4.9.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\shrike_top'.
+<suppressed ~141 debug messages>
+Removed a total of 47 cells.
+
+4.9.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.9.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \shrike_top..
+Removed 0 unused cells and 47 unused wires.
+<suppressed ~1 debug messages>
+
+4.9.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module shrike_top.
+
+4.9.16. Rerunning OPT passes. (Maybe there is more to do..)
+
+4.9.17. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \shrike_top..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~127 debug messages>
+
+4.9.18. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \shrike_top.
+Performed a total of 0 changes.
+
+4.9.19. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\shrike_top'.
+Removed a total of 0 cells.
+
+4.9.20. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.9.21. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \shrike_top..
+
+4.9.22. Executing OPT_EXPR pass (perform const folding).
+Optimizing module shrike_top.
+
+4.9.23. Finished fast OPT passes. (There is nothing left to do.)
+
+4.10. Executing WREDUCE pass (reducing word size of cells).
+Removed top 2 bits (of 3) from port B of cell shrike_top.$procmux$360_CMP0 ($eq).
+Removed top 1 bits (of 3) from port B of cell shrike_top.$procmux$359_CMP0 ($eq).
+Removed top 1 bits (of 3) from port B of cell shrike_top.$procmux$358_CMP0 ($eq).
+Removed top 2 bits (of 3) from port B of cell shrike_top.$ne$shrike_top.v:81$124 ($ne).
+Removed top 2 bits (of 3) from port B of cell shrike_top.$ne$shrike_top.v:83$126 ($ne).
+Removed top 1 bits (of 3) from port B of cell shrike_top.$ne$shrike_top.v:89$128 ($ne).
+Removed top 1 bits (of 3) from port B of cell shrike_top.$ne$shrike_top.v:91$130 ($ne).
+Removed top 1 bits (of 3) from port B of cell shrike_top.$ne$shrike_top.v:97$132 ($ne).
+Removed top 1 bits (of 3) from port B of cell shrike_top.$ne$shrike_top.v:99$134 ($ne).
+Removed top 20 bits (of 32) from port A of cell shrike_top.$flatten\policy.\actor.$add$actor.v:48$267 ($add).
+Removed top 20 bits (of 32) from port Y of cell shrike_top.$flatten\policy.\actor.$add$actor.v:48$267 ($add).
+Removed top 26 bits (of 32) from port B of cell shrike_top.$flatten\policy.\actor.$add$actor.v:82$304 ($add).
+Removed top 22 bits (of 32) from port B of cell shrike_top.$flatten\policy.\actor.$add$actor.v:82$308 ($add).
+Removed top 24 bits (of 32) from port B of cell shrike_top.$flatten\policy.\actor.$add$actor.v:82$312 ($add).
+Removed top 26 bits (of 32) from mux cell shrike_top.$flatten\policy.\actor.$ternary$actor.v:122$321 ($mux).
+Removed top 30 bits (of 32) from mux cell shrike_top.$flatten\policy.\actor.$ternary$actor.v:123$323 ($mux).
+Removed top 16 bits (of 32) from port B of cell shrike_top.$flatten\policy.\actor.$sub$actor.v:140$327 ($sub).
+Removed top 16 bits (of 32) from port B of cell shrike_top.$flatten\policy.\actor.$add$actor.v:140$328 ($add).
+Removed top 5 bits (of 6) from port B of cell shrike_top.$flatten\policy.\actor.$eq$actor.v:146$335 ($eq).
+Removed top 29 bits (of 32) from mux cell shrike_top.$flatten\policy.\actor.$ternary$actor.v:146$336 ($mux).
+Removed top 24 bits (of 32) from port B of cell shrike_top.$flatten\policy.\actor.$gt$actor.v:151$337 ($gt).
+Removed top 5 bits (of 6) from port B of cell shrike_top.$flatten\policy.\actor.$ne$actor.v:162$342 ($ne).
+Removed top 26 bits (of 32) from mux cell shrike_top.$flatten\policy.\actor.$ternary$actor.v:169$346 ($mux).
+Removed top 27 bits (of 32) from mux cell shrike_top.$flatten\policy.\actor.$ternary$actor.v:170$348 ($mux).
+Removed top 25 bits (of 32) from port B of cell shrike_top.$flatten\policy.\actor.$ge$actor.v:181$351 ($ge).
+Removed top 1 bits (of 4) from port B of cell shrike_top.$flatten\policy.\actor.$procmux$450_CMP0 ($eq).
+Removed top 1 bits (of 4) from port B of cell shrike_top.$flatten\policy.\actor.$procmux$456_CMP0 ($eq).
+Removed top 1 bits (of 4) from port B of cell shrike_top.$flatten\policy.\actor.$procmux$457_CMP0 ($eq).
+Removed top 1 bits (of 4) from port B of cell shrike_top.$flatten\policy.\actor.$procmux$476_CMP0 ($eq).
+Removed top 2 bits (of 4) from port B of cell shrike_top.$flatten\policy.\actor.$procmux$485_CMP0 ($eq).
+Removed top 1 bits (of 2) from port B of cell shrike_top.$auto$opt_dff.cc:248:make_patterns_logic$1015 ($ne).
+Removed top 1 bits (of 2) from port B of cell shrike_top.$auto$opt_dff.cc:248:make_patterns_logic$1004 ($ne).
+Removed top 1 bits (of 2) from port B of cell shrike_top.$auto$opt_dff.cc:248:make_patterns_logic$1002 ($ne).
+Removed top 3 bits (of 4) from mux cell shrike_top.$flatten\policy.\actor.$procmux$603 ($mux).
+Removed top 3 bits (of 4) from mux cell shrike_top.$flatten\policy.\actor.$procmux$606 ($mux).
+Removed top 2 bits (of 4) from port B of cell shrike_top.$flatten\policy.\actor.$procmux$617_CMP0 ($eq).
+Removed top 3 bits (of 4) from port B of cell shrike_top.$flatten\policy.\actor.$procmux$619_CMP0 ($eq).
+Removed top 1 bits (of 2) from port B of cell shrike_top.$flatten\policy.\actor.$procmux$632_CMP0 ($eq).
+Removed top 6 bits (of 32) from mux cell shrike_top.$flatten\policy.\actor.$procmux$631 ($pmux).
+Removed top 1 bits (of 8) from FF cell shrike_top.$auto$ff.cc:266:slice$1102 ($dffe).
+Removed top 1 bits (of 48) from mux cell shrike_top.$flatten\policy.$ternary$spi_actor.v:97$255 ($mux).
+Removed top 1 bits (of 13) from port B of cell shrike_top.$flatten\policy.$eq$spi_actor.v:94$253 ($eq).
+Removed top 7 bits (of 13) from port B of cell shrike_top.$flatten\policy.$eq$spi_actor.v:87$251 ($eq).
+Removed top 1 bits (of 13) from port B of cell shrike_top.$flatten\policy.$eq$spi_actor.v:78$249 ($eq).
+Removed top 1 bits (of 8) from port B of cell shrike_top.$flatten\policy.$eq$spi_actor.v:67$246 ($eq).
+Removed top 1 bits (of 8) from port B of cell shrike_top.$flatten\policy.$eq$spi_actor.v:64$245 ($eq).
+Removed top 1 bits (of 48) from wire shrike_top.$flatten\policy.$ternary$spi_actor.v:97$255_Y.
+Removed top 20 bits (of 32) from wire shrike_top.$flatten\policy.\actor.$add$actor.v:48$267_Y.
+Removed top 3 bits (of 4) from wire shrike_top.$flatten\policy.\actor.$procmux$603_Y.
+Removed top 26 bits (of 32) from wire shrike_top.$flatten\policy.\actor.$ternary$actor.v:122$321_Y.
+Removed top 29 bits (of 32) from wire shrike_top.$flatten\policy.\actor.$ternary$actor.v:146$336_Y.
+Removed top 26 bits (of 32) from wire shrike_top.$flatten\policy.\actor.$ternary$actor.v:169$346_Y.
+Removed top 27 bits (of 32) from wire shrike_top.$flatten\policy.\actor.$ternary$actor.v:170$348_Y.
+
+4.11. Executing PEEPOPT pass (run peephole optimizers).
+
+4.12. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \shrike_top..
+Removed 0 unused cells and 7 unused wires.
+<suppressed ~1 debug messages>
+
+4.13. Executing TECHMAP pass (map to technology primitives).
+
+4.13.1. Executing Verilog-2005 frontend: C:\PROGRA~1\RENESA~1\GOCONF~1\external\yosys\v59\share/cmp2lut.v
+Parsing Verilog input from `C:\PROGRA~1\RENESA~1\GOCONF~1\external\yosys\v59\share/cmp2lut.v' to AST representation.
+verilog frontend filename C:\PROGRA~1\RENESA~1\GOCONF~1\external\yosys\v59\share/cmp2lut.v
+Generating RTLIL representation for module `\_90_lut_cmp_'.
+Successfully finished Verilog frontend.
+
+4.13.2. Executing Verilog-2005 frontend: C:\PROGRA~1\RENESA~1\GOCONF~1\external\yosys\v59\share/cmp2lcu.v
+Parsing Verilog input from `C:\PROGRA~1\RENESA~1\GOCONF~1\external\yosys\v59\share/cmp2lcu.v' to AST representation.
+verilog frontend filename C:\PROGRA~1\RENESA~1\GOCONF~1\external\yosys\v59\share/cmp2lcu.v
+Generating RTLIL representation for module `\_80_lcu_cmp_'.
+Generating RTLIL representation for module `\$__CMP2LCU'.
+Successfully finished Verilog frontend.
+
+4.13.3. Continuing TECHMAP pass.
+Using template $paramod$c91b5b6968e01892e32a626a2281abbe3601094b\_80_lcu_cmp_ for cells of type $gt.
+Using template $paramod$fc96b0d2ceaa6c2d242d3b2a1a35df43505105af\_80_lcu_cmp_ for cells of type $ge.
+Using template $paramod$6df973cbca6bb38fe0246824bce7c4dfeb550d8e\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$1a39a2779e06df642f7de56de0ccfcf483ebcd1d\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$055b2ced251eaf74acfa12d63c33b6e437ffcb7c\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$35146d53853bc5c8a542b6fb92ef6bef63e60c08\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$d1706d7389ea107c5adbe1c590fd083ada8f7b37\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$cbfe92852772607bc59843edbad6d230258a3e64\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$855eb4ae5714d5219573186c259811628e12e653\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$fea78b177419b3be52925f5a8929ee111fe8e52f\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$f472f3c835bc41fdd07541787359b923e723ba06\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$65c77f1b18274510e11bd210709669e5e67c8816\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$90ac023f5d0122686b988fca4c34d66fc9357f3f\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$0bc0c463cabb09ab1a758108b3d993c8b7030861\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$1bbd24383859b164d95f8660455a8e44a48da271\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$6f8ee5ad030c481f1c1a5900183b1baa10072413\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$863dd21f9d8c33b1554fd522a12b3353196512d6\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$2b2f53694b666a1b3b919d9feae8e7c4b5cb72bb\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$78db20d086c56fa62c32588f5c59627f4635eb97\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$f253d129c721ae78c8df93b065702e22dea73156\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$fa91572a121d70eaa93c7d8d09948e4988c37ade\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$b955e056118428b6ec4ad6c86215d3825dbeca28\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$3dd85e853ec964f43196705575d140c735c84266\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$4929026d361a1cd3e741ce202e5e18a9ad61396b\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$5e2fef64d56efe6920fbf39369a69819ebff414f\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$66e90043460b7e2432eea70aeb129c9cc27ef382\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$7e8c61fba1830e243f5e936d4cc67488f50acc2e\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$fd8e4bfa65dd5b0077127b00ac454ada69f1b6cf\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$77f380ec012e80807ecb35586d064523a4bade46\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$56889520c7ce7c0f6e8867949f0a1b8bed0e7514\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$25addcd627cf8481df8a39608339dcae488fe930\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$6ffd9797115bc05705be4a0e4b02d46015ec7102\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$c5648658e9b983cae5bfc2bce60fe7f26589a8b9\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$92ff5f303a94495a09c20d1b8d042396f1e48424\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$fed7bffd02edff2bf074ba6891bc6d9507716c33\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$84b6b8c09a5291115d164631630ffde3a1e7ca85\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$2df2a706b1063c92780d7b041479b1b09e3d023f\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$1ac838857794286e40c0f7b5537a1ead0357d570\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$8e8c6083f59299d0b09fb55d67a7ac9b6ee47850\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$dadc8f5406330d1fcd74ecf1f85f48ecd5694a34\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$74138876da62e96d7d818f4825b5bd86fec5c2b1\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$1e8ecbc2656dbbf5a8faee40ab8fcac133f26c4b\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$5b774e5c9390ab0e74c1bb27994a5e11d7d6b45f\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$30cc0c24cd52a9fe22849356ce5d03af14a6b136\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$9fbf571b97c13b0ed45787429c4054bedefe0c01\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$5109e6b765aaa7ce8497b1dea7aab223ef7ca5ce\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$ed02aaebdb15ab533a6e7e67cf60a8805f407d96\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$97d359599f2e44dbe911d22813a818797efbe4ea\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$e91f01241ea9f2bf2b54161ea5a0b5b8648cce91\$__CMP2LCU for cells of type $__CMP2LCU.
+Using template $paramod$958978196da32f112a582668a1d7787b67706636\$__CMP2LCU for cells of type $__CMP2LCU.
+No more expansions possible.
+<suppressed ~1299 debug messages>
+
+4.14. Executing ALUMACC pass (create $alu and $macc cells).
+Extracting $alu and $macc cells in module shrike_top:
+  creating $macc model for $flatten\policy.$add$spi_actor.v:51$240 ($add).
+  creating $macc model for $flatten\policy.$add$spi_actor.v:57$241 ($add).
+  creating $macc model for $flatten\policy.$add$spi_actor.v:77$248 ($add).
+  creating $macc model for $flatten\policy.\actor.$add$actor.v:104$316 ($add).
+  creating $macc model for $flatten\policy.\actor.$add$actor.v:119$318 ($add).
+  creating $macc model for $flatten\policy.\actor.$add$actor.v:120$319 ($add).
+  creating $macc model for $flatten\policy.\actor.$add$actor.v:134$325 ($add).
+  creating $macc model for $flatten\policy.\actor.$add$actor.v:140$328 ($add).
+  creating $macc model for $flatten\policy.\actor.$add$actor.v:143$332 ($add).
+  creating $macc model for $flatten\policy.\actor.$add$actor.v:156$339 ($add).
+  creating $macc model for $flatten\policy.\actor.$add$actor.v:168$344 ($add).
+  creating $macc model for $flatten\policy.\actor.$add$actor.v:48$267 ($add).
+  creating $macc model for $flatten\policy.\actor.$add$actor.v:69$281 ($add).
+  creating $macc model for $flatten\policy.\actor.$add$actor.v:82$304 ($add).
+  creating $macc model for $flatten\policy.\actor.$add$actor.v:82$308 ($add).
+  creating $macc model for $flatten\policy.\actor.$add$actor.v:82$312 ($add).
+  creating $macc model for $flatten\policy.\actor.$neg$actor.v:37$260 ($neg).
+  creating $macc model for $flatten\policy.\actor.$neg$actor.v:80$302 ($neg).
+  creating $macc model for $flatten\policy.\actor.$sub$actor.v:140$327 ($sub).
+  creating $macc model for $flatten\policy.\actor.$sub$actor.v:145$334 ($sub).
+  creating $macc model for $flatten\policy.\actor.$sub$actor.v:157$340 ($sub).
+  creating $alu model for $macc $flatten\policy.\actor.$sub$actor.v:157$340.
+  creating $alu model for $macc $flatten\policy.\actor.$sub$actor.v:145$334.
+  creating $alu model for $macc $flatten\policy.\actor.$sub$actor.v:140$327.
+  creating $alu model for $macc $flatten\policy.\actor.$neg$actor.v:80$302.
+  creating $alu model for $macc $flatten\policy.\actor.$neg$actor.v:37$260.
+  creating $alu model for $macc $flatten\policy.\actor.$add$actor.v:82$312.
+  creating $alu model for $macc $flatten\policy.\actor.$add$actor.v:82$308.
+  creating $alu model for $macc $flatten\policy.\actor.$add$actor.v:82$304.
+  creating $alu model for $macc $flatten\policy.\actor.$add$actor.v:69$281.
+  creating $alu model for $macc $flatten\policy.\actor.$add$actor.v:48$267.
+  creating $alu model for $macc $flatten\policy.\actor.$add$actor.v:168$344.
+  creating $alu model for $macc $flatten\policy.\actor.$add$actor.v:156$339.
+  creating $alu model for $macc $flatten\policy.\actor.$add$actor.v:143$332.
+  creating $alu model for $macc $flatten\policy.\actor.$add$actor.v:140$328.
+  creating $alu model for $macc $flatten\policy.\actor.$add$actor.v:134$325.
+  creating $alu model for $macc $flatten\policy.\actor.$add$actor.v:120$319.
+  creating $alu model for $macc $flatten\policy.\actor.$add$actor.v:119$318.
+  creating $alu model for $macc $flatten\policy.\actor.$add$actor.v:104$316.
+  creating $alu model for $macc $flatten\policy.$add$spi_actor.v:77$248.
+  creating $alu model for $macc $flatten\policy.$add$spi_actor.v:57$241.
+  creating $alu model for $macc $flatten\policy.$add$spi_actor.v:51$240.
+  creating $alu model for $flatten\policy.\actor.$eq$actor.v:146$335 ($eq): merged with $flatten\policy.\actor.$sub$actor.v:145$334.
+  creating $alu model for $flatten\policy.\actor.$ne$actor.v:162$342 ($ne): merged with $flatten\policy.\actor.$sub$actor.v:157$340.
+  creating $alu cell for $flatten\policy.$add$spi_actor.v:51$240: $auto$alumacc.cc:512:replace_alu$1405
+  creating $alu cell for $flatten\policy.$add$spi_actor.v:57$241: $auto$alumacc.cc:512:replace_alu$1408
+  creating $alu cell for $flatten\policy.$add$spi_actor.v:77$248: $auto$alumacc.cc:512:replace_alu$1411
+  creating $alu cell for $flatten\policy.\actor.$add$actor.v:104$316: $auto$alumacc.cc:512:replace_alu$1414
+  creating $alu cell for $flatten\policy.\actor.$add$actor.v:119$318: $auto$alumacc.cc:512:replace_alu$1417
+  creating $alu cell for $flatten\policy.\actor.$add$actor.v:120$319: $auto$alumacc.cc:512:replace_alu$1420
+  creating $alu cell for $flatten\policy.\actor.$add$actor.v:134$325: $auto$alumacc.cc:512:replace_alu$1423
+  creating $alu cell for $flatten\policy.\actor.$add$actor.v:140$328: $auto$alumacc.cc:512:replace_alu$1426
+  creating $alu cell for $flatten\policy.\actor.$add$actor.v:143$332: $auto$alumacc.cc:512:replace_alu$1429
+  creating $alu cell for $flatten\policy.\actor.$add$actor.v:156$339: $auto$alumacc.cc:512:replace_alu$1432
+  creating $alu cell for $flatten\policy.\actor.$add$actor.v:168$344: $auto$alumacc.cc:512:replace_alu$1435
+  creating $alu cell for $flatten\policy.\actor.$add$actor.v:48$267: $auto$alumacc.cc:512:replace_alu$1438
+  creating $alu cell for $flatten\policy.\actor.$add$actor.v:69$281: $auto$alumacc.cc:512:replace_alu$1441
+  creating $alu cell for $flatten\policy.\actor.$add$actor.v:82$304: $auto$alumacc.cc:512:replace_alu$1444
+  creating $alu cell for $flatten\policy.\actor.$add$actor.v:82$308: $auto$alumacc.cc:512:replace_alu$1447
+  creating $alu cell for $flatten\policy.\actor.$add$actor.v:82$312: $auto$alumacc.cc:512:replace_alu$1450
+  creating $alu cell for $flatten\policy.\actor.$neg$actor.v:37$260: $auto$alumacc.cc:512:replace_alu$1453
+  creating $alu cell for $flatten\policy.\actor.$neg$actor.v:80$302: $auto$alumacc.cc:512:replace_alu$1456
+  creating $alu cell for $flatten\policy.\actor.$sub$actor.v:140$327: $auto$alumacc.cc:512:replace_alu$1459
+  creating $alu cell for $flatten\policy.\actor.$sub$actor.v:145$334, $flatten\policy.\actor.$eq$actor.v:146$335: $auto$alumacc.cc:512:replace_alu$1462
+  creating $alu cell for $flatten\policy.\actor.$sub$actor.v:157$340, $flatten\policy.\actor.$ne$actor.v:162$342: $auto$alumacc.cc:512:replace_alu$1467
+  created 21 $alu and 0 $macc cells.
+
+4.15. Executing SHARE pass (SAT-based resource sharing).
+
+4.16. Executing OPT pass (performing simple optimizations).
+
+4.16.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module shrike_top.
+<suppressed ~179 debug messages>
+
+4.16.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\shrike_top'.
+Removed a total of 0 cells.
+
+4.16.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \shrike_top..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~127 debug messages>
+
+4.16.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \shrike_top.
+Performed a total of 0 changes.
+
+4.16.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\shrike_top'.
+Removed a total of 0 cells.
+
+4.16.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.16.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \shrike_top..
+Removed 0 unused cells and 586 unused wires.
+<suppressed ~1 debug messages>
+
+4.16.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module shrike_top.
+
+4.16.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+4.16.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \shrike_top..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~127 debug messages>
+
+4.16.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \shrike_top.
+Performed a total of 0 changes.
+
+4.16.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\shrike_top'.
+Removed a total of 0 cells.
+
+4.16.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.16.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \shrike_top..
+
+4.16.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module shrike_top.
+
+4.16.16. Finished fast OPT passes. (There is nothing left to do.)
+
+4.17. Executing MEMORY pass.
+
+4.17.1. Executing OPT_MEM pass (optimize memories).
+Performed a total of 0 transformations.
+
+4.17.2. Executing OPT_MEM_PRIORITY pass (removing unnecessary memory write priority relations).
+Performed a total of 0 transformations.
+
+4.17.3. Executing OPT_MEM_FEEDBACK pass (finding memory read-to-write feedback paths).
+
+4.17.4. Executing MEMORY_BMUX2ROM pass (converting muxes to ROMs).
+
+4.17.5. Executing MEMORY_DFF pass (merging $dff cells to $memrd).
+
+4.17.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \shrike_top..
+
+4.17.7. Executing MEMORY_SHARE pass (consolidating $memrd/$memwr cells).
+
+4.17.8. Executing OPT_MEM_WIDEN pass (optimize memories where all ports are wide).
+Performed a total of 0 transformations.
+
+4.17.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \shrike_top..
+
+4.17.10. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+4.18. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \shrike_top..
+
+4.19. Executing OPT pass (performing simple optimizations).
+
+4.19.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module shrike_top.
+<suppressed ~68 debug messages>
+
+4.19.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\shrike_top'.
+Removed a total of 0 cells.
+
+4.19.3. Executing OPT_DFF pass (perform DFF optimizations).
+Adding SRST signal on $auto$ff.cc:266:slice$1035 ($dffe) from module shrike_top (D = $flatten\policy.\actor.$procmux$554_Y, Q = \policy.actor.outputs_left, rval = 6'011000).
+Adding SRST signal on $auto$ff.cc:266:slice$1055 ($dffe) from module shrike_top (D = $flatten\policy.\actor.$add$actor.v:120$319_Y, Q = \policy.actor.bias_byte, rval = 2'00).
+Adding SRST signal on $auto$ff.cc:266:slice$1020 ($dffe) from module shrike_top (D = $flatten\policy.\actor.$procmux$540_Y, Q = \policy.actor.input_base, rval = 12'100010100101).
+Adding SRST signal on $auto$ff.cc:266:slice$998 ($dffe) from module shrike_top (D = $flatten\policy.\actor.$add$actor.v:156$339_Y, Q = \policy.actor.write_act, rval = 12'100011010110).
+Adding SRST signal on $auto$ff.cc:266:slice$987 ($dffe) from module shrike_top (D = $flatten\policy.\actor.$add$actor.v:134$325_Y, Q = \policy.actor.weight_addr, rval = 12'000000000000).
+Adding SRST signal on $auto$ff.cc:266:slice$976 ($dffe) from module shrike_top (D = $flatten\policy.\actor.$add$actor.v:119$318_Y, Q = \policy.actor.bias_addr, rval = 12'011101010000).
+Adding SRST signal on $auto$ff.cc:266:slice$960 ($dffe) from module shrike_top (D = \policy.actor.read_data [0], Q = \policy.actor.multiplicand [0], rval = 1'0).
+Adding SRST signal on $auto$ff.cc:266:slice$953 ($dffe) from module shrike_top (D = \policy.actor.read_data [7], Q = \policy.actor.multiplier [7], rval = 1'0).
+Adding SRST signal on $auto$ff.cc:266:slice$940 ($dffe) from module shrike_top (D = $flatten\policy.\actor.$add$actor.v:143$332_Y, Q = \policy.actor.bit_index, rval = 3'000).
+Adding SRST signal on $auto$ff.cc:266:slice$1066 ($dffe) from module shrike_top (D = $flatten\policy.\actor.$procmux$592_Y, Q = \policy.actor.layer, rval = 2'00).
+
+4.19.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \shrike_top..
+Removed 8 unused cells and 39 unused wires.
+<suppressed ~9 debug messages>
+
+4.19.5. Rerunning OPT passes. (Removed registers in this run.)
+
+4.19.6. Executing OPT_EXPR pass (perform const folding).
+Optimizing module shrike_top.
+
+4.19.7. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\shrike_top'.
+Removed a total of 0 cells.
+
+4.19.8. Executing OPT_DFF pass (perform DFF optimizations).
+Setting constant 1-bit at position 7 on $auto$ff.cc:266:slice$1535 ($sdffce) from module shrike_top.
+Setting constant 0-bit at position 8 on $auto$ff.cc:266:slice$1535 ($sdffce) from module shrike_top.
+Setting constant 0-bit at position 9 on $auto$ff.cc:266:slice$1535 ($sdffce) from module shrike_top.
+Setting constant 0-bit at position 10 on $auto$ff.cc:266:slice$1535 ($sdffce) from module shrike_top.
+Setting constant 1-bit at position 11 on $auto$ff.cc:266:slice$1535 ($sdffce) from module shrike_top.
+
+4.19.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \shrike_top..
+
+4.19.10. Rerunning OPT passes. (Removed registers in this run.)
+
+4.19.11. Executing OPT_EXPR pass (perform const folding).
+Optimizing module shrike_top.
+
+4.19.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\shrike_top'.
+Removed a total of 0 cells.
+
+4.19.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.19.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \shrike_top..
+
+4.19.15. Finished fast OPT passes.
+
+4.20. Executing MEMORY_MAP pass (converting memories to logic and flip-flops).
+
+4.21. Executing OPT pass (performing simple optimizations).
+
+4.21.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module shrike_top.
+
+4.21.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\shrike_top'.
+Removed a total of 0 cells.
+
+4.21.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \shrike_top..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~62 debug messages>
+
+4.21.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \shrike_top.
+    Consolidated identical input bits for $mux cell $flatten\policy.$ternary$spi_actor.v:97$255:
+      Old ports: A=47'11000010000000000000000000000000000000000000000, B={ 7'0100101 \policy.result_codes }, Y=$auto$wreduce.cc:514:run$1108 [46:0]
+      New ports: A=42'100000000000000000000000000000000000000000, B={ 2'01 \policy.result_codes }, Y={ $auto$wreduce.cc:514:run$1108 [46] $auto$wreduce.cc:514:run$1108 [42] $auto$wreduce.cc:514:run$1108 [39:0] }
+      New connections: { $auto$wreduce.cc:514:run$1108 [45:43] $auto$wreduce.cc:514:run$1108 [41:40] } = 5'10001
+    New ctrl vector for $pmux cell $flatten\policy.\actor.$procmux$528: { $flatten\policy.\actor.$procmux$485_CMP $flatten\policy.\actor.$eq$actor.v:59$273_Y }
+    Consolidated identical input bits for $mux cell $flatten\policy.\actor.$ternary$actor.v:122$321:
+      Old ports: A=6'011000, B=6'110001, Y=$auto$wreduce.cc:514:run$1111 [5:0]
+      New ports: A=2'10, B=2'01, Y={ $auto$wreduce.cc:514:run$1111 [3] $auto$wreduce.cc:514:run$1111 [0] }
+      New connections: { $auto$wreduce.cc:514:run$1111 [5:4] $auto$wreduce.cc:514:run$1111 [2:1] } = { $auto$wreduce.cc:514:run$1111 [0] 3'100 }
+    Consolidated identical input bits for $mux cell $flatten\policy.\actor.$ternary$actor.v:123$323:
+      Old ports: A=2'01, B=2'11, Y=$flatten\policy.\actor.$ternary$actor.v:123$323_Y [1:0]
+      New ports: A=1'0, B=1'1, Y=$flatten\policy.\actor.$ternary$actor.v:123$323_Y [1]
+      New connections: $flatten\policy.\actor.$ternary$actor.v:123$323_Y [0] = 1'1
+    Consolidated identical input bits for $mux cell $flatten\policy.\actor.$ternary$actor.v:146$336:
+      Old ports: A=3'011, B=3'111, Y=$auto$wreduce.cc:514:run$1112 [2:0]
+      New ports: A=1'0, B=1'1, Y=$auto$wreduce.cc:514:run$1112 [2]
+      New connections: $auto$wreduce.cc:514:run$1112 [1:0] = 2'11
+    Consolidated identical input bits for $mux cell $flatten\policy.\actor.$ternary$actor.v:169$346:
+      Old ports: A=6'101110, B=6'010110, Y=$auto$wreduce.cc:514:run$1113 [5:0]
+      New ports: A=2'01, B=2'10, Y=$auto$wreduce.cc:514:run$1113 [4:3]
+      New connections: { $auto$wreduce.cc:514:run$1113 [5] $auto$wreduce.cc:514:run$1113 [2:0] } = { $auto$wreduce.cc:514:run$1113 [3] 3'110 }
+    Consolidated identical input bits for $mux cell $flatten\policy.\actor.$ternary$actor.v:170$348:
+      Old ports: A=5'00101, B=5'11000, Y=$auto$wreduce.cc:514:run$1114 [4:0]
+      New ports: A=2'01, B=2'10, Y={ $auto$wreduce.cc:514:run$1114 [3] $auto$wreduce.cc:514:run$1114 [0] }
+      New connections: { $auto$wreduce.cc:514:run$1114 [4] $auto$wreduce.cc:514:run$1114 [2:1] } = { $auto$wreduce.cc:514:run$1114 [3] $auto$wreduce.cc:514:run$1114 [0] 1'0 }
+  Optimizing cells in module \shrike_top.
+Performed a total of 7 changes.
+
+4.21.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\shrike_top'.
+<suppressed ~3 debug messages>
+Removed a total of 1 cells.
+
+4.21.6. Executing OPT_SHARE pass.
+    Found cells that share an operand and can be merged by moving the $mux $flatten\policy.\actor.$ternary$actor.v:139$329 in front of them:
+        $auto$alumacc.cc:512:replace_alu$1459
+        $auto$alumacc.cc:512:replace_alu$1426
+
+4.21.7. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.21.8. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \shrike_top..
+Removed 0 unused cells and 7 unused wires.
+<suppressed ~1 debug messages>
+
+4.21.9. Executing OPT_EXPR pass (perform const folding).
+Optimizing module shrike_top.
+<suppressed ~3 debug messages>
+
+4.21.10. Rerunning OPT passes. (Maybe there is more to do..)
+
+4.21.11. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \shrike_top..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~60 debug messages>
+
+4.21.12. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \shrike_top.
+Performed a total of 0 changes.
+
+4.21.13. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\shrike_top'.
+Removed a total of 0 cells.
+
+4.21.14. Executing OPT_SHARE pass.
+
+4.21.15. Executing OPT_DFF pass (perform DFF optimizations).
+Adding SRST signal on $auto$ff.cc:266:slice$1046 ($dffe) from module shrike_top (D = { $flatten\policy.\actor.$procmux$567_Y [4] $flatten\policy.\actor.$procmux$567_Y [2:1] }, Q = { \policy.actor.inputs_left [4] \policy.actor.inputs_left [2:1] }, rval = 3'100).
+Setting constant 1-bit at position 2 on $auto$ff.cc:266:slice$1545 ($sdffce) from module shrike_top.
+
+4.21.16. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \shrike_top..
+Removed 0 unused cells and 3 unused wires.
+<suppressed ~1 debug messages>
+
+4.21.17. Executing OPT_EXPR pass (perform const folding).
+Optimizing module shrike_top.
+
+4.21.18. Rerunning OPT passes. (Maybe there is more to do..)
+
+4.21.19. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \shrike_top..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~60 debug messages>
+
+4.21.20. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \shrike_top.
+Performed a total of 0 changes.
+
+4.21.21. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\shrike_top'.
+Removed a total of 0 cells.
+
+4.21.22. Executing OPT_SHARE pass.
+
+4.21.23. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.21.24. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \shrike_top..
+
+4.21.25. Executing OPT_EXPR pass (perform const folding).
+Optimizing module shrike_top.
+
+4.21.26. Finished fast OPT passes. (There is nothing left to do.)
+
+4.22. Executing TECHMAP pass (map to technology primitives).
+
+4.22.1. Executing Verilog-2005 frontend: C:\PROGRA~1\RENESA~1\GOCONF~1\external\yosys\v59\share/techmap.v
+Parsing Verilog input from `C:\PROGRA~1\RENESA~1\GOCONF~1\external\yosys\v59\share/techmap.v' to AST representation.
+verilog frontend filename C:\PROGRA~1\RENESA~1\GOCONF~1\external\yosys\v59\share/techmap.v
+Generating RTLIL representation for module `\_90_simplemap_bool_ops'.
+Generating RTLIL representation for module `\_90_simplemap_reduce_ops'.
+Generating RTLIL representation for module `\_90_simplemap_logic_ops'.
+Generating RTLIL representation for module `\_90_simplemap_compare_ops'.
+Generating RTLIL representation for module `\_90_simplemap_various'.
+Generating RTLIL representation for module `\_90_simplemap_registers'.
+Generating RTLIL representation for module `\_90_shift_ops_shr_shl_sshl_sshr'.
+Generating RTLIL representation for module `\_90_shift_shiftx'.
+Generating RTLIL representation for module `\_90_fa'.
+Generating RTLIL representation for module `\_90_lcu_brent_kung'.
+Generating RTLIL representation for module `\_90_alu'.
+Generating RTLIL representation for module `\_90_macc'.
+Generating RTLIL representation for module `\_90_alumacc'.
+Generating RTLIL representation for module `\$__div_mod_u'.
+Generating RTLIL representation for module `\$__div_mod_trunc'.
+Generating RTLIL representation for module `\_90_div'.
+Generating RTLIL representation for module `\_90_mod'.
+Generating RTLIL representation for module `\$__div_mod_floor'.
+Generating RTLIL representation for module `\_90_divfloor'.
+Generating RTLIL representation for module `\_90_modfloor'.
+Generating RTLIL representation for module `\_90_pow'.
+Generating RTLIL representation for module `\_90_pmux'.
+Generating RTLIL representation for module `\_90_demux'.
+Generating RTLIL representation for module `\_90_lut'.
+Generating RTLIL representation for module `\$connect'.
+Generating RTLIL representation for module `\$input_port'.
+Successfully finished Verilog frontend.
+
+4.22.2. Continuing TECHMAP pass.
+Using extmapper simplemap for cells of type $dffe.
+Using extmapper simplemap for cells of type $not.
+Using extmapper simplemap for cells of type $and.
+Using extmapper simplemap for cells of type $or.
+Using template $paramod$956e79e8f8c5e64be7438155ae50a966e615cb04\_90_alu for cells of type $alu.
+Using template $paramod$36fdbc18fab0758c8553dda57bd33e3f8f3e8765\_90_alu for cells of type $alu.
+Using template $paramod$c6885379b74fbbf6906b35106e386e521d86cbb2\_90_alu for cells of type $alu.
+Using template $paramod$55fabc38af77a7e92aab69f00033bfed03b847e2\_90_pmux for cells of type $pmux.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=s32'00000000000000000000000000000110 for cells of type $lcu.
+Using extmapper simplemap for cells of type $reduce_and.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=s32'00000000000000000000000000000010 for cells of type $lcu.
+Using extmapper simplemap for cells of type $mux.
+Using extmapper simplemap for cells of type $logic_not.
+Using extmapper simplemap for cells of type $eq.
+Using template $paramod$f42569e367821ad1b7d52f2d157a44ce80c766dc\_90_pmux for cells of type $pmux.
+Using extmapper simplemap for cells of type $reduce_bool.
+Using extmapper simplemap for cells of type $logic_or.
+Using extmapper simplemap for cells of type $ne.
+Using extmapper simplemap for cells of type $dff.
+Using extmapper simplemap for cells of type $sdffce.
+Using extmapper simplemap for cells of type $reduce_or.
+Using template $paramod$dbcdc7e8aa1a4080cea2deda6fdc8772064f4d90\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $adff.
+Using template $paramod$3ef7d3dd227da7627a99c5e5a6a4deb817573e39\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $logic_and.
+Using template $paramod$8f780356cb6cdb52f6a744190131b65634639c4e\_90_alu for cells of type $alu.
+Using template $paramod$2653f68ddb8eab7b1907b4a20767b72a824a7a36\_90_alu for cells of type $alu.
+Using template $paramod$fd7bfb1a4f3a7c2ac1a35670d0fa64ccc7b91841\_90_alu for cells of type $alu.
+Using template $paramod$175e67c02b86e96b1288b9dc100122520d7240d8\_90_alu for cells of type $alu.
+Using template $paramod$a04dd9d4d8b430140c4ff94b50470fb380fda2a0\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $sdffe.
+Running "alumacc" on wrapper $extern:wrap:$neg:A_SIGNED=1:A_WIDTH=32:Y_WIDTH=32:394426c56d1a028ba8fdd5469b163e04011def47.
+Using template $extern:wrap:$neg:A_SIGNED=1:A_WIDTH=32:Y_WIDTH=32:394426c56d1a028ba8fdd5469b163e04011def47 for cells of type $extern:wrap:$neg:A_SIGNED=1:A_WIDTH=32:Y_WIDTH=32:394426c56d1a028ba8fdd5469b163e04011def47.
+Using template $paramod$c014078428616de547d5c8d6f159d828f2151b7a\_90_pmux for cells of type $pmux.
+Using template $paramod$274c8d34472ef950383656115be6e1c8ace5024c\_90_pmux for cells of type $pmux.
+Using template $paramod$c654a831025ee805eb993d5880de10a3d616cd3b\_90_pmux for cells of type $pmux.
+Using extmapper simplemap for cells of type $adffe.
+Using template $paramod$6dcfb485d48edc7a8c731f70f67bf8058fe98911\_90_pmux for cells of type $pmux.
+Using template $paramod$215440792383f7884e57d9c95f84e9552d0bf4ac\_90_alu for cells of type $alu.
+Using template $paramod$c6baa65225090ac0a120feab1b920965244aa496\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $pos.
+Using extmapper simplemap for cells of type $xor.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000011 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000011 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000110 for cells of type $fa.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000011001 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000011001 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000001100 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000001100 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000001000 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000001000 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000010111 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000010111 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000100000 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000100000 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000010 for cells of type $fa.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000011011 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000011011 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000111 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000111 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000001101 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000001101 for cells of type $lcu.
+No more expansions possible.
+<suppressed ~3678 debug messages>
+
+4.23. Executing OPT pass (performing simple optimizations).
+
+4.23.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module shrike_top.
+<suppressed ~3021 debug messages>
+
+4.23.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\shrike_top'.
+<suppressed ~648 debug messages>
+Removed a total of 216 cells.
+
+4.23.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.23.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \shrike_top..
+Removed 156 unused cells and 2133 unused wires.
+<suppressed ~157 debug messages>
+
+4.23.5. Finished fast OPT passes.
+
+4.24. Executing ABC pass (technology mapping using ABC).
+
+4.24.1. Extracting gate netlist of module `\shrike_top' to `<abc-temp-dir>/input.blif'..
+
+4.24.1.1. Executed ABC.
+Extracted 2435 gates and 2765 wires to a netlist network with 328 inputs and 294 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ABC command line: "source <abc-temp-dir>/abc.script".
+ABC: 
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_lut C:\Users\rujul\AppData\Local\Temp\/yosys-abc-eXuK6c/lutdefs.txt 
+ABC: + strash 
+ABC: + dretime 
+ABC: + if 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+4.24.1.2. Re-integrating ABC results.
+ABC RESULTS:              $lut cells:      883
+ABC RESULTS:        internal signals:     2143
+ABC RESULTS:           input signals:      328
+ABC RESULTS:          output signals:      294
+Removing temp directory.
+Removing global temp directory.
+
+4.25. Executing OPT pass (performing simple optimizations).
+
+4.25.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module shrike_top.
+
+4.25.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\shrike_top'.
+<suppressed ~21 debug messages>
+Removed a total of 7 cells.
+
+4.25.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.25.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \shrike_top..
+Removed 0 unused cells and 1171 unused wires.
+<suppressed ~5 debug messages>
+
+4.25.5. Finished fast OPT passes.
+
+4.26. Executing HIERARCHY pass (managing design hierarchy).
+Attribute `top' found on module `shrike_top'. Setting top module to shrike_top.
+
+4.26.1. Analyzing design hierarchy..
+Top module:  \shrike_top
+
+4.26.2. Analyzing design hierarchy..
+Top module:  \shrike_top
+Removed 0 unused modules.
+
+4.27. Printing statistics.
+
+=== shrike_top ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      880 wires
+     1822 wire bits
+      121 public wires
+      939 public wire bits
+       52 ports
+      207 port bits
+     1175 cells
+        7   $_DFFE_PN_
+       67   $_DFFE_PP0P_
+        5   $_DFFE_PP1P_
+       74   $_DFFE_PP_
+        1   $_DFF_NP0_
+       59   $_DFF_PP0_
+        1   $_DFF_PP1_
+        3   $_DFF_P_
+        2   $_SDFFCE_PN0P_
+       48   $_SDFFCE_PP0P_
+       17   $_SDFFCE_PP1P_
+       13   $_SDFFE_PP0P_
+      876   $lut
+        2   $scopeinfo
+
+4.28. Executing CHECK pass (checking for obvious problems).
+Checking module shrike_top...
+Found and reported 0 problems.
+
+5. Executing CHECK pass (checking for obvious problems).
+Checking module shrike_top...
+Found and reported 0 problems.
+
+6. Executing JSON backend.
+
+End of script. Logfile hash: d9e674d530
+Yosys 0.59+0 (git sha1 946048486, x86_64-w64-mingw32-g++ 15.2.0 -O3)
+Time spent: 2% 43x opt_expr (0 sec), 2% 32x opt_clean (0 sec), ...

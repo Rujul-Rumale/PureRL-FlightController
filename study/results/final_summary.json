@@ -1,0 +1,577 @@
+{
+  "CurvFF_PID": {
+    "survived": 1.0,
+    "completed": 0.9635416666666666,
+    "ct_rms_m": 3.996540591758642,
+    "alt_rms_m": 0.8421982853402231,
+    "ias_rms_mps": 0.15842938673074722,
+    "act_slew_rms": 0.011894081153456026,
+    "destination_accepted": 0.9635416666666666,
+    "terminal_alt_error_m": 0.09417742013810093,
+    "n": 192,
+    "causes": {
+      "completed": 185,
+      "insufficient_time": 6,
+      "destination_acceptance": 1
+    },
+    "events": 64,
+    "recoveries": 64,
+    "median_recovery_s": 1.0,
+    "reference": "L1_TECS",
+    "paired": {
+      "n": 192,
+      "loss": [
+        -0.00520833333333337,
+        -0.015625,
+        0.8227056168617006,
+        -0.11282826274238489,
+        0.2860153347395895
+      ],
+      "lower": [
+        -0.03489230413980479,
+        -0.051315724660478484,
+        0.7470948029375913,
+        -0.24422475583542472,
+        0.18606969102111903
+      ],
+      "upper": [
+        0.0247412506878464,
+        0.020862564304603315,
+        0.9014028173757341,
+        0.02919096637346031,
+        0.39852963118749507
+      ],
+      "empirical_flight": false,
+      "interval_flight": false
+    }
+  },
+  "F1_Standalone_FT": {
+    "survived": 0.953125,
+    "completed": 0.921875,
+    "ct_rms_m": 3.5656474872590063,
+    "alt_rms_m": 0.7645591334762335,
+    "ias_rms_mps": 0.29544145658455984,
+    "act_slew_rms": 0.010107903684329423,
+    "destination_accepted": 0.921875,
+    "terminal_alt_error_m": -0.6432003202353159,
+    "n": 192,
+    "causes": {
+      "completed": 177,
+      "viol:max_roll": 8,
+      "viol:min_tas": 1,
+      "destination_acceptance": 1,
+      "insufficient_time": 5
+    },
+    "events": 64,
+    "recoveries": 64,
+    "median_recovery_s": 1.0,
+    "reference": "L1_TECS",
+    "paired": {
+      "n": 192,
+      "loss": [
+        0.04166666666666663,
+        0.02604166666666663,
+        0.6261878375957934,
+        -0.19461335116791922,
+        1.3981803598802114
+      ],
+      "lower": [
+        -0.00612712046066452,
+        -0.03194397650914854,
+        0.41373108624109306,
+        -0.286215977717818,
+        1.2325594539876759
+      ],
+      "upper": [
+        0.08733554807633163,
+        0.08269924376894049,
+        0.8613375698866109,
+        -0.07631644270424674,
+        1.5991581259877286
+      ],
+      "empirical_flight": false,
+      "interval_flight": false
+    }
+  },
+  "F2_Standalone_Scratch": {
+    "survived": 0.9791666666666666,
+    "completed": 0.9479166666666666,
+    "ct_rms_m": 2.8605220394671407,
+    "alt_rms_m": 0.602766244042576,
+    "ias_rms_mps": 0.319986411873117,
+    "act_slew_rms": 0.007526491919534389,
+    "destination_accepted": 0.9479166666666666,
+    "terminal_alt_error_m": 0.18909851096971053,
+    "n": 192,
+    "causes": {
+      "completed": 182,
+      "viol:max_roll": 2,
+      "viol:min_tas": 2,
+      "destination_acceptance": 1,
+      "insufficient_time": 5
+    },
+    "events": 64,
+    "recoveries": 64,
+    "median_recovery_s": 1.0,
+    "reference": "L1_TECS",
+    "paired": {
+      "n": 192,
+      "loss": [
+        0.015625,
+        0.0,
+        0.30460068371258986,
+        -0.3650459930923827,
+        1.597418579145855
+      ],
+      "lower": [
+        -0.020862564304603315,
+        -0.046679420353087336,
+        0.1246094237006207,
+        -0.4674518041714591,
+        1.4235900915269812
+      ],
+      "upper": [
+        0.051315724660478484,
+        0.046679420353087336,
+        0.5134763307441469,
+        -0.24634901540022103,
+        1.804151511141618
+      ],
+      "empirical_flight": false,
+      "interval_flight": false
+    }
+  },
+  "F3_Residual_5Seed": {
+    "survived": 1.0,
+    "completed": 0.953125,
+    "ct_rms_m": 2.120715602685428,
+    "alt_rms_m": 0.950779821832534,
+    "ias_rms_mps": 0.12197041523379944,
+    "act_slew_rms": 0.0190357740664925,
+    "destination_accepted": 0.953125,
+    "terminal_alt_error_m": -0.023439589747042078,
+    "n": 192,
+    "causes": {
+      "completed": 183,
+      "insufficient_time": 7,
+      "terminal_altitude": 2
+    },
+    "events": 64,
+    "recoveries": 64,
+    "median_recovery_s": 1.0,
+    "reference": "L1_TECS",
+    "paired": {
+      "n": 192,
+      "loss": [
+        -0.00520833333333337,
+        -0.00520833333333337,
+        -0.032803457882552456,
+        0.0015515359828877084,
+        -0.009932263123634488
+      ],
+      "lower": [
+        -0.03489230413980479,
+        -0.03489230413980479,
+        -0.03963333716367309,
+        -0.0007053304461684034,
+        -0.02429927617695917
+      ],
+      "upper": [
+        0.0247412506878464,
+        0.0247412506878464,
+        -0.0262476036822726,
+        0.004920903977099468,
+        -0.0018852051652687436
+      ],
+      "empirical_flight": true,
+      "interval_flight": false
+    }
+  },
+  "L1_TECS": {
+    "survived": 0.9947916666666666,
+    "completed": 0.9479166666666666,
+    "ct_rms_m": 2.1926418368314526,
+    "alt_rms_m": 0.9493069379594853,
+    "ias_rms_mps": 0.12319401056195663,
+    "act_slew_rms": 0.01882661614213713,
+    "destination_accepted": 0.9479166666666666,
+    "terminal_alt_error_m": 0.040147195362858636,
+    "n": 192,
+    "causes": {
+      "completed": 182,
+      "viol:min_tas": 1,
+      "insufficient_time": 7,
+      "terminal_altitude": 2
+    },
+    "events": 64,
+    "recoveries": 64,
+    "median_recovery_s": 1.0,
+    "reference": "L1_TECS",
+    "paired": {
+      "n": 192,
+      "loss": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "lower": [
+        -0.025498868611994463,
+        -0.025498868611994463,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "upper": [
+        0.025498868611994463,
+        0.025498868611994463,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "empirical_flight": true,
+      "interval_flight": false
+    }
+  },
+  "PPO_Base": {
+    "survived": 0.9739583333333334,
+    "completed": 0.8697916666666666,
+    "ct_rms_m": 7.735594699598649,
+    "alt_rms_m": 0.9417674894257878,
+    "ias_rms_mps": 0.3179481252515778,
+    "act_slew_rms": 0.006636360072374815,
+    "destination_accepted": 0.8697916666666666,
+    "terminal_alt_error_m": 0.17866686245617544,
+    "n": 192,
+    "causes": {
+      "completed": 167,
+      "destination_acceptance": 15,
+      "viol:min_tas": 4,
+      "viol:max_roll": 1,
+      "insufficient_time": 5
+    },
+    "events": 64,
+    "recoveries": 63,
+    "median_recovery_s": 1.02,
+    "reference": "L1_TECS",
+    "paired": {
+      "n": 192,
+      "loss": [
+        0.02083333333333326,
+        0.078125,
+        2.527979157223974,
+        -0.007942055653678115,
+        1.5808732405190717
+      ],
+      "lower": [
+        -0.018320939748491957,
+        0.005109703946945522,
+        2.2346478152466105,
+        -0.11884625513831185,
+        1.4165017525615204
+      ],
+      "upper": [
+        0.05892515355632552,
+        0.14715609783243036,
+        2.872224727910431,
+        0.12048183353002756,
+        1.7741481474521277
+      ],
+      "empirical_flight": false,
+      "interval_flight": false
+    }
+  },
+  "d44_w32_s4_fp32": {
+    "survived": 0.9739583333333334,
+    "completed": 0.7291666666666666,
+    "ct_rms_m": 8.721465246204817,
+    "alt_rms_m": 0.9789842529166797,
+    "ias_rms_mps": 0.30149956023547325,
+    "act_slew_rms": 0.005216107062006759,
+    "destination_accepted": 0.7291666666666666,
+    "terminal_alt_error_m": -0.2152525167551831,
+    "n": 192,
+    "causes": {
+      "destination_acceptance": 39,
+      "completed": 140,
+      "viol:min_tas": 4,
+      "terminal_altitude": 2,
+      "viol:max_roll": 1,
+      "insufficient_time": 6
+    },
+    "events": 64,
+    "recoveries": 63,
+    "median_recovery_s": 1.02,
+    "reference": "PPO_Base",
+    "paired": {
+      "n": 192,
+      "loss": [
+        0.0,
+        0.140625,
+        0.12744599282810398,
+        0.039517995586769716,
+        -0.05173348640785236
+      ],
+      "lower": [
+        -0.025498868611994463,
+        0.06802700296286596,
+        0.09593314889975202,
+        -0.009881644296732333,
+        -0.07668292378575953
+      ],
+      "upper": [
+        0.025498868611994463,
+        0.2060514402400106,
+        0.15944040890976233,
+        0.09162492950582561,
+        -0.02673142122130256
+      ],
+      "empirical_flight": false,
+      "interval_flight": false
+    }
+  },
+  "d44_w32_s4_int16": {
+    "survived": 0.9739583333333334,
+    "completed": 0.7291666666666666,
+    "ct_rms_m": 8.722292431840245,
+    "alt_rms_m": 0.9788480733619053,
+    "ias_rms_mps": 0.3014619019159792,
+    "act_slew_rms": 0.005238222351408805,
+    "destination_accepted": 0.7291666666666666,
+    "terminal_alt_error_m": -0.21593245977223852,
+    "n": 192,
+    "causes": {
+      "destination_acceptance": 39,
+      "completed": 140,
+      "viol:min_tas": 4,
+      "terminal_altitude": 2,
+      "viol:max_roll": 1,
+      "insufficient_time": 6
+    },
+    "events": 64,
+    "recoveries": 63,
+    "median_recovery_s": 1.02,
+    "reference": "PPO_Base",
+    "paired": {
+      "n": 192,
+      "loss": [
+        0.0,
+        0.140625,
+        0.12755292521889583,
+        0.039373395612463336,
+        -0.051851928117373824
+      ],
+      "lower": [
+        -0.025498868611994463,
+        0.06802700296286596,
+        0.09603250402164161,
+        -0.01001220737526957,
+        -0.07680277314911699
+      ],
+      "upper": [
+        0.025498868611994463,
+        0.2060514402400106,
+        0.15953309279101352,
+        0.0915102183556487,
+        -0.02682795773380228
+      ],
+      "empirical_flight": false,
+      "interval_flight": false
+    }
+  },
+  "d44_w32_s4_int8": {
+    "survived": 0.984375,
+    "completed": 0.7239583333333334,
+    "ct_rms_m": 8.903538337742653,
+    "alt_rms_m": 1.0177656307681262,
+    "ias_rms_mps": 0.28689323833413766,
+    "act_slew_rms": 0.009614482842599248,
+    "destination_accepted": 0.7239583333333334,
+    "terminal_alt_error_m": -0.3387934057866686,
+    "n": 192,
+    "causes": {
+      "destination_acceptance": 38,
+      "completed": 139,
+      "viol:min_tas": 3,
+      "terminal_altitude": 6,
+      "insufficient_time": 6
+    },
+    "events": 64,
+    "recoveries": 64,
+    "median_recovery_s": 1.21,
+    "reference": "PPO_Base",
+    "paired": {
+      "n": 192,
+      "loss": [
+        -0.01041666666666663,
+        0.14583333333333326,
+        0.15098304441992005,
+        0.08069735066844985,
+        -0.09767281028270847
+      ],
+      "lower": [
+        -0.0433624573461382,
+        0.06717818914768027,
+        0.12054840621099136,
+        0.025362943065889737,
+        -0.1291739666791553
+      ],
+      "upper": [
+        0.02306035044222142,
+        0.21705130750715465,
+        0.18132721764484072,
+        0.14182691248345997,
+        -0.06668861627771594
+      ],
+      "empirical_flight": false,
+      "interval_flight": false
+    }
+  },
+  "d49_w16_s4_fp32": {
+    "survived": 0.9479166666666666,
+    "completed": 0.9114583333333334,
+    "ct_rms_m": 3.8300739896063973,
+    "alt_rms_m": 0.8245462570428277,
+    "ias_rms_mps": 0.27753857737166765,
+    "act_slew_rms": 0.008772564330547789,
+    "destination_accepted": 0.9114583333333334,
+    "terminal_alt_error_m": -0.7604740229041768,
+    "n": 192,
+    "causes": {
+      "completed": 175,
+      "viol:max_roll": 8,
+      "viol:min_tas": 2,
+      "destination_acceptance": 2,
+      "insufficient_time": 5
+    },
+    "events": 64,
+    "recoveries": 64,
+    "median_recovery_s": 1.0,
+    "reference": "F1_Standalone_FT",
+    "paired": {
+      "n": 192,
+      "loss": [
+        0.00520833333333337,
+        0.01041666666666663,
+        0.07415946284433783,
+        0.07845975666244387,
+        -0.06059704490987028
+      ],
+      "lower": [
+        -0.0247412506878464,
+        -0.02306035044222142,
+        0.004828321889262705,
+        0.0433548416673918,
+        -0.08977935210102027
+      ],
+      "upper": [
+        0.03489230413980479,
+        0.0433624573461382,
+        0.16353372072982633,
+        0.12276887969775954,
+        -0.028770542945873535
+      ],
+      "empirical_flight": true,
+      "interval_flight": false
+    }
+  },
+  "d49_w16_s4_int16": {
+    "survived": 0.9479166666666666,
+    "completed": 0.9114583333333334,
+    "ct_rms_m": 3.830213516136752,
+    "alt_rms_m": 0.8246370062152687,
+    "ias_rms_mps": 0.2775103313776228,
+    "act_slew_rms": 0.008789123506526763,
+    "destination_accepted": 0.9114583333333334,
+    "terminal_alt_error_m": -0.760904610968799,
+    "n": 192,
+    "causes": {
+      "completed": 175,
+      "viol:max_roll": 8,
+      "viol:min_tas": 2,
+      "destination_acceptance": 2,
+      "insufficient_time": 5
+    },
+    "events": 64,
+    "recoveries": 64,
+    "median_recovery_s": 1.0,
+    "reference": "F1_Standalone_FT",
+    "paired": {
+      "n": 192,
+      "loss": [
+        0.00520833333333337,
+        0.01041666666666663,
+        0.07419859361395242,
+        0.07857845143498321,
+        -0.060692650971292506
+      ],
+      "lower": [
+        -0.0247412506878464,
+        -0.02306035044222142,
+        0.004887557706484098,
+        0.043429552608785414,
+        -0.08990115755143273
+      ],
+      "upper": [
+        0.03489230413980479,
+        0.0433624573461382,
+        0.163585001138195,
+        0.12291928352945204,
+        -0.028834742706841
+      ],
+      "empirical_flight": true,
+      "interval_flight": false
+    }
+  },
+  "d49_w16_s4_int8": {
+    "survived": 0.953125,
+    "completed": 0.9114583333333334,
+    "ct_rms_m": 3.917861318727516,
+    "alt_rms_m": 0.8553454142872227,
+    "ias_rms_mps": 0.27091197448072135,
+    "act_slew_rms": 0.01359556658265019,
+    "destination_accepted": 0.9114583333333334,
+    "terminal_alt_error_m": -1.0337762017253296,
+    "n": 192,
+    "causes": {
+      "completed": 175,
+      "viol:max_roll": 7,
+      "viol:min_tas": 1,
+      "destination_acceptance": 2,
+      "terminal_altitude": 1,
+      "viol:max_pitch": 1,
+      "insufficient_time": 5
+    },
+    "events": 64,
+    "recoveries": 64,
+    "median_recovery_s": 1.0,
+    "reference": "F1_Standalone_FT",
+    "paired": {
+      "n": 192,
+      "loss": [
+        0.0,
+        0.01041666666666663,
+        0.09877976797399701,
+        0.11874330818364531,
+        -0.0830265406467009
+      ],
+      "lower": [
+        -0.034134686215656726,
+        -0.030255999832413644,
+        0.025868302431906416,
+        0.05871944554950151,
+        -0.11131255082893585
+      ],
+      "upper": [
+        0.034134686215656726,
+        0.05055810673633042,
+        0.1890623295733899,
+        0.16835807374253514,
+        -0.05316003660684935
+      ],
+      "empirical_flight": false,
+      "interval_flight": false
+    }
+  }
+}

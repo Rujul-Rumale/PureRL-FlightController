@@ -1,15 +1,15 @@
 #pragma once
 #include <cmath>
+#include "../../../study/bench/infer.h"
 #include <cstdint>
 #include "sensor_hal.hpp"
 #include "actuator_hal.hpp"
 
-// NOTE: When compiled inside ESP-IDF with espressif/esp-dl installed:
-// #include "dl_model_base.hpp"
+
 
 namespace nfwa {
 
-// Observation layout strictly matches src/sim/schema.py SCHEMA_VERSION "1.0.0" (OBS_DIM = 30)
+// Base schema plus REV8 navigation and energy features.
 inline float clamp_obs(float x) {
     if (!std::isfinite(x)) return 0.0f;
     if (x > 5.0f) return 5.0f;
@@ -65,33 +65,53 @@ inline void build_observation_vec(
     out_obs[27] = ref.alt_active ? 1.0f : 0.0f;
     out_obs[28] = ref.turn_active ? 1.0f : 0.0f;
     out_obs[29] = ref.wp_active ? 1.0f : 0.0f;
-#if NFWA_OBS_DIM == 39
+#if NFWA_OBS_DIM >= 39
     out_obs[20] = clamp_obs(std::log1p(std::fmax(0.0f, ref.wp_dist_m) / 100.0f));
     for (int i = 0; i < 9; ++i) out_obs[30+i] = clamp_obs(ref.mission_preview[i]);
+#endif
+
+#if NFWA_OBS_DIM == 44
+    out_obs[8]=clamp_obs(s.ias_mps-ref.ias_ref_mps);
+    out_obs[9]=clamp_obs((s.ias_mps-11)/2);
+    out_obs[10]=clamp_obs(alt_err/5);
+    out_obs[11]=clamp_obs(s.climb_rate_mps);
+    out_obs[18]=clamp_obs(ct_err/10);
+    out_obs[19]=clamp_obs(ref.curvature_ref_inv_m*45);
+    out_obs[39]=prev.differential;
+    out_obs[40]=ref.alt_active?clamp_obs(ref.climb_ref_mps):0;
+    out_obs[41]=ref.alt_active?clamp_obs(ref.climb_ref_mps-s.climb_rate_mps):0;
+    out_obs[42]=ref.alt_active?clamp_obs(ref.gradient_8s*11):0;
+    out_obs[43]=ref.alt_active?clamp_obs((alt_err+(ref.ias_ref_mps*ref.ias_ref_mps-s.ias_mps*s.ias_mps)/19.6133f)/5):0;
 #endif
 }
 
 class PolicyRunner {
+    float ct=0,alt=0,vel=0;
+    ActuatorOutputs prev{};
 public:
-    bool init(const uint8_t* /*espdl_rodata*/, size_t /*len*/) {
-        // Under ESP-IDF: instantiate dl::Model from embedded .espdl rodata buffer
-        // using SRAM/internal heap (28,608 bytes arena estimate pending IDF build).
-        initialized_ = true;
-        return initialized_;
-    }
-
-    bool step(const float obs[NFWA_OBS_DIM], ActuatorOutputs& out) {
-        if (!initialized_) return false;
-        for (int i = 0; i < NFWA_OBS_DIM; ++i) {
-            if (!std::isfinite(obs[i])) return false;
+    void reset(){ct=alt=vel=0;prev={};}
+    bool step(const float *obs,const RawSensorFrame& s,ActuatorOutputs& out){
+        static_assert(NFWA_OBS_DIM==44 && (D==44||D==49),"REV8 model required");
+        float x[D],u[5];
+        for(int i=0;i<44;i++){
+            if(!std::isfinite(obs[i])) return false;
+            x[i]=obs[i];
         }
-        // Under ESP-IDF: copy obs into dl::TensorBase*, call model_->run(), clamp [-1, 1].
-        out = {0.042f, 0.093f, -0.008f, 0.266f};
+        if constexpr(D==49){
+            float decay=expf(-.02f/12);
+            bool lat=fabsf(prev.aileron)>.90f||fabsf(prev.rudder)>.90f||fabsf(prev.differential)>.90f;
+            bool lon=fabsf(prev.elevator)>.90f||fabsf(prev.throttle)>.95f;
+            ct=lat?rev8::limit(ct*decay,-1.5f,1.5f):rev8::limit(ct*decay+.004f*x[18],-3,3);
+            alt=rev8::limit(alt*decay+(lon?0:.005f*x[10]),-3,3);
+            vel=rev8::limit(vel*decay-(lon?0:.002f*x[8]),-3,3);
+            x[44]=ct;x[45]=alt;x[46]=vel;
+            float delta=s.ground_track_rad-s.yaw_rad;
+            x[47]=clamp_obs((s.ground_speed_mps*cosf(delta)-s.ias_mps)/6);
+            x[48]=clamp_obs(s.ground_speed_mps*sinf(delta)/6);
+        }
+        if(!rev8::infer(x,u)) return false;
+        prev=out={u[0],u[1],u[2],u[3],u[4]};
         return true;
     }
-
-private:
-    bool initialized_ = false;
 };
-
-}  // namespace nfwa
+} // namespace nfwa

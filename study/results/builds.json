@@ -1,0 +1,114 @@
+[
+  {
+    "model": "d44_w32_s4_fp32",
+    "board": "standalone",
+    "fqbn": "esp32:esp32:esp32s3",
+    "program_bytes": 314313,
+    "global_bytes": 62024,
+    "binary_sha256": "9bed9a3f067fc9c5825c08e474afbe3865ad41326a47f9e874ef964c0eda6b5d"
+  },
+  {
+    "model": "d44_w32_s4_fp32",
+    "board": "onboard",
+    "fqbn": "esp32:esp32:esp32s3",
+    "program_bytes": 314313,
+    "global_bytes": 62024,
+    "binary_sha256": "2ea6b33b1e90e3db7f3f100a9ca8eba50b19ae086d5aff30fd7d0144be80c281"
+  },
+  {
+    "model": "d44_w32_s4_int16",
+    "board": "standalone",
+    "fqbn": "esp32:esp32:esp32s3",
+    "program_bytes": 316857,
+    "global_bytes": 62024,
+    "binary_sha256": "c777e108a74cc7acf800ff9c5cd1f6cc777b931377617bd90160a3077bf2fd17"
+  },
+  {
+    "model": "d44_w32_s4_int16",
+    "board": "onboard",
+    "fqbn": "esp32:esp32:esp32s3",
+    "program_bytes": 316857,
+    "global_bytes": 62024,
+    "binary_sha256": "c8ff9decfc28957795fc45bfc3ef746c3db47b2077a95f736e89073210680825"
+  },
+  {
+    "model": "d44_w32_s4_int8",
+    "board": "standalone",
+    "fqbn": "esp32:esp32:esp32s3",
+    "program_bytes": 305949,
+    "global_bytes": 62024,
+    "binary_sha256": "49bc604d22fb477a99efd530defc899ae0fe4f3da20c774f3f661c86bfe4bde4"
+  },
+  {
+    "model": "d44_w32_s4_int8",
+    "board": "onboard",
+    "fqbn": "esp32:esp32:esp32s3",
+    "program_bytes": 305949,
+    "global_bytes": 62024,
+    "binary_sha256": "24ec4fe5a3f74604936c4a44fcfa87252d417e6fe9c921f9b33737919d481244"
+  },
+  {
+    "model": "d44_w32_s4_int8",
+    "board": "spi",
+    "fqbn": "esp32:esp32:esp32s3",
+    "program_bytes": 333206,
+    "global_bytes": 65872,
+    "binary_sha256": "8418d5bb757b6b8da95e2af99bc0a8ffd40677ee51273ce57cbee2f772bd2767"
+  },
+  {
+    "model": "d49_w16_s4_fp32",
+    "board": "standalone",
+    "fqbn": "esp32:esp32:esp32s3",
+    "program_bytes": 308929,
+    "global_bytes": 62024,
+    "binary_sha256": "670b29d3770faccbd6a647a8fb34e3549f7b5188247ce9be7b33a693597b9a1e"
+  },
+  {
+    "model": "d49_w16_s4_fp32",
+    "board": "onboard",
+    "fqbn": "esp32:esp32:esp32s3",
+    "program_bytes": 308929,
+    "global_bytes": 62024,
+    "binary_sha256": "06ed93febda83e801ae887598ff1467531ef53740b08aa658b14a0d3b38cf2a4"
+  },
+  {
+    "model": "d49_w16_s4_int16",
+    "board": "standalone",
+    "fqbn": "esp32:esp32:esp32s3",
+    "program_bytes": 314293,
+    "global_bytes": 62024,
+    "binary_sha256": "db5ddcf29428f1cfc12ebdbc710f271ffc04e719359e1354cb4dbba31dd6d9b6"
+  },
+  {
+    "model": "d49_w16_s4_int16",
+    "board": "onboard",
+    "fqbn": "esp32:esp32:esp32s3",
+    "program_bytes": 314293,
+    "global_bytes": 62024,
+    "binary_sha256": "3f523a861fa3f3fbe6fe6274a38ea2abec160292dcc039100745c88f6bc0b8b8"
+  },
+  {
+    "model": "d49_w16_s4_int8",
+    "board": "standalone",
+    "fqbn": "esp32:esp32:esp32s3",
+    "program_bytes": 304977,
+    "global_bytes": 62024,
+    "binary_sha256": "610c0dd58aa80e7497d2cc3bc6f7bdae24387932d7edbb2bc8d71465f07ee9f9"
+  },
+  {
+    "model": "d49_w16_s4_int8",
+    "board": "onboard",
+    "fqbn": "esp32:esp32:esp32s3",
+    "program_bytes": 304977,
+    "global_bytes": 62024,
+    "binary_sha256": "1c56ce6f5a106796792181bb4b758dea5b41a251049bb338b85a1e4bf8fd7053"
+  },
+  {
+    "model": "d49_w16_s4_int8",
+    "board": "spi",
+    "fqbn": "esp32:esp32:esp32s3",
+    "program_bytes": 332238,
+    "global_bytes": 63800,
+    "binary_sha256": "09668796c82badee2c72db2b2f5e9befe769c7300bd5e84f8766e8af9f31cb7f"
+  }
+]

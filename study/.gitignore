@@ -1,0 +1,8 @@
+﻿__pycache__/
+*.log
+*.aux
+*.out
+*.synctex.gz
+tmp*/
+!results/*memory*
+!models/*.npz

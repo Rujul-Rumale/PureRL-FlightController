@@ -1,0 +1,19 @@
+\newpage
+\head{02 \quad Controller structure and route outcomes}
+\includegraphics[width=\linewidth]{figures/control}
+
+Each row reads left to right. The first two controllers share measured navigation features. The residual policy adds a scaled correction to L1 and TECS before clipping. Distillation uses the two standalone teachers. The student sees the same features as its teacher.
+
+\textbf{Network structure.} Inputs feed a dense layer of width $w$, tanh, a second dense layer of the same width and tanh, then a linear layer and saturation. Output order is aileron, elevator, rudder, collective throttle, differential thrust. The memory variant uses cross-track, altitude and IAS integrals, plus longitudinal and lateral wind estimates. Memory resets at every mission.
+
+\textbf{Completed missions by disturbance and recovery after an event}
+\begin{center}
+\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrrrrrr}\toprule
+Policy&Base&Wind&Gust&Mass&Capture&Fault&Recovered&Time (s)\\\midrule
+\csname @@input\endcsname classes.tex
+\bottomrule\end{tabular}
+\end{center}
+Each of the first six columns contains the number of successful missions in that class, with \perclass{} trials per column. Wind denotes the steady wind sweep, Mass includes aircraft and thrust variation, and Fault indicates a single-engine disturbance. The recovery column divides observed recoveries by reached events. Time is the median among recoveries. Rapid recovery in surviving flights can coexist with many censored flights.
+
+\textbf{Study separation.} Seeds starting at 80000 supply teacher trajectories. Training uses the first and validation the second seed per class. The 90000 series supplies development flights. The 100000 series supplies five-seed confirmation. The 110000 series is independent of selection. Each class advances the starting seed by 1000. The design uses common random numbers across policies. It does not resample the same mission as an independent trial for each training seed.

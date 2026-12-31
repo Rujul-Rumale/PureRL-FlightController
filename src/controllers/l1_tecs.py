@@ -55,9 +55,10 @@ class ClassicalL1TECS:
 
     def reset_calibrated(self) -> None:
         """Fixed REV8 cruise calibration, independent of episode truth."""
-        from types import SimpleNamespace
-        self.reset(dict(sim_state=SimpleNamespace(pitch_rad=0.045946707),
-                        trim_action=SimpleNamespace(elevator=-0.65217604, throttle=0.65274269)))
+        self._int_energy = self._int_balance = 0.0
+        self._trim_pitch_rad = 0.045946707
+        self._trim_elevator = -0.65217604
+        self._trim_throttle = 0.65274269
 
     def reset(self, reset_info: dict[str, Any]) -> None:
         """Bind trim state exposed at FixedWingEnv.reset()."""

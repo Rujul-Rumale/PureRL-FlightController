@@ -1,0 +1,73 @@
+\documentclass[10pt]{article}
+\usepackage[margin=20mm]{geometry}
+\usepackage[T1]{fontenc}\renewcommand{\rmdefault}{ptm}
+\usepackage{graphicx,booktabs,xcolor}
+\usepackage[hidelinks]{hyperref}
+\input{facts}
+\definecolor{ink}{HTML}{006B72}
+\newcommand{\head}[1]{\par\noindent{\Large\bfseries\color{ink}#1}\par\medskip}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\begin{document}
+\head{01 \quad Aircraft, measurement and control}
+\textbf{REV8 technical supplement}\hfill Simulation and bench specification
+
+\begin{center}
+\includegraphics[width=.82\linewidth,height=61mm,keepaspectratio]{../reports/rev8/model.png}
+\end{center}
+The editable OpenVSP model describes the 2286 mm span, 209.21 mm chord and 303 mm center-of-gravity station aft of the nose. The wing leading edge is at 266.014 mm. The two main-wing control regions measure about $200\times52.3$ mm. The separate V-tail surfaces mix pitch and yaw commands. These are model dimensions. The geometry does not establish as-built mass balance.
+
+\includegraphics[width=\linewidth]{figures/path}
+
+The top row runs once per 20 ms simulation step. The second row shows the bench substitution for a neural action. The last row evaluates truth independently. The JSBSim adapter applies the final five commands to the simulated aircraft.
+
+\textbf{Observer audit.} On 48 paired development missions per checkpoint, activating the saturation gates and leak changed the fine-tuned policy's completion count from 47 to 48. Mean lateral RMS rose from 2.670 to 2.951 m. The scratch policy completed 46 missions in either mode. Its lateral RMS fell from 3.273 to 2.880 m, while IAS RMS rose from 0.258 to 0.327 m/s. These 192 flights isolate the observer setting with fixed controller weights. No hidden motor-health input was supplied in either mode. The main comparison follows checkpoint metadata.
+
+\input{methods}
+\newpage
+\head{03 \quad Memory layout and numerical tests}
+\includegraphics[width=\linewidth]{figures/silicon}
+
+The accumulator reads one signed activation and one signed weight per product. A neuron consumes four bias bytes, then input and weight pairs. The first two layers use a positive half-table and restore the sign. The final layer emits a clipped action. Shifts are compile-time constants. The byte counts below include bias, table and scratch storage. Only synthesis and routing can establish physical fit.
+
+\begin{center}
+\begin{tabular}{rrrrrr}\toprule
+&\multicolumn{2}{c}{Logical bytes}&\multicolumn{2}{c}{SPI clocks}&\\
+Width&44 inputs&49 inputs&44 inputs&49 inputs&Vectors per family\\\midrule
+8&729&774&5704&6184&35\\
+16&1393&1478&12320&13240&35\\
+24&2185&2310&20344&21704&35\\
+32&3105&3270&29776&31576&35\\
+\bottomrule\end{tabular}
+\end{center}
+The SPI configuration frame starts with 0x50. Inference begins with 0x49 and sends one byte per observation. The master keeps chip select low while issuing wait clocks and reading 0xA5 plus five output bytes. The test also checks for an unconfigured request. The frequency in the bench sketch is a requested setting. Clock counts cannot establish achieved latency.
+
+\textbf{Bench protocol.} Disconnect all physical actuators. Use the same generated header on the standalone and onboard S3 targets. Compare software and SPI on identical input order. The compiled size reports include a 40,000-byte latency buffer. Section 05 gives the complete matrix. Peak stack and heap depend on execution. Record build configuration, board, model, clock, measured statistics, logic and RAM mapping, placement, routing and timing closure alongside the raw log. Record power only with a calibrated instrument.
+
+\textbf{Evidence boundary.} Hardware photographs, power data, post-route resource utilization, latency curves and a measured accuracy--memory--latency frontier require physical or toolchain evidence. A blank hardware CSV denotes missing data. Qualification requires a valid timing log, measured resource fit and successful disconnected replay.
+
+\textbf{Historical replay.} Six of eight archived checks matched exactly. For gust seed 18602 the PID cross-track RMS changed from 4.9343 to 4.9340 m. For right-engine seed 18801 the historical episode violated the envelope at 12,712 steps. The live episode survived 47,000 steps. These results identify a reproducibility issue. They do not isolate its cause. The full comparison is stored in the reproduction JSON.
+\newpage
+\head{04 \quad Paired flight evidence}
+{\centering\includegraphics[width=.88\linewidth]{figures/flight}\par}
+
+The left panel traces east, north and altitude in metres for gust seed 112000. The right panel uses the same colors to show lateral deviation over time. Traces may overlap. The vertical scale exaggerates height changes relative to horizontal travel. One replay cannot characterize recovery probability.
+
+\textbf{Paired losses over \episodes{} missions per policy.} Classical and PPO references are compared with L1 and TECS. Students are compared with the corresponding original or fine-tuned teacher. Positive values indicate degradation. Survival and completion use percentage points. Tracking columns use the percentage change in mean episode RMS. Brackets give marginal 95\% intervals.
+
+\begin{center}
+\resizebox{\linewidth}{!}{\begin{tabular}{lrrrrr}\toprule
+Controller&Survival&Completion&Lateral&Height&IAS\\\midrule
+\csname @@input\endcsname intervals.tex 
+\bottomrule\end{tabular}}
+\end{center}
+For each binary endpoint we count teacher-only and student-only successes. We subtract their paired proportions. The difference interval combines two 97.5\% Wilson intervals with opposite endpoints. For continuous losses we bootstrap the same mission indices on both sides before taking the ratio. These are endpoint-wise screens. No family-wide significance claim follows.
+
+\textbf{Failure coding.} An envelope event takes priority. A timeout with projected position short of the destination band is labeled insufficient time. Inside that band we distinguish terminal altitude outside tolerance from other destination acceptance failures. These are end-state diagnoses. Additional time might not resolve a path-following error. Per-episode records retain terminal altitude, distance, event exposure and recovery duration to permit alternative analyses.
+
+\textbf{Interpretation.} The empirical screen admits \passed{} variants. The interval screen admits \demonstrated{}. Selection used action validation before independent evaluation. The first fresh seed supplies the independent policy regardless of confirmation rank.
+\input{devices}
+\end{document}
+
+
+

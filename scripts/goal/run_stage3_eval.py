@@ -5,8 +5,8 @@ strictly on brand-new unseen frozen seeds (configs/evaluation/rev8_frozen_test_s
 seeds 60000..65199). Never inspects or tunes on test seeds.
 
 Produces:
-  - experiments/runs/rev8_goal_v2/stage3_eval.json
-  - experiments/runs/rev8_goal_v2/stage3_sensitivity.json
+  - experiments/runs/rev8_goal_v2/stage3_corrected.json
+  - experiments/runs/rev8_goal_v2/stage3_corrected_sensitivity.json
 """
 
 from __future__ import annotations
@@ -119,6 +119,7 @@ def _eval_worker(task: FrozenTask, actor_fn=None, observe=None) -> dict[str, Any
     if task.oei_fault is not None:
         opts["oei_fault"] = task.oei_fault
     obs, info = env.reset(seed=task.ep_seed, options=opts)
+    steady = env._active_env._wind_field.steady
     fdm = env._active_env._adapter._require_fdm()
     fdm["fcs/left-health"] = float(task.thrust_scale)
     fdm["fcs/right-health"] = float(task.thrust_scale)
@@ -239,7 +240,7 @@ def _eval_worker(task: FrozenTask, actor_fn=None, observe=None) -> dict[str, Any
         "ep_seed": task.ep_seed,
         "airframe": task.airframe,
         "mission_family": mission_family,
-        "steady_wind_mps": round(float(wf.get("steady_mps", 0.0)), 3),
+        "steady_wind_mps": round(math.hypot(steady.north_mps, steady.east_mps), 3),
         "oei_side": task.oei_fault["side"] if task.oei_fault else None,
         "oei_persistent": (task.oei_fault["clear_s"] is None) if task.oei_fault else None,
         "survived": survived,
@@ -424,6 +425,10 @@ def _select_stage2_controllers(stage2: dict[str, Any]) -> list[tuple[str, str, s
         best_run = max(seed_map.values(), key=lambda r: r["best_checkpoint"]["val_score"])
         spec = best_run["spec"]
         ckpt = str(best_run["best_checkpoint"]["ckpt_path"])
+        # Stage 2 metadata may contain an absolute path from another checkout.
+        suffix = ckpt.replace(chr(92), "/").partition("/experiments/")[2]
+        if suffix:
+            ckpt = str(_ROOT / "experiments" / suffix)
         alpha = float(spec.get("residual_alpha", 0.0))
         if alpha > 0.0:
             kind = "ppo_res"

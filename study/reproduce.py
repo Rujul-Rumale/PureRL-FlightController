@@ -1,4 +1,4 @@
-﻿"""Phase 0 Reproduction & Verification Script for REV8 Paper Numbers.
+"""Phase 0 Reproduction & Verification Script for REV8 Paper Numbers.
 
 Verifies:
 1. Path & artifact existence against the paper's claims.
@@ -6,7 +6,7 @@ Verifies:
    and every table/claim in reports/paper_draft/paper.tex & rev8_paper_tables.md.
 3. Bit-for-bit live re-simulation spot checks of nominal, gust, crosswind, and OEI cases.
 
-Writes structured JSON diagnostics to experiments/runs/rev8_goal_v2/phase0_reproduction.json
+Writes structured JSON diagnostics to study/results/phase0_reproduction.json
 without modifying any existing paper or benchmark files.
 """
 

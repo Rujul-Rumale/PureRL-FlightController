@@ -1,0 +1,19 @@
+{
+  "model": "d44_w8_s1",
+  "inputs": 44,
+  "width": 8,
+  "shifts": [
+    5,
+    9,
+    7
+  ],
+  "bytes": 729,
+  "banks": 2,
+  "allocated_bits": 8192,
+  "placement": null,
+  "routing": null,
+  "measured_us": null,
+  "parity": "PASS 35 vectors. Wire clocks per inference 5704.",
+  "lut5": 840,
+  "ff": 284
+}

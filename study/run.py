@@ -1,4 +1,4 @@
-﻿"""Run from the repository root with python -m study.run."""
+"""Run from the repository root with python -m study.run."""
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import argparse
@@ -13,8 +13,8 @@ MODELS = ROOT / "models"
 
 def controllers():
     items = ev._select_stage2_controllers(json.loads(ev.STAGE2_PATH.read_text()))
-    return [(name, kind, str(Path(path).relative_to(ev._ROOT)) if path else "", alpha)
-            for name, kind, path, alpha in items]
+    return [(name,kind,str(Path(path).relative_to(ev._ROOT)) if path else "",alpha)
+            for name,kind,path,alpha in items]
 
 
 def specs(split, count):
@@ -29,7 +29,9 @@ def fly(job):
     split, ctrl, case = job
     name, kind, path, alpha = ctrl
     stem = OUT / f"{split}-{name}-{case['ep_seed']}"
-    if stem.with_suffix(".json").exists():
+    record=stem.with_suffix(".json")
+    if record.exists():
+        json.loads(record.read_text())
         return
     x, u, xyz, sensors = [], [], [], []
 
@@ -50,7 +52,9 @@ def fly(job):
                           fn, sample if split == "train" or case["ep_seed"] % 100 == 0 else None)
     if xyz:
         np.savez_compressed(str(stem) + ".npz", xyz=np.array(xyz)[::10], x=x, u=u, sensors=sensors)
-    stem.with_suffix(".json").write_text(json.dumps(row, indent=2))
+    temp=record.with_suffix(".tmp")
+    temp.write_text(json.dumps(row, indent=2))
+    temp.replace(record)
     print(stem, row["sim_time_s"], flush=True)
 
 
@@ -68,4 +72,6 @@ if __name__ == "__main__":
         from study.network import students
         ctrls.extend(students(a.split))
     with ProcessPoolExecutor(a.workers) as pool:
-        list(pool.map(fly, [(a.split,c,s) for s in specs(a.split,a.count) for c in ctrls]))
+        cases = sorted(specs(a.split, a.count), key=lambda case: case["ep_seed"] % 1000)
+        list(pool.map(fly, [(a.split,c,s) for s in cases for c in ctrls]))
+

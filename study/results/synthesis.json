@@ -1,0 +1,154 @@
+[
+  {
+    "model": "d44_w8_s1",
+    "inputs": 44,
+    "width": 8,
+    "shifts": [
+      5,
+      9,
+      7
+    ],
+    "bytes": 729,
+    "banks": 2,
+    "allocated_bits": 8192,
+    "placement": null,
+    "routing": null,
+    "measured_us": null,
+    "parity": "PASS 35 vectors. Wire clocks per inference 5704.",
+    "lut5": 840,
+    "ff": 284
+  },
+  {
+    "model": "d44_w16_s1",
+    "inputs": 44,
+    "width": 16,
+    "shifts": [
+      6,
+      10,
+      8
+    ],
+    "bytes": 1393,
+    "banks": 3,
+    "allocated_bits": 12288,
+    "placement": null,
+    "routing": null,
+    "measured_us": null,
+    "parity": "PASS 35 vectors. Wire clocks per inference 12320.",
+    "lut5": 842,
+    "ff": 290
+  },
+  {
+    "model": "d44_w24_s1",
+    "inputs": 44,
+    "width": 24,
+    "shifts": [
+      6,
+      10,
+      8
+    ],
+    "bytes": 2185,
+    "banks": 5,
+    "allocated_bits": 20480,
+    "placement": null,
+    "routing": null,
+    "measured_us": null,
+    "parity": "PASS 35 vectors. Wire clocks per inference 20344.",
+    "lut5": 876,
+    "ff": 296
+  },
+  {
+    "model": "d44_w32_s4",
+    "inputs": 44,
+    "width": 32,
+    "shifts": [
+      7,
+      10,
+      9
+    ],
+    "bytes": 3105,
+    "banks": 7,
+    "allocated_bits": 28672,
+    "placement": null,
+    "routing": null,
+    "measured_us": null,
+    "parity": "PASS 35 vectors. Wire clocks per inference 29776.",
+    "lut5": 900,
+    "ff": 296
+  },
+  {
+    "model": "d49_w8_s1",
+    "inputs": 49,
+    "width": 8,
+    "shifts": [
+      6,
+      10,
+      8
+    ],
+    "bytes": 774,
+    "banks": 2,
+    "allocated_bits": 8192,
+    "placement": null,
+    "routing": null,
+    "measured_us": null,
+    "parity": "PASS 35 vectors. Wire clocks per inference 6184.",
+    "lut5": 829,
+    "ff": 283
+  },
+  {
+    "model": "d49_w16_s4",
+    "inputs": 49,
+    "width": 16,
+    "shifts": [
+      6,
+      10,
+      8
+    ],
+    "bytes": 1478,
+    "banks": 3,
+    "allocated_bits": 12288,
+    "placement": null,
+    "routing": null,
+    "measured_us": null,
+    "parity": "PASS 35 vectors. Wire clocks per inference 13240.",
+    "lut5": 841,
+    "ff": 289
+  },
+  {
+    "model": "d49_w24_s1",
+    "inputs": 49,
+    "width": 24,
+    "shifts": [
+      6,
+      10,
+      8
+    ],
+    "bytes": 2310,
+    "banks": 5,
+    "allocated_bits": 20480,
+    "placement": null,
+    "routing": null,
+    "measured_us": null,
+    "parity": "PASS 35 vectors. Wire clocks per inference 21704.",
+    "lut5": 876,
+    "ff": 297
+  },
+  {
+    "model": "d49_w32_s1",
+    "inputs": 49,
+    "width": 32,
+    "shifts": [
+      6,
+      10,
+      9
+    ],
+    "bytes": 3270,
+    "banks": 7,
+    "allocated_bits": 28672,
+    "placement": null,
+    "routing": null,
+    "measured_us": null,
+    "parity": "PASS 35 vectors. Wire clocks per inference 31576.",
+    "lut5": 899,
+    "ff": 295
+  }
+]

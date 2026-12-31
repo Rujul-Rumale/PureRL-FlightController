@@ -1,0 +1,19 @@
+{
+  "model": "d49_w16_s4",
+  "inputs": 49,
+  "width": 16,
+  "shifts": [
+    6,
+    10,
+    8
+  ],
+  "bytes": 1478,
+  "banks": 3,
+  "allocated_bits": 12288,
+  "placement": null,
+  "routing": null,
+  "measured_us": null,
+  "parity": "PASS 35 vectors. Wire clocks per inference 13240.",
+  "lut5": 841,
+  "ff": 289
+}

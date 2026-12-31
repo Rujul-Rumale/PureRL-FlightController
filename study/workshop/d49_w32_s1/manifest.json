@@ -1,0 +1,19 @@
+{
+  "model": "d49_w32_s1",
+  "inputs": 49,
+  "width": 32,
+  "shifts": [
+    6,
+    10,
+    9
+  ],
+  "bytes": 3270,
+  "banks": 7,
+  "allocated_bits": 28672,
+  "placement": null,
+  "routing": null,
+  "measured_us": null,
+  "parity": "PASS 35 vectors. Wire clocks per inference 31576.",
+  "lut5": 899,
+  "ff": 295
+}
