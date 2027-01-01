@@ -30,6 +30,7 @@ $py = '.\.venv\Scripts\python.exe'
 & $py -m study.analyze --count 200
 & $py -m study.tables
 & $py -m study.figures
+& $py -m study.interval_plot
 & $py -m study.hardware
 ~~~
 

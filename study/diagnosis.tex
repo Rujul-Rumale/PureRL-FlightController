@@ -1,0 +1,21 @@
+﻿\newpage
+\head{06 \quad Compression margins and mission outcomes}
+\includegraphics[width=\linewidth]{figures/margins}
+
+Each dot shows loss relative to the corresponding uncompressed teacher. Lines show paired 95\% intervals. The dashed line in each column marks the largest permitted loss. Teal dots fall within the margin. Orange dots miss it. A student must pass all five columns. The first two axes are in percentage points. The three tracking axes are relative changes in mean RMS.
+
+\textbf{Why the memory student was close.} The 49/16 FP32 and INT16 students each finished 18 fewer routes than the teacher, a loss within the permitted 24. Each lost 13 survivors, exceeding the survival allowance by one. Height error also exceeded the margin. The INT8 version incurred 25 fewer completions and lost 14 survivors. The paired intervals show why proximity to a boundary is insufficient evidence of non-inferiority.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrr}\toprule
+Controller&Complete&Acceptance&Time&Height&Envelope\\\midrule
+\csname @@input\endcsname failures.tex
+\bottomrule\end{tabular}
+\end{center}
+
+Each row sums to \episodes{} independent missions. Acceptance denotes arrival-band cases that missed the remaining destination criteria. Time means the aircraft had not advanced into that band when the episode ended. Height denotes an altitude miss within the projected destination band. Envelope combines all recorded flight limits. The episode CSV retains the first violated limit and signed terminal altitude error.
+
+\textbf{Difference between failure types.} In the 44-input family the largest change after distillation was the increase in acceptance misses. In the 49-input family many failures were already envelope events for the teacher. Timeouts alone would therefore give an incomplete account of the two families.
+
+\textbf{Selection boundary.} Selection used logged validation actions and a logical memory constraint. The results apply to the two chosen widths, one fixed independent initialization per family and the tested formats. They do not rule out other widths or training distributions. 
