@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-31T19:40:08.850729</dc:date>
+    <dc:date>2027-01-01T15:08:43.956116</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -31,20 +31,20 @@ z
   <g id="axes_1">
    <g id="text_1">
     <g id="patch_2">
-     <path d="M 52.356797 56.522109 
-L 83.723203 56.522109 
-Q 89.123203 56.522109 89.123203 51.122109 
-L 89.123203 29.517891 
-Q 89.123203 24.117891 83.723203 24.117891 
-L 52.356797 24.117891 
-Q 46.956797 24.117891 46.956797 29.517891 
-L 46.956797 51.122109 
-Q 46.956797 56.522109 52.356797 56.522109 
+     <path d="M 51.609375 56.522461 
+L 84.470625 56.522461 
+Q 89.870625 56.522461 89.870625 51.122461 
+L 89.870625 29.517539 
+Q 89.870625 24.117539 84.470625 24.117539 
+L 51.609375 24.117539 
+Q 46.209375 24.117539 46.209375 29.517539 
+L 46.209375 51.122461 
+Q 46.209375 56.522461 51.609375 56.522461 
 z
 " style="fill: #ffffff; stroke: #006b72; stroke-linejoin: miter"/>
     </g>
-    <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #006b72" transform="translate(52.356797 37.257363)">JSBSim</text>
-    <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #006b72" transform="translate(56.128359 48.059121)">REV8</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #006b72" transform="translate(52.356797 37.257012)">JSBSim</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #006b72" transform="translate(51.609375 48.059473)">Aircraft</text>
    </g>
    <g id="text_2">
     <g id="patch_3">
@@ -64,12 +64,12 @@ z
     <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #006b72" transform="translate(151.723828 48.059121)">AHRS, GNSS, IAS</text>
    </g>
    <g id="patch_4">
-    <path d="M 91.625523 40.32 
-Q 117.72308 40.32 142.702602 40.32 
+    <path d="M 92.369005 40.32 
+Q 118.097579 40.32 142.70812 40.32 
 " style="fill: none; stroke: #006b72; stroke-linecap: round"/>
-    <path d="M 139.502602 38.72 
-L 142.702602 40.32 
-L 139.502602 41.92 
+    <path d="M 139.50812 38.72 
+L 142.70812 40.32 
+L 139.50812 41.92 
 " style="fill: none; stroke: #006b72; stroke-linecap: round"/>
    </g>
    <g id="text_3">

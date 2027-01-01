@@ -1,4 +1,4 @@
-﻿# REV8 results for 31 December 2026
+# Neural controller compression results for 31 December 2026
 
 [Paper](paper.pdf) · [Illustrated supplement](supplement.pdf) · [Reproduction instructions](README.md) · [Independent flights](results/final_episodes.csv)
 
@@ -10,4 +10,6 @@ None of the six compressed variants passed all flight margins. The 49-input, wid
 
 The observer now uses sensor data. Six of eight historical replay checks matched exactly. Two PID replays differed, including a right-engine failure case that survived on replay. See the supplement for the audit and wind reconstruction.
 
-All 108 software tests passed. Fourteen firmware images compiled, and eight INT8 designs passed RTL comparison. FPGA placement and routing, physical timing, memory, power and disconnected hardware-in-the-loop replay remain unmeasured. No configuration has qualified for deployment.
+All 108 software tests passed. Fourteen firmware images compiled, and eight INT8 designs passed RTL comparison. FPGA placement and routing, physical timing, memory, power and disconnected hardware-in-the-loop replay remain unmeasured. No configuration has qualified for deployment.
+
+CAD revision numbers identify geometry iterations. Existing revision-based paths and software identifiers are retained for reproducibility. Controller rankings provide supporting validation in the supplement. The manuscript centers on teacher-to-student compression and embedded implementation costs. Author details remain unset pending accurate attribution.

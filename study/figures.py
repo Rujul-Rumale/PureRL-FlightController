@@ -38,7 +38,7 @@ def diagram(name,rows):
     save(fig,name)
 
 def diagrams():
-    diagram("path",[["JSBSim\nREV8","Sensor suite\nAHRS, GNSS, IAS","Navigation\n44 or 49 values","Controller\nfive actions"],
+    diagram("path",[["JSBSim\nAircraft","Sensor suite\nAHRS, GNSS, IAS","Navigation\n44 or 49 values","Controller\nfive actions"],
         ["Host replay","Serial link","ESP32-S3\nCPU or SPI","Action reply"],
         ["Simulated truth","Route scorer","Paired episodes","Flight metrics"]])
     diagram("control",[["Path curvature","Bank feedforward\n+ course and offset","Roll PD\n+ climb PI","PID commands"],

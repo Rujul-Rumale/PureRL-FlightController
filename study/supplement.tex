@@ -8,14 +8,15 @@
 \newcommand{\head}[1]{\par\noindent{\Large\bfseries\color{ink}#1}\par\medskip}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
 \begin{document}
 \head{01 \quad Aircraft, measurement and control}
-\textbf{REV8 technical supplement}\hfill Simulation and bench specification
+\textbf{Neural controller compression supplement}\hfill Simulation and bench specification
 
 \begin{center}
 \includegraphics[width=.82\linewidth,height=61mm,keepaspectratio]{../reports/rev8/model.png}
 \end{center}
-The editable OpenVSP model describes the 2286 mm span, 209.21 mm chord and 303 mm center-of-gravity station aft of the nose. The wing leading edge is at 266.014 mm. The two main-wing control regions measure about $200\times52.3$ mm. The separate V-tail surfaces mix pitch and yaw commands. These are model dimensions. The geometry does not establish as-built mass balance.
+The editable OpenVSP model describes the 2286 mm span, 209.21 mm chord and 303 mm center-of-gravity station aft of the nose. The wing leading edge is at 266.014 mm. The two main-wing control regions measure about $200\times52.3$ mm. The separate V-tail surfaces mix pitch and yaw commands. Revision 8 denotes the CAD geometry iteration. These are model dimensions. The geometry does not establish as-built mass balance.
 
 \includegraphics[width=\linewidth]{figures/path}
 
@@ -68,6 +69,30 @@ For each binary endpoint we count teacher-only and student-only successes. We su
 \textbf{Interpretation.} The empirical screen admits \passed{} variants. The interval screen admits \demonstrated{}. Selection used action validation before independent evaluation. The first fresh seed supplies the independent policy regardless of confirmation rank.
 \input{devices}
 \input{diagnosis}
+\clearpage
+\head{07 \quad Supporting controller definitions}
+The first controller uses curvature feedforward plus course error and lateral displacement to command bank. A roll proportional--derivative loop tracks this command. Climb and speed integrals support pitch and throttle. The second controller adapts the nonlinear guidance law of Park et al.~(Park et al., 2004). It forms an intercept angle using lookahead distance $L=\max(18,8.25V_g/\pi)$ in metres, ground speed $V_g$, and blended current and preview curvature. It requests lateral acceleration $2V_g^2\sin(\eta)/L$. Both laws limit bank to 0.44 rad. The total energy control system (TECS) follows the integrated speed and height approach (Kelly et al., 1986). It combines normalized speed and flight-path errors for throttle and uses their difference for pitch. The speed weight rises near underspeed. Both baselines disable differential assistance.
+
+\head{08 \quad Supporting flight comparisons}
+\begin{table}[!ht]\centering
+\caption{Independent simulations. S and C count survivors and completions out of \episodes{}. Errors use metres, metres and m/s.}
+\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrr}\toprule
+Controller&S&C&Lateral&Height&IAS&Slew\\\midrule
+\csname @@input\endcsname flightrows.tex 
+\bottomrule\end{tabular}
+\end{table}
+PID completed 1,154 of 1,200 missions (96.2\%). L1 and TECS completed 1,150 (95.8\%). The paired 95\% interval for the PID completion advantage spans $-1.3$ to $2.0$ percentage points. This gap does not establish superiority. PID's lateral RMS was 77.8\% higher, while altitude RMS was 14.3\% lower. A choice based on the number of arrivals alone would miss this trade-off.
+
+Adding the residual policy reduced lateral RMS from 2.379 to 2.310 m, a 2.9\% reduction with a paired interval of 2.6--3.2\%. Completion was unchanged in aggregate. The residual still requires both a classical controller and a neural evaluation.
+
+The scratch memory policy had the lowest height RMS (0.687 m) and completed 195 of 200 engine-fault missions. Its IAS RMS was 0.334 m/s, compared with 0.128 m/s for L1 and TECS. The fine-tuned memory policy completed all nominal and mass-variation missions but only 147 of 200 capture missions. Of its 63 envelope failures across all classes, 57 were roll violations. These results describe the selected checkpoints. Differences between policies cannot be attributed exclusively to memory because their training histories also differ.
+
+\begin{figure}[!ht]\centering
+\includegraphics[width=\columnwidth]{figures/outcomes}
+\caption{Each bar partitions the independent missions for one reference. Segment length is a count. Timeouts far from the route end are separated from misses near the destination and envelope events.}
+\end{figure}
+
 \end{document}
 
 
